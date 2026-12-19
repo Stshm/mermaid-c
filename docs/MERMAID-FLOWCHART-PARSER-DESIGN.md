@@ -1,17 +1,18 @@
 # Mermaid フローチャートパーサ拡張設計・実装指示書
 
-Updated: 2026-12-18
+Updated: 2026-12-19
 Status: active
 
 ## Agent handoff
 
 Status: active
 Objective: フローチャートの記法を解析し、記法の誤りと未対応機能を利用者が区別できるようにする。
-Completed: F0〜F5をローカルで実装済み。レビューP2/P3対応として、mmd_graph_freeの属性解放、parse_edgeのサブグラフ端点保持、Markdownラベル種別、既存ノードのサブグラフ所属登録、サブグラフ前方参照のプレースホルダ除去と辺端点再解決、frontmatter壊れYAML簡易検証、linkStyle数値セレクタ範囲検証、flowchart-elkと%%{...}%%設定ディレクティブのMMD_UNSUPPORTED化、操作なしclickのMMD_SYNTAX化、named shape w/h数値検証、accTitle/accDescrのMMD_UNSUPPORTED化を追加。frontmatter YAML判定を括弧スタックとスカラー開始時の引用符判定へ改善し、有効なアポストロフィ付きスカラーとコメント付きYAMLを通し、壊れた括弧をMMD_SYNTAXへ。単体テストにfrontmatter YAML有効/無効ケースを追加。MinGW -Werror単体テストOK、flowchart*.mdのviewer回帰は89ブロックで非OKなし。
-Next: LinuxのGCC/ClangとASan/UBSanで同じテストを実行し、`mmd_parse_diagram` のsequenceDiagram+frontmatterでfrontmatter公開結果保持を仕様化・検証する。
-Decisions: `mmd_parse` と `mmd_parse_diagram` は維持する。正式な記法から得た意味を保持し、PDFNitasで描画できるかは変換工程で判定する。frontmatterは原文とspanを保持し、`mmd_parse_diagram` のflowchartではgraphへ転送、sequenceDiagramでは現状解放。
-Blockers: なし。Linux検証とsequenceDiagram+frontmatterの公開結果保持は未検証。
-References: `mermaid_parser.c`、`mermaid_parser.h`、`test_mermaid_parser.c`、`tests/flowchart*.md`、`viewer.c`、`viewer_regression.txt`、`/pdfedit/tmp/mermaid-f-review.c`、`/pdfedit/ROADMAP-1.1.md`、本書末尾の公式資料。
+Completed: F0〜F5の実装と前回レビュー対応済み。今回のレビューでシーケンス図のfrontmatter対応、エラー経路の解放、スタイル属性の初期化、上限テストを修正。LinuxのGCC 15.2.0とClang 21.1.8で厳格ビルド、ASan・UBSan・LeakSanitizer、viewer回帰を確認。
+Next: 今回のレビューと既知の環境起因の検証残作業は完了。
+Decisions: frontmatterの原文と範囲はフローチャートのグラフに保持する。シーケンス図ではfrontmatterを読み飛ばし、元の入力に対するバイト範囲とイベント添字を返す。
+Blockers: なし。
+References: `mermaid_parser.c`、`mermaid_sequence.c`、`test_mermaid_parser.c`、`tests/`、本書の「Linuxでの追加検証」。
+Updated: 2026-12-19
 
 ## 対象と完了の定義
 
@@ -49,6 +50,27 @@ MinGWで `-std=c11 -Wall -Wextra -Wpedantic -Werror` の単体テストは `OK`�
 - `@{…}` は共通の属性解析器で構造化し、対象をノードまたは辺として参照解決する。スタイル・設定・操作も文字列と値をパーサ結果が所有する。描画側で使われない指定でも入力位置を保持する。ファイル・URL・CSSを読み込んだり、スクリプトやコールバックを実行したりする処理は、パーサの外に置く。
 - `MMD_SYNTAX` 等の失敗では部分結果を返さず、確保済み領域を解放する。診断は元のUTF-8の半開バイト区間とし、入力長・字句・展開件数の上限を維持する。前方参照、重複、設定エラー、全確保箇所の失敗注入、再定義、成功時の解放をテストする。
 - 各工程の引き渡しで、MinGWの `-Werror` 単体テスト、ローカル86ブロックの回帰、公式例の分類と抽出データの比較を行う。最終工程ではLinuxのGCCまたはClangとASan / UBSanでも同じテストを実行する。受理した構文の対象がPDFNitasで未描画の場合は、Markdown取込側が元ブロックを残し、どの機能で描画できなかったかを示す。
+
+## Linuxでの追加検証
+
+- `sequenceDiagram` は共通入口が見つけたヘッダー位置から、元の入力を解析する。BOM・CRLF・日本語を含むfrontmatterを使い、参加者とイベントのバイト範囲、ブロックの対応添字、構文エラーの診断範囲を確認した。frontmatter直後の未対応設定ディレクティブで終了する経路もテストした。
+- `style`、`classDef`、`linkStyle` の共通処理で属性の `kind` と `quoted` を設定する。viewerの出力比較で、これらのフィールドに未初期化の値が出ていた。シーケンス図の上限テストは、可変部分だけを戻り値確認付きの `snprintf` で生成し、固定行は長さが既知のコピーにした。
+- GCC 15.2.0とClang 21.1.8の両方で、C11の `-Wall -Wextra -Wpedantic -Werror` を付けて単体テストとviewerをビルドした。通常実行とASan・UBSan・LeakSanitizerを有効にした実行で、両コンパイラの単体テストは `OK`。LeakSanitizerの実行には `/proc` と `ptrace` を利用できる環境を用いた。
+- viewerはフローチャート89件がすべて `OK`。シーケンス図36件の結果は `OK` 6件、`SYNTAX` 19件、`UNSUPPORTED` 11件で、作業前のHEADと一致した。125件すべてでGCCとClangの出力が一致し、作業前との差分はスタイル属性の型と引用符フラグに限られた。
+
+通常ビルドはREADMEの手順を使用する。sanitizer付きの再現手順では `cc` を `gcc` または `clang` に置き換える。
+
+```sh
+mkdir -p build
+for target in test_mermaid_parser viewer; do
+  cc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O1 \
+    -fno-omit-frame-pointer -fsanitize=address,undefined \
+    -fno-sanitize-recover=all -no-pie \
+    mermaid_parser.c mermaid_sequence.c "$target.c" -o "build/$target-san"
+done
+ASAN_OPTIONS=detect_leaks=1 ./build/test_mermaid_parser-san
+ASAN_OPTIONS=detect_leaks=1 ./build/viewer-san tests/flowchart*.md tests/sequence*.md
+```
 
 ## 公式資料
 

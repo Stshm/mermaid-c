@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-MmdStatus mmd_sequence_parse(const char *utf8, size_t length, MmdSequence **out, MmdDiagnostic *diag);
+MmdStatus mmd_sequence_parse(const char *utf8, size_t length, size_t header_pos,
+                             MmdSequence **out, MmdDiagnostic *diag);
 void mmd_sequence_free(MmdSequence *seq);
 
 typedef struct {
@@ -468,36 +469,17 @@ static MmdStatus parse_statement(SP *p) {
     return parse_message(p);
 }
 
-MmdStatus mmd_sequence_parse(const char *utf8, size_t length, MmdSequence **out, MmdDiagnostic *diag) {
-    if (out) *out = NULL;
-    if (!utf8 || !out) {
-        if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "invalid argument"; }
-        return MMD_INVALID_ARGUMENT;
-    }
-    if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = NULL; }
-    if (length > MMD_MAX_INPUT_BYTES) {
-        if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "input too long"; }
-        return MMD_LIMIT;
-    }
+/* The dispatcher has validated the input and located the sequenceDiagram header. */
+MmdStatus mmd_sequence_parse(const char *utf8, size_t length, size_t header_pos,
+                             MmdSequence **out, MmdDiagnostic *diag) {
     SP p;
-    p.s = utf8; p.len = length; p.pos = 0; p.diag = diag; p.seq = NULL;
+    p.s = utf8; p.len = length; p.pos = header_pos + sizeof("sequenceDiagram") - 1;
+    p.diag = diag; p.seq = NULL;
     p.participants = NULL; p.events = NULL;
     p.participant_count = 0; p.event_count = 0;
     p.participant_cap = 0; p.event_cap = 0;
     p.depth = 0;
-    if (length == 0) {
-        if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "empty input"; }
-        return MMD_SYNTAX;
-    }
-    if (length >= 3 && (unsigned char)utf8[0] == 0xEF && (unsigned char)utf8[1] == 0xBB && (unsigned char)utf8[2] == 0xBF) p.pos = 3;
     MmdStatus st = skip_blank_and_comments(&p);
-    if (st != MMD_OK) { free_sp(&p); return st; }
-    if (!keyword_at(&p, "sequenceDiagram")) {
-        free_sp(&p);
-        return fail(&p, MMD_SYNTAX, p.pos, line_end_at(&p, p.pos), "expected sequenceDiagram");
-    }
-    p.pos += strlen("sequenceDiagram");
-    st = skip_blank_and_comments(&p);
     if (st != MMD_OK) { free_sp(&p); return st; }
     while (p.pos < p.len) {
         st = parse_statement(&p);

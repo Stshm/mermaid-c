@@ -89,12 +89,6 @@ static inline int starts_with_at(const P *p, size_t at, const char *lit) {
     return memcmp(p->s + at, lit, n) == 0;
 }
 
-static inline int is_line_break_at(const P *p, size_t at) {
-    if (at >= p->len) return 0;
-    unsigned char c = (unsigned char)p->s[at];
-    return c == '\n' || c == '\r';
-}
-
 static int is_separator_at(const P *p, size_t at) {
     if (at >= p->len) return 0;
     unsigned char c = (unsigned char)p->s[at];
@@ -216,37 +210,6 @@ static inline void skip_bom(P *p) {
     if (p->len >= 3 && (unsigned char)p->s[0] == 0xEF && (unsigned char)p->s[1] == 0xBB && (unsigned char)p->s[2] == 0xBF) {
         p->pos = 3;
     }
-}
-
-static inline MmdStatus parse_quoted_label(P *p, char **out, size_t *end) {
-    if (p->pos >= p->len) {
-        return fail(p, MMD_SYNTAX, p->pos, p->pos, "expected quoted label");
-    }
-    if (p->s[p->pos] != '"') {
-        return fail(p, MMD_SYNTAX, p->pos, p->pos + 1, "expected quoted label");
-    }
-    size_t start = p->pos + 1;
-    size_t q = start;
-    while (q < p->len && p->s[q] != '"') {
-        q++;
-    }
-    if (q >= p->len) {
-        return fail(p, MMD_SYNTAX, p->pos, p->len, "unterminated quoted label");
-    }
-    size_t n = q - start;
-    if (n > MMD_MAX_LABEL_BYTES) {
-        return fail(p, MMD_LIMIT, p->pos, q + 1, "label too long");
-    }
-    char *t = copy_span(p->s, start, q);
-    if (!t) {
-        return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
-    }
-    *out = t;
-    if (end) {
-        *end = q + 1;
-    }
-    p->pos = q + 1;
-    return MMD_OK;
 }
 
 static int ensure_node_cap(P *p) {
@@ -2295,7 +2258,8 @@ static MmdStatus parse_style_attributes(P *p, MmdAttribute **out_attrs, size_t *
         skip_spaces(p);
         size_t val_begin = p->pos;
         size_t val_end = p->pos;
-        if (p->pos < p->len && p->s[p->pos] == '"') {
+        int quoted = p->pos < p->len && p->s[p->pos] == '"';
+        if (quoted) {
             p->pos++;
             val_begin = p->pos;
             while (p->pos < p->len && p->s[p->pos] != '"') {
@@ -2323,6 +2287,8 @@ static MmdStatus parse_style_attributes(P *p, MmdAttribute **out_attrs, size_t *
         }
         attrs[count].key = key;
         attrs[count].value = val;
+        attrs[count].kind = classify_attr_value(p->s, val_begin, val_end, quoted);
+        attrs[count].quoted = quoted;
         attrs[count].span.begin = key_begin;
         attrs[count].span.end = val_end;
         count++;
@@ -3063,7 +3029,8 @@ struct MmdDiagram {
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
-MmdStatus mmd_sequence_parse(const char *utf8, size_t length, MmdSequence **out, MmdDiagnostic *diag);
+MmdStatus mmd_sequence_parse(const char *utf8, size_t length, size_t header_pos,
+                             MmdSequence **out, MmdDiagnostic *diag);
 void mmd_sequence_free(MmdSequence *seq);
 
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
@@ -3107,11 +3074,11 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     st = parse_frontmatter(&p);
     if (st != MMD_OK) return st;
     st = skip_blank_and_comments(&p);
-    if (st != MMD_OK) return st;
+    if (st != MMD_OK) { free_parser(&p); return st; }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) {
         MmdSequence *seq = NULL;
-        st = mmd_sequence_parse(utf8, length, &seq, diag);
+        st = mmd_sequence_parse(utf8, length, p.pos, &seq, diag);
         if (st != MMD_OK) return st;
         MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram));
         if (!d) {

@@ -1053,58 +1053,76 @@ int main(void) {
         s = "sequenceDiagram\nalt\n"; st = mmd_parse_diagram(s, strlen(s), &dg, &d); CHECK(st == MMD_UNCLOSED_BLOCK); if (dg) mmd_diagram_free(dg);
     }
     {
-        MmdDiagram *dg = NULL;
-        char *src = malloc(16384);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 16384, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 512; i++) { n = (size_t)snprintf(p, 16384 - (size_t)(p - src), "participant A%d\n", i); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK);
-            if (dg) { const MmdSequence *seq = mmd_diagram_sequence(dg); CHECK(seq && seq->participant_count == 512); mmd_diagram_free(dg); }
-            free(src);
-        }
-        src = malloc(16384);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 16384, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 513; i++) { n = (size_t)snprintf(p, 16384 - (size_t)(p - src), "participant A%d\n", i); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
-            free(src);
-        }
-    }
-    {
-        MmdDiagram *dg = NULL;
-        char *src = malloc(32768);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 32768, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 2048; i++) { n = (size_t)snprintf(p, 32768 - (size_t)(p - src), "A->>B: x\n"); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK);
-            if (dg) { const MmdSequence *seq = mmd_diagram_sequence(dg); CHECK(seq && seq->event_count == 2048); mmd_diagram_free(dg); }
-            free(src);
-        }
-        src = malloc(32768);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 32768, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 2049; i++) { n = (size_t)snprintf(p, 32768 - (size_t)(p - src), "A->>B: x\n"); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
-            free(src);
+        char src[16384] = "sequenceDiagram\n";
+        size_t length = strlen(src);
+        for (size_t i = 0; i <= MMD_MAX_SEQUENCE_PARTICIPANTS; i++) {
+            size_t remaining = sizeof(src) - length;
+            int written = snprintf(src + length, remaining, "participant A%zu\n", i);
+            CHECK(written > 0 && (size_t)written < remaining);
+            if (written <= 0 || (size_t)written >= remaining) break;
+            length += (size_t)written;
+
+            if (i + 1 < MMD_MAX_SEQUENCE_PARTICIPANTS) continue;
+            MmdDiagram *dg = NULL;
+            st = mmd_parse_diagram(src, length, &dg, &d);
+            if (i + 1 == MMD_MAX_SEQUENCE_PARTICIPANTS) {
+                const MmdSequence *seq = mmd_diagram_sequence(dg);
+                CHECK(st == MMD_OK);
+                CHECK(seq && seq->participant_count == MMD_MAX_SEQUENCE_PARTICIPANTS);
+            } else {
+                CHECK(st == MMD_LIMIT);
+                CHECK(dg == NULL);
+            }
+            mmd_diagram_free(dg);
         }
     }
     {
-        MmdDiagram *dg = NULL;
-        char *src = malloc(1024);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 1024, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 16; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "alt\n"); p += n; }
-            for (int i = 0; i < 16; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "end\n"); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK); if (dg) mmd_diagram_free(dg);
-            free(src);
+        const char header[] = "sequenceDiagram\n";
+        const char message[] = "A->>B: x\n";
+        const size_t message_length = sizeof(message) - 1;
+        char src[sizeof(header) + (MMD_MAX_SEQUENCE_EVENTS + 1) * (sizeof(message) - 1)];
+        memcpy(src, header, sizeof(header) - 1);
+        size_t length = sizeof(header) - 1;
+        for (size_t i = 0; i < MMD_MAX_SEQUENCE_EVENTS; i++) {
+            memcpy(src + length, message, message_length);
+            length += message_length;
         }
-        src = malloc(1024);
-        if (src) {
-            char *p = src; size_t n = (size_t)snprintf(p, 1024, "sequenceDiagram\n"); p += n;
-            for (int i = 0; i < 17; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "alt\n"); p += n; }
-            for (int i = 0; i < 17; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "end\n"); p += n; }
-            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
-            free(src);
+
+        MmdDiagram *dg = NULL;
+        st = mmd_parse_diagram(src, length, &dg, &d);
+        const MmdSequence *seq = mmd_diagram_sequence(dg);
+        CHECK(st == MMD_OK);
+        CHECK(seq && seq->event_count == MMD_MAX_SEQUENCE_EVENTS);
+        mmd_diagram_free(dg);
+
+        memcpy(src + length, message, message_length);
+        st = mmd_parse_diagram(src, length + message_length, &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+    }
+    {
+        const char header[] = "sequenceDiagram\n";
+        const char open[] = "alt\n";
+        const char close[] = "end\n";
+        char src[sizeof(header) + (MMD_MAX_NESTING_DEPTH + 1) * (sizeof(open) + sizeof(close) - 2)];
+
+        for (size_t depth = MMD_MAX_NESTING_DEPTH; depth <= MMD_MAX_NESTING_DEPTH + 1; depth++) {
+            memcpy(src, header, sizeof(header) - 1);
+            size_t length = sizeof(header) - 1;
+            for (size_t i = 0; i < depth; i++) {
+                memcpy(src + length, open, sizeof(open) - 1);
+                length += sizeof(open) - 1;
+            }
+            for (size_t i = 0; i < depth; i++) {
+                memcpy(src + length, close, sizeof(close) - 1);
+                length += sizeof(close) - 1;
+            }
+
+            MmdDiagram *dg = NULL;
+            st = mmd_parse_diagram(src, length, &dg, &d);
+            CHECK(st == (depth == MMD_MAX_NESTING_DEPTH ? MMD_OK : MMD_LIMIT));
+            mmd_diagram_free(dg);
         }
     }
     {
@@ -1427,7 +1445,7 @@ int main(void) {
         CHECK(g != NULL); if (g) mmd_graph_free(g);
     }
     {
-        s = "flowchart LR; A --> B; style A fill:#f9f,stroke:#333; classDef cls fill:#f96; class A cls; linkStyle 0 stroke:#f00; click A \"http://example.com\" \"tip\" _blank";
+        s = "flowchart LR; A --> B; style A fill:#f9f,stroke:\"#333\"; classDef cls fill:#f96; class A cls; linkStyle 0 stroke:#f00; click A \"http://example.com\" \"tip\" _blank";
         st = run(s, strlen(s), &g, &d);
         CHECK(st == MMD_OK);
         if (g) {
@@ -1439,8 +1457,10 @@ int main(void) {
                 if (g->styles[0].attribute_count == 2) {
                     CHECK(g->styles[0].attributes[0].key && strcmp(g->styles[0].attributes[0].key, "fill") == 0);
                     CHECK(g->styles[0].attributes[0].value && strcmp(g->styles[0].attributes[0].value, "#f9f") == 0);
+                    CHECK(g->styles[0].attributes[0].kind == MMD_ATTR_NAME && !g->styles[0].attributes[0].quoted);
                     CHECK(g->styles[0].attributes[1].key && strcmp(g->styles[0].attributes[1].key, "stroke") == 0);
                     CHECK(g->styles[0].attributes[1].value && strcmp(g->styles[0].attributes[1].value, "#333") == 0);
+                    CHECK(g->styles[0].attributes[1].kind == MMD_ATTR_STRING && g->styles[0].attributes[1].quoted);
                 }
             }
             CHECK(g->class_def_count == 1);
@@ -1450,6 +1470,7 @@ int main(void) {
                 if (g->class_defs[0].attribute_count == 1) {
                     CHECK(g->class_defs[0].attributes[0].key && strcmp(g->class_defs[0].attributes[0].key, "fill") == 0);
                     CHECK(g->class_defs[0].attributes[0].value && strcmp(g->class_defs[0].attributes[0].value, "#f96") == 0);
+                    CHECK(g->class_defs[0].attributes[0].kind == MMD_ATTR_NAME && !g->class_defs[0].attributes[0].quoted);
                 }
             }
             CHECK(g->class_assignment_count == 1);
@@ -1464,6 +1485,7 @@ int main(void) {
                 if (g->link_styles[0].attribute_count == 1) {
                     CHECK(g->link_styles[0].attributes[0].key && strcmp(g->link_styles[0].attributes[0].key, "stroke") == 0);
                     CHECK(g->link_styles[0].attributes[0].value && strcmp(g->link_styles[0].attributes[0].value, "#f00") == 0);
+                    CHECK(g->link_styles[0].attributes[0].kind == MMD_ATTR_NAME && !g->link_styles[0].attributes[0].quoted);
                 }
             }
             CHECK(g->click_count == 1);
@@ -1606,6 +1628,60 @@ int main(void) {
             }
             mmd_diagram_free(dg);
         }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "\xEF\xBB\xBF" "---\r\ntitle: 会話\r\n---\r\n%% comment\r\n"
+            "sequenceDiagram\r\nparticipant A\r\n  alt ok\r\nA->>B: hi\r\nelse no\r\nend\r\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(dg != NULL);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_SEQUENCE);
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq) {
+                CHECK(seq->participant_count == 2);
+                CHECK(seq->event_count == 4);
+                if (seq->participant_count == 2 && seq->event_count == 4) {
+                    const char *participant_id = strstr(s, "participant A") + strlen("participant ");
+                    const char *block = strstr(s, "alt ok");
+                    const char *message = strstr(s, "A->>B: hi");
+                    CHECK(seq->participants[0].span.begin == (size_t)(participant_id - s));
+                    CHECK(seq->participants[0].span.end == (size_t)(participant_id - s) + 1);
+                    CHECK(seq->participants[1].span.begin == (size_t)(message - s) + strlen("A->>"));
+                    CHECK(seq->participants[1].span.end == (size_t)(message - s) + strlen("A->>B"));
+                    CHECK(seq->events[0].span.begin == (size_t)(block - s));
+                    CHECK(seq->events[0].span.end == (size_t)(block - s) + strlen("alt ok"));
+                    CHECK(seq->events[0].matching_start == SIZE_MAX);
+                    CHECK(seq->events[0].matching_end == 3);
+                    CHECK(seq->events[1].matching_start == SIZE_MAX);
+                    CHECK(seq->events[1].matching_end == SIZE_MAX);
+                    CHECK(seq->events[2].matching_start == 0);
+                    CHECK(seq->events[2].matching_end == 3);
+                    CHECK(seq->events[3].matching_start == 0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "---\ntitle: 会話\n---\nsequenceDiagram\n  else no\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == (size_t)(strstr(s, "else no") - s));
+        CHECK(d.span.end == strlen(s) - 1);
+        mmd_diagram_free(dg);
+
+        s = "---\ntitle: 会話\n---\n%%{init: {}}%%\nsequenceDiagram\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == (size_t)(strstr(s, "%%{") - s));
+        CHECK(d.span.end == (size_t)(strstr(s, "}%%\n") - s) + strlen("}%%"));
+        mmd_diagram_free(dg);
     }
     {
         MmdDiagram *dg = NULL;
