@@ -1,0 +1,1663 @@
+#include "mermaid_parser.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int failures = 0;
+#define CHECK(cond) do { if (!(cond)) { printf("FAIL %d %s\n", __LINE__, #cond); failures++; } } while (0)
+
+static MmdStatus run(const char *src, size_t len, MmdGraph **g, MmdDiagnostic *d) {
+    *g = NULL;
+    d->span.begin = 0;
+    d->span.end = 0;
+    d->message = NULL;
+    return mmd_parse(src, len, g, d);
+}
+
+int main(void) {
+    MmdGraph *g;
+    MmdDiagnostic d;
+    MmdStatus st;
+    const char *s;
+
+    s = "flowchart TD\n    %% comment\n    start[\"受付 (一次)\"] --> check{\"確認済み？\"}\n    check -->|はい| done((完了)); check -->|いいえ| start\n    note(控え) --- done\n";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->direction == MMD_TB);
+        CHECK(g->node_count == 4);
+        CHECK(g->edge_count == 4);
+        if (g->node_count == 4) {
+            CHECK(strcmp(g->nodes[0].id, "start") == 0);
+            CHECK(strcmp(g->nodes[1].id, "check") == 0);
+            CHECK(strcmp(g->nodes[2].id, "done") == 0);
+            CHECK(strcmp(g->nodes[3].id, "note") == 0);
+            CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "受付 (一次)") == 0);
+            CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "確認済み？") == 0);
+            CHECK(g->nodes[2].label && strcmp(g->nodes[2].label, "完了") == 0);
+            CHECK(g->nodes[3].label && strcmp(g->nodes[3].label, "控え") == 0);
+            CHECK(g->nodes[0].shape == MMD_RECT);
+            CHECK(g->nodes[1].shape == MMD_DIAMOND);
+            CHECK(g->nodes[2].shape == MMD_CIRCLE);
+            CHECK(g->nodes[3].shape == MMD_ROUNDED_RECT);
+        }
+        if (g->edge_count == 4) {
+            CHECK(g->edges[0].from == 0 && g->edges[0].to == 1 && g->edges[0].kind == MMD_ARROW && g->edges[0].label == NULL);
+            CHECK(g->edges[1].from == 1 && g->edges[1].to == 2 && g->edges[1].kind == MMD_ARROW && g->edges[1].label && strcmp(g->edges[1].label, "はい") == 0);
+            CHECK(g->edges[2].from == 1 && g->edges[2].to == 0 && g->edges[2].kind == MMD_ARROW && g->edges[2].label && strcmp(g->edges[2].label, "いいえ") == 0);
+            CHECK(g->edges[3].from == 3 && g->edges[3].to == 2 && g->edges[3].kind == MMD_LINE && g->edges[3].label == NULL);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "graph LR; A --> B --> C; B(更新); A --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->direction == MMD_LR);
+        CHECK(g->node_count == 3);
+        CHECK(g->edge_count == 3);
+        if (g->node_count == 3) {
+            CHECK(strcmp(g->nodes[0].id, "A") == 0);
+            CHECK(strcmp(g->nodes[1].id, "B") == 0);
+            CHECK(strcmp(g->nodes[2].id, "C") == 0);
+            CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "更新") == 0);
+            CHECK(g->nodes[1].shape == MMD_ROUNDED_RECT);
+        }
+        if (g->edge_count == 3) {
+            CHECK(g->edges[0].from == 0 && g->edges[0].to == 1);
+            CHECK(g->edges[1].from == 1 && g->edges[1].to == 2);
+            CHECK(g->edges[2].from == 0 && g->edges[2].to == 1);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart RL; A[\"\"] -->|\" x; y \"| B; A -->|| A";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->direction == MMD_RL);
+        CHECK(g->node_count == 2);
+        CHECK(g->edge_count == 2);
+        if (g->node_count == 2) {
+            CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "") == 0);
+            CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "B") == 0);
+        }
+        if (g->edge_count == 2) {
+            CHECK(g->edges[0].label && strcmp(g->edges[0].label, " x; y ") == 0);
+            CHECK(g->edges[1].label && strcmp(g->edges[1].label, "") == 0);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A -- label --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "label") == 0);
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A -- label --- B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) {
+            CHECK(g->edges[0].kind == MMD_LINE);
+            CHECK(g->edges[0].label && strcmp(g->edges[0].label, "label") == 0);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A---oB";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) {
+            CHECK(g->edges[0].line_style == MMD_EDGE_SOLID);
+            CHECK(g->edges[0].arrow_head == MMD_ARROW_CIRCLE);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A ----> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 2);
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) {
+            CHECK(g->edges[0].kind == MMD_ARROW);
+            CHECK(g->edges[0].arrow_head == MMD_ARROW_NORMAL);
+            CHECK(g->edges[0].length_hint == 1);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A--- oB";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 2);
+        CHECK(g->edge_count == 1);
+        if (g->node_count == 2) CHECK(strcmp(g->nodes[1].id, "oB") == 0);
+        mmd_graph_free(g);
+    }
+
+    s = "sequenceDiagram";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    CHECK(g == NULL);
+
+    s = "flowchart LR; %%{x}%%";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    CHECK(g == NULL);
+
+    s = "flowchart LR; end --> A";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+
+    s = "flowchart LR";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+    CHECK(d.span.begin == strlen(s) && d.span.end == strlen(s));
+
+    s = "flowchart LR; A -->";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+
+    s = "flowchart LR; A[\"x";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+
+    s = "flowchart LR; 1A";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+    CHECK(d.span.begin == 14 && d.span.end == 14);
+
+    s = "flowchart LR\r\nA --> B\r\n";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) mmd_graph_free(g);
+
+    s = "flowchart LR\n%% c\nA --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) mmd_graph_free(g);
+
+    s = "flowchart LR; A; B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 2);
+        CHECK(g->edge_count == 0);
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A --> A";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) CHECK(g->edges[0].from == 0 && g->edges[0].to == 0);
+        mmd_graph_free(g);
+    }
+
+    char bom_src[] = "\xEF\xBB\xBF" "flowchart LR; A --> B";
+    st = run(bom_src, sizeof(bom_src) - 1, &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->direction == MMD_LR);
+        mmd_graph_free(g);
+    }
+
+    char nonnul[] = {'f','l','o','w','c','h','a','r','t',' ','L','R',';',' ','A',' ','-','-','>',' ','B'};
+    st = run(nonnul, sizeof(nonnul), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) mmd_graph_free(g);
+
+    /* invalid UTF-8 */
+    s = "flowchart LR; A --> B \xC0\x80";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_INVALID_UTF8);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A --> B \xE3\x82";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_INVALID_UTF8);
+    if (g) mmd_graph_free(g);
+
+    { const char nul_src[] = "flowchart LR; A --> B\0C"; st = run(nul_src, sizeof(nul_src) - 1, &g, &d); CHECK(st == MMD_SYNTAX); if (g) mmd_graph_free(g); }
+
+    s = "flowchart LR\rA --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A\x01 --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    st = run("", 0, &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    st = mmd_parse(NULL, 0, &g, &d);
+    CHECK(st == MMD_INVALID_ARGUMENT);
+    if (g) mmd_graph_free(g);
+    st = mmd_parse("flowchart LR; A --> B", 21, NULL, &d);
+    CHECK(st == MMD_INVALID_ARGUMENT);
+
+    { char id[64]; memset(id, 'a', 63); id[63] = 0; char src[128]; sprintf(src, "flowchart LR; %s --> B", id); st = run(src, strlen(src), &g, &d); CHECK(st == MMD_OK); if (g) mmd_graph_free(g); }
+    { char id[65]; memset(id, 'a', 64); id[64] = 0; char src[128]; sprintf(src, "flowchart LR; %s --> B", id); st = run(src, strlen(src), &g, &d); CHECK(st == MMD_LIMIT); if (g) mmd_graph_free(g); }
+
+    { char *lab = malloc(4098); char *src = malloc(4128); memset(lab, 'x', 4096); lab[4096] = 0; sprintf(src, "flowchart LR; A[\"%s\"] --> B", lab); st = run(src, strlen(src), &g, &d); CHECK(st == MMD_OK); if (g) mmd_graph_free(g); free(src); free(lab); }
+    { char *lab = malloc(4099); char *src = malloc(4128); memset(lab, 'x', 4097); lab[4097] = 0; sprintf(src, "flowchart LR; A[\"%s\"] --> B", lab); st = run(src, strlen(src), &g, &d); CHECK(st == MMD_LIMIT); if (g) mmd_graph_free(g); free(src); free(lab); }
+
+    { char *src = malloc(8192); char *p = src; size_t n = (size_t)sprintf(p, "flowchart LR;"); p += n; for (int i = 0; i < 512; i++) { n = (size_t)sprintf(p, " A%d;", i); p += n; } st = run(src, strlen(src), &g, &d); CHECK(st == MMD_OK); if (g) mmd_graph_free(g); free(src); }
+    { char *src = malloc(8192); char *p = src; size_t n = (size_t)sprintf(p, "flowchart LR;"); p += n; for (int i = 0; i < 513; i++) { n = (size_t)sprintf(p, " A%d;", i); p += n; } st = run(src, strlen(src), &g, &d); CHECK(st == MMD_LIMIT); if (g) mmd_graph_free(g); free(src); }
+
+    { char *src = malloc(40000); char *p = src; size_t n = (size_t)sprintf(p, "flowchart LR;"); p += n; for (int i = 0; i < 2048; i++) { n = (size_t)sprintf(p, " A --> B;"); p += n; } st = run(src, strlen(src), &g, &d); CHECK(st == MMD_OK); if (g) { CHECK(g->edge_count == 2048); mmd_graph_free(g); } free(src); }
+    { char *src = malloc(40000); char *p = src; size_t n = (size_t)sprintf(p, "flowchart LR;"); p += n; for (int i = 0; i < 2049; i++) { n = (size_t)sprintf(p, " A --> B;"); p += n; } st = run(src, strlen(src), &g, &d); CHECK(st == MMD_LIMIT); if (g) mmd_graph_free(g); free(src); }
+
+    { char *src = malloc(MMD_MAX_INPUT_BYTES); const char *base = "flowchart LR; A --> B"; size_t blen = strlen(base); memcpy(src, base, blen); memset(src + blen, ' ', MMD_MAX_INPUT_BYTES - blen); st = run(src, MMD_MAX_INPUT_BYTES, &g, &d); CHECK(st == MMD_OK); if (g) mmd_graph_free(g); free(src); }
+    { char *src = malloc(MMD_MAX_INPUT_BYTES + 1); memset(src, 'x', MMD_MAX_INPUT_BYTES + 1); st = run(src, MMD_MAX_INPUT_BYTES + 1, &g, &d); CHECK(st == MMD_LIMIT); if (g) mmd_graph_free(g); free(src); }
+
+    s = "sequenceDiagram"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_UNSUPPORTED); if (g) mmd_graph_free(g);
+    s = "flowchart LR; subgraph"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_SYNTAX); if (g) mmd_graph_free(g);
+    s = "flowchart LR; A --> B; style A fill:#fff"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_OK); if (g) mmd_graph_free(g);
+    s = "flowchart LR; A --> B; click A"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_SYNTAX); if (g) mmd_graph_free(g);
+    s = "flowchart LR; A --> B; @x"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_UNSUPPORTED); if (g) mmd_graph_free(g);
+    s = "flowchart LR; A --> B; &"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_UNSUPPORTED); if (g) mmd_graph_free(g);
+    s = "flowchart LR; A --> B; <"; st = run(s, strlen(s), &g, &d); CHECK(st == MMD_UNSUPPORTED); if (g) mmd_graph_free(g);
+
+    mmd_graph_free(NULL);
+    /* review regression tests */
+    s = "flowchart LR; A --> open";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 2);
+        if (g->node_count == 2) {
+            CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "A") == 0);
+            CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "open") == 0);
+        }
+        if (g->edge_count == 1) CHECK(g->edges[0].label == NULL);
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A -- ok --> xray";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "ok") == 0);
+        if (g->node_count == 2) {
+            CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "A") == 0);
+            CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "xray") == 0);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A -- \"a --> b\" --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "a --> b") == 0);
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A -- x; C --> D";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A[\"ok\"";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A -.-> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) {
+            CHECK(g->edges[0].line_style == MMD_EDGE_DOTTED);
+            CHECK(g->edges[0].arrow_head == MMD_ARROW_NORMAL);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A e1@--> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->edge_count == 1);
+        if (g->edge_count == 1) {
+            CHECK(g->edges[0].edge_id && strcmp(g->edges[0].edge_id, "e1") == 0);
+            CHECK(g->edges[0].line_style == MMD_EDGE_SOLID);
+            CHECK(g->edges[0].arrow_head == MMD_ARROW_NORMAL);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR; A[\"first<br/>second\"]";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A -->|\"a\nb\"| B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart 界";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(d.span.end == strlen(s));
+    if (g) mmd_graph_free(g);
+
+    /* additional review regression tests */
+    s = "flowchart LR; A -- \"ok\" junk --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A -->|\"first<br/>second\"| B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A -- \"first<br/>second\" --> B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A --> B & C";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 3);
+        CHECK(g->edge_count == 2);
+        mmd_graph_free(g);
+    }
+
+    /* latest review regression tests */
+    s = "flowchart LR; A -->|\"ok\" junk| B";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "stateDiagram-v2";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNSUPPORTED);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    /* new shape tests */
+    {
+        static const struct {
+            const char *src;
+            MmdShape shape;
+            const char *label;
+        } cases[] = {
+            { "flowchart LR; A([stadium])", MMD_STADIUM, "stadium" },
+            { "flowchart LR; A[[subroutine]]", MMD_SUBROUTINE, "subroutine" },
+            { "flowchart LR; A[(cylinder)]", MMD_CYLINDER, "cylinder" },
+            { "flowchart LR; A>asymmetric]", MMD_ASYMMETRIC, "asymmetric" },
+            { "flowchart LR; A{{hexagon}}", MMD_HEXAGON, "hexagon" },
+            { "flowchart LR; A[/parallelogram/]", MMD_PARALLELOGRAM, "parallelogram" },
+            { "flowchart LR; A[\\parallelogram_alt\\]", MMD_PARALLELOGRAM_ALT, "parallelogram_alt" },
+            { "flowchart LR; A[/trapezoid\\]", MMD_TRAPEZOID, "trapezoid" },
+            { "flowchart LR; A[\\trapezoid_alt/]", MMD_TRAPEZOID_ALT, "trapezoid_alt" },
+            { "flowchart LR; A(((double_circle)))", MMD_DOUBLE_CIRCLE, "double_circle" },
+            { "flowchart LR; A(-ellipse-)", MMD_ELLIPSE, "ellipse" }
+        };
+        for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+            st = run(cases[i].src, strlen(cases[i].src), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->node_count == 1);
+                if (g->node_count == 1) {
+                    CHECK(g->nodes[0].shape == cases[i].shape);
+                    CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, cases[i].label) == 0);
+                }
+                mmd_graph_free(g);
+            }
+        }
+    }
+
+    /* named shape tests */
+    {
+        static const struct {
+            const char *src;
+            MmdShape shape;
+            const char *name;
+        } named[] = {
+            { "flowchart LR; A@{ shape: rect }", MMD_RECT, "rect" },
+            { "flowchart LR; A@{shape:cyl}", MMD_CYLINDER, "cyl" },
+            { "flowchart LR; A@{ shape: diamond }", MMD_DIAMOND, "diamond" },
+            { "flowchart LR; A@{ shape: hexagon }", MMD_HEXAGON, "hexagon" },
+            { "flowchart LR; A@{ shape: rounded }", MMD_ROUNDED_RECT, "rounded" },
+            { "flowchart LR; A@{ shape: trap-b }", MMD_TRAPEZOID_ALT, "trap-b" },
+            { "flowchart LR; A@{ shape: lean-r }", MMD_PARALLELOGRAM, "lean-r" },
+            { "flowchart LR; A@{ shape: dbl-circ }", MMD_DOUBLE_CIRCLE, "dbl-circ" },
+            { "flowchart LR; A@{ shape: ellipse }", MMD_ELLIPSE, "ellipse" }
+        };
+        for (size_t i = 0; i < sizeof(named) / sizeof(named[0]); i++) {
+            st = run(named[i].src, strlen(named[i].src), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->node_count == 1);
+                if (g->node_count == 1) {
+                    CHECK(g->nodes[0].shape == named[i].shape);
+                    CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, named[i].name) == 0);
+                    CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "A") == 0);
+                }
+                mmd_graph_free(g);
+            }
+        }
+    }
+
+    s = "flowchart LR; A@{ shape: nope }";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_UNKNOWN_SHAPE);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A@{ shape rect }";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_INVALID_NAMED_SHAPE);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A@{ shape: rect";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_INVALID_NAMED_SHAPE);
+    CHECK(g == NULL);
+    if (g) mmd_graph_free(g);
+
+    /* edge style tests */
+    {
+        static const struct {
+            const char *src;
+            MmdEdgeStyle style;
+            MmdArrowHead arrow;
+        } ecases[] = {
+            { "flowchart LR; A --> B", MMD_EDGE_SOLID, MMD_ARROW_NORMAL },
+            { "flowchart LR; A --- B", MMD_EDGE_SOLID, MMD_ARROW_NONE },
+            { "flowchart LR; A -.-> B", MMD_EDGE_DOTTED, MMD_ARROW_NORMAL },
+            { "flowchart LR; A -.- B", MMD_EDGE_DOTTED, MMD_ARROW_NONE },
+            { "flowchart LR; A ==> B", MMD_EDGE_THICK, MMD_ARROW_NORMAL },
+            { "flowchart LR; A === B", MMD_EDGE_THICK, MMD_ARROW_NONE },
+            { "flowchart LR; A <--> B", MMD_EDGE_SOLID, MMD_ARROW_BOTH },
+            { "flowchart LR; A <-.-> B", MMD_EDGE_DOTTED, MMD_ARROW_BOTH },
+            { "flowchart LR; A <==> B", MMD_EDGE_THICK, MMD_ARROW_BOTH }
+        };
+        for (size_t i = 0; i < sizeof(ecases) / sizeof(ecases[0]); i++) {
+            s = ecases[i].src;
+            st = run(s, strlen(s), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->edge_count == 1);
+                if (g->edge_count == 1) {
+                    CHECK(g->edges[0].line_style == ecases[i].style);
+                    CHECK(g->edges[0].arrow_head == ecases[i].arrow);
+                }
+                mmd_graph_free(g);
+            }
+        }
+    }
+
+    /* edge length and special endpoint tests */
+    {
+        static const struct {
+            const char *src;
+            MmdEdgeStyle style;
+            MmdArrowHead arrow;
+            size_t length;
+        } lcases[] = {
+            { "flowchart LR; A ---- B", MMD_EDGE_SOLID, MMD_ARROW_NONE, 1 },
+            { "flowchart LR; A ---o B", MMD_EDGE_SOLID, MMD_ARROW_CIRCLE, 0 },
+            { "flowchart LR; A ----x B", MMD_EDGE_SOLID, MMD_ARROW_CROSS, 1 },
+            { "flowchart LR; A ==== B", MMD_EDGE_THICK, MMD_ARROW_NONE, 1 },
+            { "flowchart LR; A ===== B", MMD_EDGE_THICK, MMD_ARROW_NONE, 2 },
+            { "flowchart LR; A ===o B", MMD_EDGE_THICK, MMD_ARROW_CIRCLE, 0 },
+            { "flowchart LR; A ====o B", MMD_EDGE_THICK, MMD_ARROW_CIRCLE, 1 },
+            { "flowchart LR; A ===x B", MMD_EDGE_THICK, MMD_ARROW_CROSS, 0 },
+            { "flowchart LR; A ====> B", MMD_EDGE_THICK, MMD_ARROW_NORMAL, 1 }
+        };
+        for (size_t i = 0; i < sizeof(lcases) / sizeof(lcases[0]); i++) {
+            s = lcases[i].src;
+            st = run(s, strlen(s), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->edge_count == 1);
+                if (g->edge_count == 1) {
+                    CHECK(g->edges[0].line_style == lcases[i].style);
+                    CHECK(g->edges[0].arrow_head == lcases[i].arrow);
+                    CHECK(g->edges[0].length_hint == lcases[i].length);
+                }
+                mmd_graph_free(g);
+            }
+        }
+    }
+
+    /* F2 edge metadata tests */
+    {
+        static const struct {
+            const char *src;
+            MmdArrowHead start;
+            MmdArrowHead end;
+            int invisible;
+        } mcases[] = {
+            { "flowchart LR; A o--x B", MMD_ARROW_CIRCLE, MMD_ARROW_CROSS, 0 },
+            { "flowchart LR; A x--o B", MMD_ARROW_CROSS, MMD_ARROW_CIRCLE, 0 },
+            { "flowchart LR; A <--> B", MMD_ARROW_NORMAL, MMD_ARROW_NORMAL, 0 },
+            { "flowchart LR; A -.-> B", MMD_ARROW_NONE, MMD_ARROW_NORMAL, 0 },
+            { "flowchart LR; A ~~~ B", MMD_ARROW_NONE, MMD_ARROW_NONE, 1 }
+        };
+        for (size_t i = 0; i < sizeof(mcases) / sizeof(mcases[0]); i++) {
+            s = mcases[i].src;
+            st = run(s, strlen(s), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->edge_count == 1);
+                if (g->edge_count == 1) {
+                    CHECK(g->edges[0].start_marker == mcases[i].start);
+                    CHECK(g->edges[0].end_marker == mcases[i].end);
+                    CHECK(g->edges[0].invisible == mcases[i].invisible);
+                }
+                mmd_graph_free(g);
+            }
+        }
+    }
+
+    {
+        s = "flowchart LR; A -- text --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].label != NULL);
+                if (g->edges[0].label) CHECK(strcmp(g->edges[0].label, "text") == 0);
+                CHECK(g->edges[0].label_span.begin < g->edges[0].label_span.end);
+                CHECK(g->edges[0].label_span.end <= strlen(s));
+            }
+            mmd_graph_free(g);
+        }
+    }
+
+    {
+        s = "flowchart LR; A e1@{ curve: stepBefore } --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].edge_id != NULL);
+                if (g->edges[0].edge_id) CHECK(strcmp(g->edges[0].edge_id, "e1") == 0);
+                CHECK(g->edges[0].attribute_count == 1);
+                if (g->edges[0].attribute_count == 1) {
+                    CHECK(strcmp(g->edges[0].attributes[0].key, "curve") == 0);
+                    CHECK(strcmp(g->edges[0].attributes[0].value, "stepBefore") == 0);
+                }
+            }
+            mmd_graph_free(g);
+        }
+    }
+
+    {
+        s = "flowchart LR; A e1@--> B; e1@{ animate: true }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].edge_id != NULL);
+                if (g->edges[0].edge_id) CHECK(strcmp(g->edges[0].edge_id, "e1") == 0);
+                CHECK(g->edges[0].attribute_count == 1);
+                if (g->edges[0].attribute_count == 1) {
+                    CHECK(strcmp(g->edges[0].attributes[0].key, "animate") == 0);
+                    CHECK(strcmp(g->edges[0].attributes[0].value, "true") == 0);
+                }
+            }
+            mmd_graph_free(g);
+        }
+    }
+
+    /* edge id tests */
+    {
+        s = "flowchart LR; A e1@--> B e2@--> C";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 2);
+            if (g->edge_count == 2) {
+                CHECK(g->edges[0].edge_id && strcmp(g->edges[0].edge_id, "e1") == 0);
+                CHECK(g->edges[1].edge_id && strcmp(g->edges[1].edge_id, "e2") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].edge_id == NULL);
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A e1@-->|label| B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].edge_id && strcmp(g->edges[0].edge_id, "e1") == 0);
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "label") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A abcdefghijklmnopqrstuvwxyz012345@--> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].edge_id && strcmp(g->edges[0].edge_id, "abcdefghijklmnopqrstuvwxyz012345") == 0);
+            mmd_graph_free(g);
+        }
+    }
+
+    /* dotted labeled edge tests */
+    {
+        s = "flowchart LR; A -. text .-> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].line_style == MMD_EDGE_DOTTED);
+                CHECK(g->edges[0].arrow_head == MMD_ARROW_NORMAL);
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "text") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A -. text .- B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].line_style == MMD_EDGE_DOTTED);
+                CHECK(g->edges[0].arrow_head == MMD_ARROW_NONE);
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "text") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A -.\"quoted label\".-> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].line_style == MMD_EDGE_DOTTED);
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "quoted label") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A -. text .-> B -. more .-> C";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 2);
+            if (g->edge_count == 2) {
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "text") == 0);
+                CHECK(g->edges[1].label && strcmp(g->edges[1].label, "more") == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; A -. text";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        if (g) mmd_graph_free(g);
+    }
+
+    /* subgraph tests */
+    {
+        s = "flowchart LR; subgraph s1 [Group]; A --> B; end";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 2);
+            if (g->subgraph_count == 1) {
+                CHECK(g->subgraphs[0].id && strcmp(g->subgraphs[0].id, "s1") == 0);
+                CHECK(g->subgraphs[0].label && strcmp(g->subgraphs[0].label, "Group") == 0);
+                CHECK(g->subgraphs[0].direction == MMD_TB);
+                CHECK(g->subgraphs[0].parent == (size_t)-1);
+                CHECK(g->subgraphs[0].first_node == 0);
+                CHECK(g->subgraphs[0].node_count == 2);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph outer [Outer]; direction RL; subgraph inner [Inner]; A; end; B; end";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 2);
+            CHECK(g->node_count == 2);
+            if (g->subgraph_count == 2) {
+                CHECK(g->subgraphs[0].id && strcmp(g->subgraphs[0].id, "outer") == 0);
+                CHECK(g->subgraphs[0].direction == MMD_RL);
+                CHECK(g->subgraphs[0].parent == (size_t)-1);
+                CHECK(g->subgraphs[0].node_count == 2);
+                CHECK(g->subgraphs[1].id && strcmp(g->subgraphs[1].id, "inner") == 0);
+                CHECK(g->subgraphs[1].direction == MMD_TB);
+                CHECK(g->subgraphs[1].parent == 0);
+                CHECK(g->subgraphs[1].first_node == 0);
+                CHECK(g->subgraphs[1].node_count == 1);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph s1; A;";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNCLOSED_SUBGRAPH);
+        CHECK(g == NULL);
+        if (g) mmd_graph_free(g);
+
+        s = "flowchart LR; subgraph s1; A; end; B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 2);
+            if (g->subgraph_count == 1) CHECK(g->subgraphs[0].node_count == 1);
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph s1; A; end; end";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(g == NULL);
+        if (g) mmd_graph_free(g);
+    }
+
+    /* F3 subgraph members and endpoint tests */
+    {
+        s = "flowchart LR; subgraph s1 [Group]; A --> B; end";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            if (g->subgraph_count == 1) {
+                CHECK(g->subgraphs[0].member_count == 2);
+                if (g->subgraphs[0].member_count == 2) {
+                    CHECK(g->subgraphs[0].members[0] == 0);
+                    CHECK(g->subgraphs[0].members[1] == 1);
+                }
+            }
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].from_kind == MMD_ENDPOINT_NODE);
+                CHECK(g->edges[0].to_kind == MMD_ENDPOINT_NODE);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph sg; A; end; sg --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].from_kind == MMD_ENDPOINT_SUBGRAPH);
+                CHECK(g->edges[0].from_subgraph == 0);
+                CHECK(g->edges[0].to_kind == MMD_ENDPOINT_NODE);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph sg; A; end; B --> sg";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].from_kind == MMD_ENDPOINT_NODE);
+                CHECK(g->edges[0].to_kind == MMD_ENDPOINT_SUBGRAPH);
+                CHECK(g->edges[0].to_subgraph == 0);
+            }
+            mmd_graph_free(g);
+        }
+
+        s = "flowchart LR; subgraph sg; end; sg --> sg";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->subgraph_count == 1);
+            CHECK(g->node_count == 0);
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].from_kind == MMD_ENDPOINT_SUBGRAPH);
+                CHECK(g->edges[0].to_kind == MMD_ENDPOINT_SUBGRAPH);
+                CHECK(g->edges[0].from_subgraph == 0);
+                CHECK(g->edges[0].to_subgraph == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+
+    /* APPEND_TESTS */
+    {
+        const char *bad_utf8[] = {
+            "flowchart LR; A[\"\xC0\x80\"]",
+            "flowchart LR; A[\"\xED\xA0\x80\"]",
+            "flowchart LR; A[\"\xF4\x90\x80\x80\"]"
+        };
+        for (size_t i = 0; i < sizeof(bad_utf8) / sizeof(bad_utf8[0]); i++) {
+            st = run(bad_utf8[i], strlen(bad_utf8[i]), &g, &d);
+            CHECK(st == MMD_INVALID_UTF8);
+            CHECK(g == NULL);
+            if (g) mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A e1@ --> B; C --> D";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 2);
+            if (g->edge_count == 2) {
+                CHECK(g->edges[0].edge_id && strcmp(g->edges[0].edge_id, "e1") == 0);
+                CHECK(g->edges[1].edge_id == NULL);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A -- \"x\" --> B; C == \"y\" ==> D";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 2);
+            if (g->edge_count == 2) {
+                CHECK(g->edges[0].label && strcmp(g->edges[0].label, "x") == 0);
+                CHECK(g->edges[1].label && strcmp(g->edges[1].label, "y") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; direction TB; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->direction == MMD_TB);
+            mmd_graph_free(g);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nalt cond\nA->>A: x\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNCLOSED_BLOCK);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdGraph *fg = NULL;
+        s = "flowchart LR; A --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(dg != NULL);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_FLOWCHART);
+            fg = mmd_diagram_flowchart(dg);
+            CHECK(fg != NULL);
+            if (fg) {
+                CHECK(fg->node_count == 2);
+                CHECK(fg->edge_count == 1);
+                CHECK(fg->nodes[0].id && strcmp(fg->nodes[0].id, "A") == 0);
+                CHECK(fg->edges[0].from == 0 && fg->edges[0].to == 1);
+            }
+            CHECK(mmd_diagram_sequence(dg) == NULL);
+            mmd_diagram_free(dg);
+        }
+        CHECK(mmd_diagram_kind(NULL) == MMD_DIAGRAM_NONE);
+        mmd_diagram_free(NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nparticipant A as Alice\nactor B as Bob\nA->>B: hello\nB-->>A: reply\nA->>A: self\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(dg != NULL);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_SEQUENCE);
+            CHECK(mmd_diagram_flowchart(dg) == NULL);
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq) {
+                CHECK(seq->participant_count == 2);
+                if (seq->participant_count == 2) {
+                    CHECK(strcmp(seq->participants[0].id, "A") == 0);
+                    CHECK(strcmp(seq->participants[0].display_name, "Alice") == 0);
+                    CHECK(seq->participants[0].kind == MMD_PARTICIPANT_PARTICIPANT);
+                    CHECK(strcmp(seq->participants[1].id, "B") == 0);
+                    CHECK(strcmp(seq->participants[1].display_name, "Bob") == 0);
+                    CHECK(seq->participants[1].kind == MMD_PARTICIPANT_ACTOR);
+                }
+                CHECK(seq->event_count == 3);
+                if (seq->event_count == 3) {
+                    CHECK(seq->events[0].kind == MMD_SEQUENCE_MESSAGE);
+                    CHECK(seq->events[0].arrow == MMD_SEQUENCE_ARROW_SOLID);
+                    CHECK(seq->events[0].from == 0 && seq->events[0].to == 1);
+                    CHECK(seq->events[0].label && strcmp(seq->events[0].label, "hello") == 0);
+                    CHECK(seq->events[1].arrow == MMD_SEQUENCE_ARROW_DASHED);
+                    CHECK(seq->events[1].from == 1 && seq->events[1].to == 0);
+                    CHECK(seq->events[1].label && strcmp(seq->events[1].label, "reply") == 0);
+                    CHECK(seq->events[2].from == 0 && seq->events[2].to == 0);
+                    CHECK(seq->events[2].label && strcmp(seq->events[2].label, "self") == 0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    /* APPEND_TESTS */
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nparticipant A\nparticipant B\nalt cond\nA->>B: yes\nelse no\nB-->>A: no\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq && seq->event_count == 5);
+            if (seq && seq->event_count == 5) {
+                CHECK(seq->events[0].kind == MMD_SEQUENCE_BLOCK_START && seq->events[0].block_kind == MMD_SEQUENCE_BLOCK_ALT);
+                CHECK(seq->events[0].matching_end == 4);
+                CHECK(seq->events[1].kind == MMD_SEQUENCE_MESSAGE && seq->events[1].from == 0 && seq->events[1].to == 1);
+                CHECK(seq->events[2].kind == MMD_SEQUENCE_ELSE && seq->events[2].matching_start == 0 && seq->events[2].matching_end == 4);
+                CHECK(seq->events[3].kind == MMD_SEQUENCE_MESSAGE && seq->events[3].from == 1 && seq->events[3].to == 0);
+                CHECK(seq->events[4].kind == MMD_SEQUENCE_BLOCK_END && seq->events[4].matching_start == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nloop repeat\nopt optional\nA->>A: self\nend\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq && seq->event_count == 5);
+            if (seq && seq->event_count == 5) {
+                CHECK(seq->events[0].block_kind == MMD_SEQUENCE_BLOCK_LOOP);
+                CHECK(seq->events[1].block_kind == MMD_SEQUENCE_BLOCK_OPT);
+                CHECK(seq->events[0].matching_end == 4);
+                CHECK(seq->events[1].matching_end == 3);
+                CHECK(seq->events[3].matching_start == 1);
+                CHECK(seq->events[4].matching_start == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const char *bad[] = {"sequenceDiagram\npar\nA->>B: x\nend\n", "sequenceDiagram\nnote over A: x\n", "sequenceDiagram\nactivate A\n", "sequenceDiagram\ndeactivate A\n", "sequenceDiagram\ncreate A\n", "sequenceDiagram\ndestroy A\n", "sequenceDiagram\nautonumber\n", "sequenceDiagram\nbox\nend\n"};
+        for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
+            st = mmd_parse_diagram(bad[i], strlen(bad[i]), &dg, &d);
+            CHECK(st == MMD_UNSUPPORTED);
+            if (dg) mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nalt\nend\nend\n"; st = mmd_parse_diagram(s, strlen(s), &dg, &d); CHECK(st == MMD_SYNTAX); if (dg) mmd_diagram_free(dg);
+        s = "sequenceDiagram\nelse\n"; st = mmd_parse_diagram(s, strlen(s), &dg, &d); CHECK(st == MMD_SYNTAX); if (dg) mmd_diagram_free(dg);
+        s = "sequenceDiagram\nalt\n"; st = mmd_parse_diagram(s, strlen(s), &dg, &d); CHECK(st == MMD_UNCLOSED_BLOCK); if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(16384);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 16384, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 512; i++) { n = (size_t)snprintf(p, 16384 - (size_t)(p - src), "participant A%d\n", i); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK);
+            if (dg) { const MmdSequence *seq = mmd_diagram_sequence(dg); CHECK(seq && seq->participant_count == 512); mmd_diagram_free(dg); }
+            free(src);
+        }
+        src = malloc(16384);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 16384, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 513; i++) { n = (size_t)snprintf(p, 16384 - (size_t)(p - src), "participant A%d\n", i); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(32768);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 32768, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 2048; i++) { n = (size_t)snprintf(p, 32768 - (size_t)(p - src), "A->>B: x\n"); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK);
+            if (dg) { const MmdSequence *seq = mmd_diagram_sequence(dg); CHECK(seq && seq->event_count == 2048); mmd_diagram_free(dg); }
+            free(src);
+        }
+        src = malloc(32768);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 32768, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 2049; i++) { n = (size_t)snprintf(p, 32768 - (size_t)(p - src), "A->>B: x\n"); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(1024);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 1024, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 16; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "alt\n"); p += n; }
+            for (int i = 0; i < 16; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "end\n"); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_OK); if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+        src = malloc(1024);
+        if (src) {
+            char *p = src; size_t n = (size_t)snprintf(p, 1024, "sequenceDiagram\n"); p += n;
+            for (int i = 0; i < 17; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "alt\n"); p += n; }
+            for (int i = 0; i < 17; i++) { n = (size_t)snprintf(p, 1024 - (size_t)(p - src), "end\n"); p += n; }
+            st = mmd_parse_diagram(src, (size_t)(p - src), &dg, &d); CHECK(st == MMD_LIMIT); if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdGraph *old = NULL;
+        MmdDiagram *dg = NULL;
+        const char *known[] = {"stateDiagram-v2", "quadrantChart", "xychart", "xychart-beta", "gantt", "pie", "treemap", "treemap-beta"};
+        for (size_t i = 0; i < sizeof(known) / sizeof(known[0]); i++) {
+            st = mmd_parse(known[i], strlen(known[i]), &old, &d); CHECK(st == MMD_UNSUPPORTED); if (old) mmd_graph_free(old);
+            st = mmd_parse_diagram(known[i], strlen(known[i]), &dg, &d); CHECK(st == MMD_UNSUPPORTED); if (dg) mmd_diagram_free(dg);
+        }
+    }
+    /* new edge operator tests (o--o/--o/--x/-- No ---->/== text ==>) */
+    {
+        static const struct {
+            const char *src;
+            MmdEdgeStyle style;
+            MmdArrowHead arrow;
+        } ncases[] = {
+            { "flowchart LR; A --o B", MMD_EDGE_SOLID, MMD_ARROW_CIRCLE },
+            { "flowchart LR; A --x B", MMD_EDGE_SOLID, MMD_ARROW_CROSS },
+            { "flowchart LR; A o--o B", MMD_EDGE_SOLID, MMD_ARROW_CIRCLE },
+            { "flowchart LR; A x--x B", MMD_EDGE_SOLID, MMD_ARROW_CROSS },
+            { "flowchart LR; A == text ==> B", MMD_EDGE_THICK, MMD_ARROW_NORMAL }
+        };
+        for (size_t i = 0; i < sizeof(ncases) / sizeof(ncases[0]); i++) {
+            s = ncases[i].src;
+            st = run(s, strlen(s), &g, &d);
+            CHECK(st == MMD_OK);
+            if (st == MMD_OK) {
+                CHECK(g->edge_count == 1);
+                if (g->edge_count == 1) {
+                    CHECK(g->edges[0].line_style == ncases[i].style);
+                    CHECK(g->edges[0].arrow_head == ncases[i].arrow);
+                }
+                mmd_graph_free(g);
+            }
+        }
+        s = "flowchart LR; A == text ==> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].label != NULL && strcmp(g->edges[0].label, "text") == 0);
+            mmd_graph_free(g);
+        }
+        s = "flowchart TD; B -- No ----> E";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].arrow_head == MMD_ARROW_NORMAL);
+                CHECK(g->edges[0].label != NULL && strcmp(g->edges[0].label, "No") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    /* invisible link and click tests */
+    {
+        s = "flowchart LR; A ~~~ B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].line_style == MMD_EDGE_SOLID);
+                CHECK(g->edges[0].arrow_head == MMD_ARROW_NONE);
+            }
+            mmd_graph_free(g);
+        }
+        static const char *clicks[] = {
+            "flowchart LR; A --> B; click A callback \"t\"",
+            "flowchart LR; A --> B; click A href \"u\" _blank",
+            "flowchart LR; A --> B; click A \"u\""
+        };
+        for (size_t i = 0; i < sizeof(clicks) / sizeof(clicks[0]); i++) {
+            s = clicks[i];
+            st = run(s, strlen(s), &g, &d);
+            CHECK(st == MMD_OK);
+            if (g) mmd_graph_free(g);
+        }
+    }
+    /* APPEND_TESTS */
+    /* F1 node attribute and label span tests */
+    {
+        s = "flowchart LR; A@{ icon: fa-user, label: User }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].shape == MMD_NAMED);
+                CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, "fa-user") == 0);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "User") == 0);
+                CHECK(g->nodes[0].attribute_count == 2);
+                int found = 0;
+                for (size_t ai = 0; ai < g->nodes[0].attribute_count; ai++) {
+                    if (g->nodes[0].attributes[ai].key && strcmp(g->nodes[0].attributes[ai].key, "icon") == 0 &&
+                        g->nodes[0].attributes[ai].value && strcmp(g->nodes[0].attributes[ai].value, "fa-user") == 0) found = 1;
+                }
+                CHECK(found);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ img: \x22image.png\x22, label: I }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].shape == MMD_NAMED);
+                CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, "image.png") == 0);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "I") == 0);
+                CHECK(g->nodes[0].attribute_count == 2);
+                int found = 0;
+                for (size_t ai = 0; ai < g->nodes[0].attribute_count; ai++) {
+                    if (g->nodes[0].attributes[ai].key && strcmp(g->nodes[0].attributes[ai].key, "img") == 0 &&
+                        g->nodes[0].attributes[ai].value && strcmp(g->nodes[0].attributes[ai].value, "image.png") == 0) found = 1;
+                }
+                CHECK(found);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ shape: rect, typo: true, label: X }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].shape == MMD_RECT);
+                CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, "rect") == 0);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "X") == 0);
+                CHECK(g->nodes[0].attribute_count == 3);
+                int found = 0;
+                for (size_t ai = 0; ai < g->nodes[0].attribute_count; ai++) {
+                    if (g->nodes[0].attributes[ai].key && strcmp(g->nodes[0].attributes[ai].key, "typo") == 0 &&
+                        g->nodes[0].attributes[ai].value && strcmp(g->nodes[0].attributes[ai].value, "true") == 0 &&
+                        g->nodes[0].attributes[ai].kind == MMD_ATTR_BOOL) found = 1;
+                }
+                CHECK(found);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ shape: rect, shape: rounded, label: first, label: second }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].shape == MMD_ROUNDED_RECT);
+                CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, "rounded") == 0);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "second") == 0);
+                CHECK(g->nodes[0].attribute_count == 4);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ shape: rect, form: circle, pos: top, w: 10, h: 20, constraint: true }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].attribute_count == 6);
+                int found_w = 0, found_constraint = 0, found_form = 0;
+                for (size_t ai = 0; ai < g->nodes[0].attribute_count; ai++) {
+                    const MmdAttribute *a = &g->nodes[0].attributes[ai];
+                    if (a->key && a->value) {
+                        if (strcmp(a->key, "w") == 0 && strcmp(a->value, "10") == 0 && a->kind == MMD_ATTR_NUMBER) found_w = 1;
+                        if (strcmp(a->key, "constraint") == 0 && strcmp(a->value, "true") == 0 && a->kind == MMD_ATTR_BOOL) found_constraint = 1;
+                        if (strcmp(a->key, "form") == 0 && strcmp(a->value, "circle") == 0 && a->kind == MMD_ATTR_NAME) found_form = 1;
+                    }
+                }
+                CHECK(found_w && found_constraint && found_form);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ shape: rect, label: \x22x\x22 }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].shape_span.end - g->nodes[0].shape_span.begin == 4);
+                CHECK(g->nodes[0].label_span.end - g->nodes[0].label_span.begin == 3);
+                CHECK(g->nodes[0].label_format == MMD_LABEL_QUOTED);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ label: X }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchart LR; A@{ shape: rect typo: true }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_INVALID_NAMED_SHAPE);
+        CHECK(g == NULL);
+    }
+    /* F1 shape alias and named shape tests */
+    {
+        s = "flowchart LR; A@{ shape: pill, label: P } --> B@{ shape: terminal, label: T }; C@{ shape: tag-proc, label: C }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 3);
+            if (g->node_count == 3) {
+                CHECK(g->nodes[0].shape == MMD_STADIUM);
+                CHECK(g->nodes[1].shape == MMD_STADIUM);
+                CHECK(g->nodes[2].shape == MMD_NAMED);
+                CHECK(g->nodes[0].shape_name && strcmp(g->nodes[0].shape_name, "pill") == 0);
+                CHECK(g->nodes[1].shape_name && strcmp(g->nodes[1].shape_name, "terminal") == 0);
+                CHECK(g->nodes[2].shape_name && strcmp(g->nodes[2].shape_name, "tag-proc") == 0);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "P") == 0);
+                CHECK(g->nodes[1].label && strcmp(g->nodes[1].label, "T") == 0);
+                CHECK(g->nodes[2].label && strcmp(g->nodes[2].label, "C") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A[Rect] --> B@{ shape: rect, label: Rect }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 2);
+            if (g->node_count == 2) {
+                CHECK(g->nodes[0].shape == MMD_RECT);
+                CHECK(g->nodes[1].shape == MMD_RECT);
+                CHECK(g->nodes[1].shape_name && strcmp(g->nodes[1].shape_name, "rect") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A@{ shape: bogus }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNKNOWN_SHAPE);
+        CHECK(g == NULL);
+    }
+    /* F0 baseline diagnostics and boundary tests */
+    {
+        s = "";
+        st = run(s, 0, &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchart TD\r\nA --> B\r\n";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart TD\nA --> B\n\xff";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_INVALID_UTF8);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchartX TD\nA --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchart LR; A---oB";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) {
+                CHECK(g->edges[0].kind == MMD_LINE);
+                CHECK(g->edges[0].arrow_head == MMD_ARROW_CIRCLE);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A--- oB";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(g->node_count == 2);
+            CHECK(g->edge_count == 1);
+            if (g->node_count == 2) {
+                CHECK(strcmp(g->nodes[0].id, "A") == 0);
+                CHECK(strcmp(g->nodes[1].id, "oB") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A --> B; style A fill:#f9f";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        CHECK(g != NULL); if (g) mmd_graph_free(g);
+    }
+    {
+        s = "flowchart LR; A:::cls";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        CHECK(g != NULL); if (g) mmd_graph_free(g);
+    }
+    {
+        s = "flowchart LR; A --> B; style A fill:#f9f,stroke:#333; classDef cls fill:#f96; class A cls; linkStyle 0 stroke:#f00; click A \"http://example.com\" \"tip\" _blank";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->style_count == 1);
+            if (g->style_count == 1) {
+                CHECK(g->styles[0].target && strcmp(g->styles[0].target, "A") == 0);
+                CHECK(g->styles[0].target_kind == MMD_STYLE_TARGET_NODE);
+                CHECK(g->styles[0].attribute_count == 2);
+                if (g->styles[0].attribute_count == 2) {
+                    CHECK(g->styles[0].attributes[0].key && strcmp(g->styles[0].attributes[0].key, "fill") == 0);
+                    CHECK(g->styles[0].attributes[0].value && strcmp(g->styles[0].attributes[0].value, "#f9f") == 0);
+                    CHECK(g->styles[0].attributes[1].key && strcmp(g->styles[0].attributes[1].key, "stroke") == 0);
+                    CHECK(g->styles[0].attributes[1].value && strcmp(g->styles[0].attributes[1].value, "#333") == 0);
+                }
+            }
+            CHECK(g->class_def_count == 1);
+            if (g->class_def_count == 1) {
+                CHECK(g->class_defs[0].name && strcmp(g->class_defs[0].name, "cls") == 0);
+                CHECK(g->class_defs[0].attribute_count == 1);
+                if (g->class_defs[0].attribute_count == 1) {
+                    CHECK(g->class_defs[0].attributes[0].key && strcmp(g->class_defs[0].attributes[0].key, "fill") == 0);
+                    CHECK(g->class_defs[0].attributes[0].value && strcmp(g->class_defs[0].attributes[0].value, "#f96") == 0);
+                }
+            }
+            CHECK(g->class_assignment_count == 1);
+            if (g->class_assignment_count == 1) {
+                CHECK(g->class_assignments[0].class_name && strcmp(g->class_assignments[0].class_name, "cls") == 0);
+                CHECK(g->class_assignments[0].target && strcmp(g->class_assignments[0].target, "A") == 0);
+            }
+            CHECK(g->link_style_count == 1);
+            if (g->link_style_count == 1) {
+                CHECK(g->link_styles[0].selector && strcmp(g->link_styles[0].selector, "0") == 0);
+                CHECK(g->link_styles[0].attribute_count == 1);
+                if (g->link_styles[0].attribute_count == 1) {
+                    CHECK(g->link_styles[0].attributes[0].key && strcmp(g->link_styles[0].attributes[0].key, "stroke") == 0);
+                    CHECK(g->link_styles[0].attributes[0].value && strcmp(g->link_styles[0].attributes[0].value, "#f00") == 0);
+                }
+            }
+            CHECK(g->click_count == 1);
+            if (g->click_count == 1) {
+                CHECK(g->clicks[0].target && strcmp(g->clicks[0].target, "A") == 0);
+                CHECK(g->clicks[0].kind == MMD_CLICK_HREF);
+                CHECK(g->clicks[0].url && strcmp(g->clicks[0].url, "http://example.com") == 0);
+                CHECK(g->clicks[0].tooltip && strcmp(g->clicks[0].tooltip, "tip") == 0);
+                CHECK(g->clicks[0].target_attr && strcmp(g->clicks[0].target_attr, "_blank") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; click A \"http://example.com\"; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->click_count == 1);
+            if (g->click_count == 1) {
+                CHECK(g->clicks[0].target && strcmp(g->clicks[0].target, "A") == 0);
+                CHECK(g->clicks[0].kind == MMD_CLICK_HREF);
+                CHECK(g->clicks[0].url && strcmp(g->clicks[0].url, "http://example.com") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; click Z \"http://example.com\"; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchart LR; A --> B; click A \"http://example.com\" \"tip\" \"_blank\" extra";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(g == NULL);
+    }
+    {
+        s = "flowchart LR; A --> B; click A \"http://example.com\" \"tip;more\"";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->click_count == 1);
+            if (g->click_count == 1) {
+                CHECK(g->clicks[0].url && strcmp(g->clicks[0].url, "http://example.com") == 0);
+                CHECK(g->clicks[0].tooltip && strcmp(g->clicks[0].tooltip, "tip;more") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart LR; A:::cls --> B; classDef cls fill:#f96";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->class_assignment_count == 1);
+            if (g->class_assignment_count == 1) {
+                CHECK(g->class_assignments[0].class_name && strcmp(g->class_assignments[0].class_name, "cls") == 0);
+                CHECK(g->class_assignments[0].target && strcmp(g->class_assignments[0].target, "A") == 0);
+            }
+            CHECK(g->class_def_count == 1);
+            if (g->class_def_count == 1) {
+                CHECK(g->class_defs[0].name && strcmp(g->class_defs[0].name, "cls") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "flowchart TD; subgraph one [My Group]; A --> B; B --> C; end; one --> End; one@{ view: collapsed }";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->subgraph_count == 1);
+            if (g->subgraph_count == 1) {
+                CHECK(g->subgraphs[0].id && strcmp(g->subgraphs[0].id, "one") == 0);
+                CHECK(g->subgraphs[0].label && strcmp(g->subgraphs[0].label, "My Group") == 0);
+                CHECK(g->subgraphs[0].attribute_count == 1);
+                if (g->subgraphs[0].attribute_count == 1) {
+                    CHECK(g->subgraphs[0].attributes[0].key && strcmp(g->subgraphs[0].attributes[0].key, "view") == 0);
+                    CHECK(g->subgraphs[0].attributes[0].value && strcmp(g->subgraphs[0].attributes[0].value, "collapsed") == 0);
+                }
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "---\ntitle: x\n---\nflowchart LR; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) {
+            CHECK(g->frontmatter != NULL);
+            if (g->frontmatter) {
+                CHECK(strcmp(g->frontmatter, "---\ntitle: x\n---\n") == 0);
+                CHECK(g->frontmatter_span.begin == 0);
+                CHECK(g->frontmatter_span.end == strlen(g->frontmatter));
+            }
+            mmd_graph_free(g);
+        }
+    }
+    {
+        s = "---\ntitle: Today's plan\n---\nflowchart LR; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        s = "---\nconfig: [{]}\n---\nflowchart LR; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_SYNTAX);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        s = "---\n# comment\ntitle: x\n---\nflowchart LR; A --> B";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_OK);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nparticipant A\nparticipant B\nalt cond\nA->>B: yes\nelse no\nB-->>A: no\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(dg != NULL);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq) {
+                const char *else_label = NULL;
+                for (size_t i = 0; i < seq->event_count; i++) {
+                    if (seq->events[i].kind == MMD_SEQUENCE_ELSE) {
+                        else_label = seq->events[i].label;
+                        break;
+                    }
+                }
+                CHECK(else_label != NULL);
+                if (else_label) CHECK(strcmp(else_label, "no") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nparticipant A\nparticipant B\nalt cond\nA->>B: yes\nend;\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(dg != NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nparticipant A\nparticipant B\nalt cond\nA->>B: yes\nend junk\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nactor A as \"Client\" junk\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdGraph *fg = NULL;
+        s = "pieces\nA --> B";
+        st = run(s, strlen(s), &fg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(fg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pieces\nA --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "piechart\nA --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\nA --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+    }
+
+    printf(failures ? "FAIL\n" : "OK\n");
+    return failures ? 1 : 0;
+}

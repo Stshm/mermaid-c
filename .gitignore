@@ -1,0 +1,15 @@
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+/.history/
+**/.history/
+/build/
+/viewer_regression.txt
+/docs/20261218_code_review.txt
+/docs/Flowcharts Syntax _ Mermaid*
