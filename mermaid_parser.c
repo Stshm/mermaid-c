@@ -77,6 +77,22 @@ static int is_id_char(unsigned char c) {
     return is_id_start(c) || (c >= '0' && c <= '9');
 }
 
+static size_t scan_id_end(const P *p, size_t at) {
+    while (at < p->len) {
+        unsigned char c = (unsigned char)p->s[at];
+        if (is_id_char(c)) {
+            at++;
+            continue;
+        }
+        if (c == '-' && at + 1 < p->len && is_id_char((unsigned char)p->s[at + 1])) {
+            at++;
+            continue;
+        }
+        break;
+    }
+    return at;
+}
+
 static int starts_with(const P *p, const char *lit) {
     size_t n = strlen(lit);
     if (p->pos + n > p->len) return 0;
@@ -110,6 +126,14 @@ static int consume_separator(P *p) {
     if (c == ';') { p->pos++; return 1; }
     if (c == '\r' && p->pos + 1 < p->len && p->s[p->pos + 1] == '\n') { p->pos += 2; return 1; }
     return 0;
+}
+
+static void skip_line_space(P *p) {
+    skip_spaces(p);
+    while (is_separator_at(p, p->pos) && p->s[p->pos] != ';') {
+        consume_separator(p);
+        skip_spaces(p);
+    }
 }
 
 static size_t line_end_at(const P *p, size_t at) {
@@ -149,10 +173,11 @@ static MmdStatus validate_input(P *p) {
         }
         if (c < 0x80) {
             if (c == '\r') {
-                if (i + 1 >= p->len || p->s[i + 1] != '\n') {
-                    return fail(p, MMD_SYNTAX, i, i + 1, "lone CR");
+                if (i + 1 < p->len && p->s[i + 1] == '\n') {
+                    i += 2;
+                } else {
+                    i++;
                 }
-                i += 2;
                 continue;
             }
             if (c == '\n' || c == '\t') {
@@ -238,6 +263,90 @@ static int is_syntax_delim(unsigned char c) {
     return c == '[' || c == ']' || c == '(' || c == ')' || c == '{' || c == '}' || c == '|' || c == '"';
 }
 
+static int mmd_lower_eq(unsigned char a, unsigned char b) {
+    if (a >= 'A' && a <= 'Z') a = (unsigned char)(a + 32);
+    if (b >= 'A' && b <= 'Z') b = (unsigned char)(b + 32);
+    return a == b;
+}
+
+static int mmd_is_br_tag_at(const char *s, size_t end, size_t i, size_t *out_len) {
+    if (i >= end || s[i] != '<') return 0;
+    size_t j = i + 1;
+    if (j >= end || !mmd_lower_eq((unsigned char)s[j], 'b')) return 0;
+    j++;
+    if (j >= end || !mmd_lower_eq((unsigned char)s[j], 'r')) return 0;
+    j++;
+    if (j < end && s[j] == '/') {
+        j++;
+    } else if (j + 1 < end && s[j] == ' ' && s[j + 1] == '/') {
+        j += 2;
+    }
+    if (j >= end || s[j] != '>') return 0;
+    if (out_len) *out_len = j - i + 1;
+    return 1;
+}
+
+static int mmd_label_has_unsupported_html(const char *s, size_t begin, size_t end) {
+    for (size_t k = begin; k < end; k++) {
+        if (s[k] != '<') continue;
+        size_t br_len = 0;
+        if (mmd_is_br_tag_at(s, end, k, &br_len)) {
+            k += br_len - 1;
+            continue;
+        }
+        if (k + 1 < end) {
+            unsigned char n = (unsigned char)s[k + 1];
+            if (n == '/' || (n >= 'A' && n <= 'Z') || (n >= 'a' && n <= 'z')) return 1;
+        }
+    }
+    return 0;
+}
+
+static int mmd_label_is_markdown(const char *s, size_t begin, size_t end) {
+    if (end < begin + 2) return 0;
+    return s[begin] == '`' && s[end - 1] == '`';
+}
+
+static char *mmd_normalize_label_copy(const char *src, size_t begin, size_t end, int markdown) {
+    size_t len = end > begin ? end - begin : 0;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    size_t w = 0;
+    int in_code = 0;
+    for (size_t i = begin; i < end; ) {
+        unsigned char c = (unsigned char)src[i];
+        if (c == '`') {
+            if (markdown) in_code = !in_code;
+            out[w++] = (char)c;
+            i++;
+            continue;
+        }
+        if (c == '\r') {
+            out[w++] = '\n';
+            i++;
+            if (i < end && src[i] == '\n') i++;
+            continue;
+        }
+        if (c == '\n') {
+            out[w++] = '\n';
+            i++;
+            continue;
+        }
+        if (!markdown || !in_code) {
+            size_t br_len = 0;
+            if (mmd_is_br_tag_at(src, end, i, &br_len)) {
+                out[w++] = '\n';
+                i += br_len;
+                continue;
+            }
+        }
+        out[w++] = (char)c;
+        i++;
+    }
+    out[w] = '\0';
+    return out;
+}
+
 static MmdStatus parse_node_label_seq(P *p, const char *close_seq, size_t close_len, char **out_label, size_t *out_end) {
     if (p->pos >= p->len) return fail(p, MMD_SYNTAX, p->pos, p->pos, "missing label");
     if (p->s[p->pos] == '"') {
@@ -250,16 +359,12 @@ static MmdStatus parse_node_label_seq(P *p, const char *close_seq, size_t close_
         }
         if (q >= p->len || p->s[q] != '"') return fail(p, MMD_SYNTAX, start, line_end_at(p, start), "unterminated quoted label");
         if (q - start > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, start, q, "label too long");
-        for (size_t k = start; k < q; k++) {
-            if (p->s[k] == '<' && k + 1 < q) {
-                unsigned char n = (unsigned char)p->s[k + 1];
-                if (n == '/' || (n >= 'A' && n <= 'Z') || (n >= 'a' && n <= 'z')) {
-                    return fail(p, MMD_UNSUPPORTED, start, q, "HTML label not supported");
-                }
-            }
-        }
-        char *t = copy_span(p->s, start, q);
+        if (mmd_label_has_unsupported_html(p->s, start, q)) return fail(p, MMD_UNSUPPORTED, start, q, "HTML label not supported");
+        int markdown = mmd_label_is_markdown(p->s, start, q);
+        char *t = mmd_normalize_label_copy(p->s, start, q, markdown);
         if (!t) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
+        p->pending_label_span.begin = start;
+        p->pending_label_span.end = q;
         p->pos = q + 1;
         if (p->pos + close_len > p->len || memcmp(p->s + p->pos, close_seq, close_len) != 0) {
             free(t);
@@ -276,7 +381,6 @@ static MmdStatus parse_node_label_seq(P *p, const char *close_seq, size_t close_
     int found = 0;
     while (i < p->len) {
         unsigned char c = (unsigned char)p->s[i];
-        if (c == '\n' || c == '\r') break;
         if (i + close_len <= p->len && memcmp(p->s + i, close_seq, close_len) == 0) {
             end = i;
             p->pos = i + close_len;
@@ -290,16 +394,12 @@ static MmdStatus parse_node_label_seq(P *p, const char *close_seq, size_t close_
     while (start < end && (p->s[start] == ' ' || p->s[start] == '\t')) start++;
     while (end > start && (p->s[end - 1] == ' ' || p->s[end - 1] == '\t')) end--;
     if (end - start > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, start, end, "label too long");
-    for (size_t k = start; k < end; k++) {
-        if (p->s[k] == '<' && k + 1 < end) {
-            unsigned char n = (unsigned char)p->s[k + 1];
-            if (n == '/' || (n >= 'A' && n <= 'Z') || (n >= 'a' && n <= 'z')) {
-                return fail(p, MMD_UNSUPPORTED, start, end, "HTML label not supported");
-            }
-        }
-    }
-    char *lab = copy_span(p->s, start, end);
+    if (mmd_label_has_unsupported_html(p->s, start, end)) return fail(p, MMD_UNSUPPORTED, start, end, "HTML label not supported");
+    int markdown = mmd_label_is_markdown(p->s, start, end);
+    char *lab = mmd_normalize_label_copy(p->s, start, end, markdown);
     if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
+    p->pending_label_span.begin = start;
+    p->pending_label_span.end = end;
     *out_label = lab;
     *out_end = p->pos;
     return MMD_OK;
@@ -312,20 +412,14 @@ static MmdStatus parse_node_label(P *p, char close, int double_close, char **out
         size_t q = start;
         while (q < p->len) {
             unsigned char c = (unsigned char)p->s[q];
-            if (c == '"') break;
+            if (c == '\"') break;
             q++;
         }
-        if (q >= p->len || p->s[q] != '"') return fail(p, MMD_SYNTAX, start, line_end_at(p, start), "unterminated quoted label");
+        if (q >= p->len || p->s[q] != '\"') return fail(p, MMD_SYNTAX, start, line_end_at(p, start), "unterminated quoted label");
         if (q - start > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, start, q, "label too long");
-        for (size_t k = start; k < q; k++) {
-            if (p->s[k] == '<' && k + 1 < q) {
-                unsigned char n = (unsigned char)p->s[k + 1];
-                if (n == '/' || (n >= 'A' && n <= 'Z') || (n >= 'a' && n <= 'z')) {
-                    return fail(p, MMD_UNSUPPORTED, start, q, "HTML label not supported");
-                }
-            }
-        }
-        char *lab = copy_span(p->s, start, q);
+        if (mmd_label_has_unsupported_html(p->s, start, q)) return fail(p, MMD_UNSUPPORTED, start, q, "HTML label not supported");
+        int markdown = mmd_label_is_markdown(p->s, start, q);
+        char *lab = mmd_normalize_label_copy(p->s, start, q, markdown);
         if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
         p->pos = q + 1;
         if (double_close) {
@@ -335,6 +429,8 @@ static MmdStatus parse_node_label(P *p, char close, int double_close, char **out
             if (p->pos >= p->len || p->s[p->pos] != close) { free(lab); return fail(p, MMD_SYNTAX, p->pos, p->pos, "missing closing delimiter"); }
             p->pos++;
         }
+        p->pending_label_span.begin = start;
+        p->pending_label_span.end = q;
         *out_label = lab;
         *out_end = p->pos;
         return MMD_OK;
@@ -345,7 +441,6 @@ static MmdStatus parse_node_label(P *p, char close, int double_close, char **out
     int found = 0;
     while (i < p->len) {
         unsigned char c = (unsigned char)p->s[i];
-        if (c == '\n' || c == '\r') break;
         if (double_close) {
             if (c == (unsigned char)close && i + 1 < p->len && p->s[i + 1] == close) {
                 end = i;
@@ -368,16 +463,12 @@ static MmdStatus parse_node_label(P *p, char close, int double_close, char **out
     while (start < end && (p->s[start] == ' ' || p->s[start] == '\t')) start++;
     while (end > start && (p->s[end - 1] == ' ' || p->s[end - 1] == '\t')) end--;
     if (end - start > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, start, end, "label too long");
-    for (size_t k = start; k < end; k++) {
-        if (p->s[k] == '<' && k + 1 < end) {
-            unsigned char n = (unsigned char)p->s[k + 1];
-            if (n == '/' || (n >= 'A' && n <= 'Z') || (n >= 'a' && n <= 'z')) {
-                return fail(p, MMD_UNSUPPORTED, start, end, "HTML label not supported");
-            }
-        }
-    }
-    char *lab = copy_span(p->s, start, end);
+    if (mmd_label_has_unsupported_html(p->s, start, end)) return fail(p, MMD_UNSUPPORTED, start, end, "HTML label not supported");
+    int markdown = mmd_label_is_markdown(p->s, start, end);
+    char *lab = mmd_normalize_label_copy(p->s, start, end, markdown);
     if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
+    p->pending_label_span.begin = start;
+    p->pending_label_span.end = end;
     *out_label = lab;
     *out_end = p->pos;
     return MMD_OK;
@@ -517,7 +608,7 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
     if (p->pos >= p->len) return fail(p, MMD_SYNTAX, p->pos, p->pos, "expected node");
     size_t id_begin = p->pos;
     if (!is_id_start((unsigned char)p->s[p->pos])) return fail(p, MMD_SYNTAX, p->pos, p->pos, "invalid node id");
-    while (p->pos < p->len && is_id_char((unsigned char)p->s[p->pos])) p->pos++;
+    p->pos = scan_id_end(p, p->pos);
     size_t id_end = p->pos;
     size_t id_len = id_end - id_begin;
     if (id_len > MMD_MAX_ID_BYTES) return fail(p, MMD_LIMIT, id_begin, id_end, "id too long");
@@ -744,8 +835,10 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
                     p->nodes[idx].shape_span.begin = val_begin;
                     p->nodes[idx].shape_span.end = val_end;
                 } else if (key_len == 5 && memcmp(p->s + key_begin, "label", 5) == 0) {
-                    if (named_label) free(named_label);
-                    named_label = copy_span(p->s, val_begin, val_end);
+                    if (named_label) { free(named_label); named_label = NULL; }
+                    if (mmd_label_has_unsupported_html(p->s, val_begin, val_end)) return fail(p, MMD_UNSUPPORTED, val_begin, val_end, "HTML label not supported");
+                    int label_markdown = mmd_label_is_markdown(p->s, val_begin, val_end);
+                    named_label = mmd_normalize_label_copy(p->s, val_begin, val_end, label_markdown);
                     if (!named_label) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
                     label_quoted = quoted;
                     p->nodes[idx].label_span.begin = quoted ? val_begin - 1 : val_begin;
@@ -778,7 +871,8 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
                     if (named_label) {
                         if (p->nodes[idx].label) free((void *)p->nodes[idx].label);
                         p->nodes[idx].label = named_label;
-                        p->nodes[idx].label_format = label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN;
+                        size_t nl_len = strlen(named_label);
+                        p->nodes[idx].label_format = (nl_len >= 2 && named_label[0] == '`' && named_label[nl_len - 1] == '`') ? MMD_LABEL_MARKDOWN : (label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN);
                     }
                     p->nodes[idx].definition_span.begin = id_begin;
                     p->nodes[idx].definition_span.end = p->pos;
@@ -792,6 +886,7 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
                                 for (size_t oi = 0; oi < p->subgraphs[si].attribute_count; oi++) {
                                     if (old[oi].key) free((void *)old[oi].key);
                                     if (old[oi].value) free((void *)old[oi].value);
+
                                 }
                                 free(old);
                             }
@@ -802,7 +897,8 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
                             if (named_label) {
                                 if (p->nodes[idx].label) free((void *)p->nodes[idx].label);
                                 p->nodes[idx].label = named_label;
-                                p->nodes[idx].label_format = label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN;
+                                size_t nl_len = strlen(named_label);
+                                p->nodes[idx].label_format = (nl_len >= 2 && named_label[0] == '`' && named_label[nl_len - 1] == '`') ? MMD_LABEL_MARKDOWN : (label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN);
                             }
                             p->nodes[idx].definition_span.begin = id_begin;
                             p->nodes[idx].definition_span.end = p->pos;
@@ -821,7 +917,8 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
             if (named_label) {
                 if (p->nodes[idx].label) free((void *)p->nodes[idx].label);
                 p->nodes[idx].label = named_label;
-                p->nodes[idx].label_format = label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN;
+                size_t nl_len = strlen(named_label);
+                p->nodes[idx].label_format = (nl_len >= 2 && named_label[0] == '`' && named_label[nl_len - 1] == '`') ? MMD_LABEL_MARKDOWN : (label_quoted ? MMD_LABEL_QUOTED : MMD_LABEL_PLAIN);
             }
             p->nodes[idx].definition_span.begin = id_begin;
             p->nodes[idx].definition_span.end = p->pos;
@@ -834,6 +931,8 @@ static MmdStatus parse_node_impl(P *p, size_t *out_idx) {
             p->nodes[idx].shape_name = NULL;
             size_t label_len = strlen(label);
             p->nodes[idx].label_format = (label_len >= 2 && label[0] == '`' && label[label_len - 1] == '`') ? MMD_LABEL_MARKDOWN : MMD_LABEL_PLAIN;
+            p->nodes[idx].label_span.begin = p->pending_label_span.begin;
+            p->nodes[idx].label_span.end = p->pending_label_span.end;
             p->nodes[idx].definition_span.begin = id_begin;
             p->nodes[idx].definition_span.end = end;
         }
@@ -972,11 +1071,9 @@ static MmdStatus parse_edge_label(P *p, char **out_label, size_t *out_end) {
     size_t q = start;
     while (q < p->len) {
         unsigned char c = (unsigned char)p->s[q];
-        if (c == '\n' || c == '\r') break;
         if (c == '"') {
             q++;
             while (q < p->len && p->s[q] != '"') {
-                if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, start, line_end_at(p, start), "newline in quoted edge label");
                 q++;
             }
             if (q >= p->len) return fail(p, MMD_SYNTAX, start, line_end_at(p, start), "unterminated quoted edge label");
@@ -1002,18 +1099,12 @@ static MmdStatus parse_edge_label(P *p, char **out_label, size_t *out_end) {
         quoted = 1;
     }
     if (lab_end - lab_begin > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, lab_begin, lab_end, "edge label too long");
-    for (size_t i = lab_begin; i + 1 < lab_end; i++) {
-        if (p->s[i] == '<') {
-            unsigned char next = (unsigned char)p->s[i + 1];
-            if (next == '/' || (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
-                return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
-            }
-        }
-    }
+    if (mmd_label_has_unsupported_html(p->s, lab_begin, lab_end)) return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
+    int markdown = mmd_label_is_markdown(p->s, lab_begin, lab_end);
+    char *lab = mmd_normalize_label_copy(p->s, lab_begin, lab_end, markdown);
+    if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
     p->pending_label_span.begin = lab_begin;
     p->pending_label_span.end = lab_end;
-    char *lab = copy_span(p->s, lab_begin, lab_end);
-    if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
     p->pos = q + 1;
     *out_label = lab;
     *out_end = p->pos;
@@ -1136,13 +1227,10 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         size_t lab_end = close;
         int quoted = 0;
         size_t quote_end = lab_begin;
-        if (lab_end > lab_begin && p->s[lab_begin] == '"') {
+        if (lab_end > lab_begin && p->s[lab_begin] == 34) {
             size_t q = lab_begin + 1;
-            while (q < lab_end && p->s[q] != '"') {
-                if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "newline in quoted edge label");
-                q++;
-            }
-            if (q < lab_end && p->s[q] == '"') {
+            while (q < lab_end && p->s[q] != 34) q++;
+            if (q < lab_end && p->s[q] == 34) {
                 lab_begin++;
                 lab_end = q;
                 quote_end = q;
@@ -1161,15 +1249,9 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         }
         (void)quoted;
         if (lab_end - lab_begin > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, lab_begin, lab_end, "edge label too long");
-        for (size_t i = lab_begin; i + 1 < lab_end; i++) {
-            if (p->s[i] == '<') {
-                unsigned char next = (unsigned char)p->s[i + 1];
-                if (next == '/' || (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
-                    return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
-                }
-            }
-        }
-        char *lab = copy_span(p->s, lab_begin, lab_end);
+        if (mmd_label_has_unsupported_html(p->s, lab_begin, lab_end)) return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
+        int edge_markdown = mmd_label_is_markdown(p->s, lab_begin, lab_end);
+        char *lab = mmd_normalize_label_copy(p->s, lab_begin, lab_end, edge_markdown);
         if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
         p->pos = close + 3;
         *kind = arrow ? MMD_ARROW : MMD_LINE;
@@ -1237,14 +1319,10 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         int arrow = 0;
         while (p->pos < p->len) {
             unsigned char c = (unsigned char)p->s[p->pos];
-            if (c == '\n' || c == '\r') break;
             if (c == ';') break;
-            if (c == '\"') {
+            if (c == 34) {
                 size_t q = p->pos + 1;
-                while (q < p->len && p->s[q] != '\"') {
-                    if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "newline in quoted edge label");
-                    q++;
-                }
+                while (q < p->len && p->s[q] != 34) q++;
                 if (q >= p->len) return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "unterminated quoted edge label");
                 p->pos = q + 1;
                 continue;
@@ -1257,13 +1335,10 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         size_t lab_end = close;
         int quoted = 0;
         size_t quote_end = lab_begin;
-        if (lab_end > lab_begin && p->s[lab_begin] == '\"') {
+        if (lab_end > lab_begin && p->s[lab_begin] == 34) {
             size_t q = lab_begin + 1;
-            while (q < lab_end && p->s[q] != '\"') {
-                if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "newline in quoted edge label");
-                q++;
-            }
-            if (q < lab_end && p->s[q] == '\"') {
+            while (q < lab_end && p->s[q] != 34) q++;
+            if (q < lab_end && p->s[q] == 34) {
                 lab_begin++;
                 lab_end = q;
                 quote_end = q;
@@ -1282,15 +1357,9 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         }
         (void)quoted;
         if (lab_end - lab_begin > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, lab_begin, lab_end, "edge label too long");
-        for (size_t i = lab_begin; i + 1 < lab_end; i++) {
-            if (p->s[i] == '<') {
-                unsigned char next = (unsigned char)p->s[i + 1];
-                if (next == '/' || (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
-                    return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
-                }
-            }
-        }
-        char *lab = copy_span(p->s, lab_begin, lab_end);
+        if (mmd_label_has_unsupported_html(p->s, lab_begin, lab_end)) return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
+        int edge_markdown = mmd_label_is_markdown(p->s, lab_begin, lab_end);
+        char *lab = mmd_normalize_label_copy(p->s, lab_begin, lab_end, edge_markdown);
         if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
         p->pos = close + 3;
         size_t extra_len = 0;
@@ -1329,14 +1398,10 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         int arrow = 0;
         while (p->pos < p->len) {
             unsigned char c = (unsigned char)p->s[p->pos];
-            if (c == '\n' || c == '\r') break;
             if (c == ';') break;
-            if (c == '"') {
+            if (c == 34) {
                 size_t q = p->pos + 1;
-                while (q < p->len && p->s[q] != '"') {
-                    if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "newline in quoted edge label");
-                    q++;
-                }
+                while (q < p->len && p->s[q] != 34) q++;
                 if (q >= p->len) return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "unterminated quoted edge label");
                 p->pos = q + 1;
                 continue;
@@ -1349,13 +1414,10 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         size_t lab_end = close;
         int quoted = 0;
         size_t quote_end = lab_begin;
-        if (lab_end > lab_begin && p->s[lab_begin] == '"') {
+        if (lab_end > lab_begin && p->s[lab_begin] == 34) {
             size_t q = lab_begin + 1;
-            while (q < lab_end && p->s[q] != '"') {
-                if (p->s[q] == '\n' || p->s[q] == '\r') return fail(p, MMD_SYNTAX, lab_begin, line_end_at(p, lab_begin), "newline in quoted edge label");
-                q++;
-            }
-            if (q < lab_end && p->s[q] == '"') {
+            while (q < lab_end && p->s[q] != 34) q++;
+            if (q < lab_end && p->s[q] == 34) {
                 lab_begin++;
                 lab_end = q;
                 quote_end = q;
@@ -1374,15 +1436,9 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         }
         (void)quoted;
         if (lab_end - lab_begin > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, lab_begin, lab_end, "edge label too long");
-        for (size_t i = lab_begin; i + 1 < lab_end; i++) {
-            if (p->s[i] == '<') {
-                unsigned char next = (unsigned char)p->s[i + 1];
-                if (next == '/' || (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
-                    return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
-                }
-            }
-        }
-        char *lab = copy_span(p->s, lab_begin, lab_end);
+        if (mmd_label_has_unsupported_html(p->s, lab_begin, lab_end)) return fail(p, MMD_UNSUPPORTED, lab_begin, lab_end, "HTML label not supported");
+        int edge_markdown = mmd_label_is_markdown(p->s, lab_begin, lab_end);
+        char *lab = mmd_normalize_label_copy(p->s, lab_begin, lab_end, edge_markdown);
         if (!lab) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
         p->pos = close + (arrow ? 3 : 2);
         if (arrow == 0 && p->pos < p->len) {
@@ -1419,6 +1475,7 @@ static MmdStatus parse_edge_operator(P *p, MmdEdgeKind *kind, char **mid_label, 
         return fail(p, MMD_SYNTAX, p->pos, p->pos, "invalid edge operator");
     }
     if (lead_both) p->pending_arrow = MMD_ARROW_BOTH;
+    skip_spaces(p);
     if (p->pos < p->len && p->s[p->pos] == '|') {
         char *lab = NULL;
         size_t end = 0;
@@ -1507,6 +1564,17 @@ static int find_subgraph_by_id(const P *p, const char *id, size_t len, size_t *o
     return 0;
 }
 
+static void skip_to_continued_edge(P *p) {
+    if (!is_separator_at(p, p->pos) || p->s[p->pos] == ';') return;
+    size_t separator = p->pos;
+    skip_line_space(p);
+    if (starts_with(p, "--") || starts_with(p, "-.") || starts_with(p, "==") ||
+        starts_with(p, "<--") || starts_with(p, "<-.") || starts_with(p, "<==") ||
+        starts_with(p, "~~~") || starts_with(p, "o--o") || starts_with(p, "o--x") ||
+        starts_with(p, "x--o") || starts_with(p, "x--x")) return;
+    p->pos = separator;
+}
+
 static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
     size_t cur[MMD_MAX_GROUP];
     MmdEndpointKind cur_kind[MMD_MAX_GROUP];
@@ -1521,7 +1589,7 @@ static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
         skip_spaces(p);
         if (p->pos < p->len && is_id_start((unsigned char)p->s[p->pos])) {
             size_t q = p->pos;
-            while (q < p->len && is_id_char((unsigned char)p->s[q])) q++;
+            q = scan_id_end(p, q);
             if (q < p->len && p->s[q] == '@') {
                 size_t id_begin = p->pos;
                 size_t id_end = q;
@@ -1597,7 +1665,7 @@ static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
         size_t op_begin = 0, op_end = 0;
         MmdStatus st = parse_edge_operator(p, &kind, &mid_label, &op_begin, &op_end);
         if (st != MMD_OK) return st;
-        skip_spaces(p);
+        skip_line_space(p);
         size_t first_to = 0;
         int to_is_subgraph = 0;
         size_t to_sg_idx = 0;
@@ -1619,7 +1687,7 @@ static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
                 first_to = to_sg_idx;
             }
         }
-        if (!to_is_subgraph) {
+        MmdSpan edge_label_span = p->pending_label_span; if (!to_is_subgraph) {
             st = parse_node(p, &first_to);
             if (st != MMD_OK) { if (mid_label) free(mid_label); return st; }
         }
@@ -1640,7 +1708,7 @@ static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
         int sv_invisible = p->pending_invisible;
         MmdAttribute *sv_edge_attributes = p->pending_edge_attributes;
         size_t sv_edge_attribute_count = p->pending_edge_attribute_count;
-        MmdSpan sv_label_span = p->pending_label_span;
+        MmdSpan sv_label_span = mid_label ? edge_label_span : (MmdSpan){0, 0};
         MmdEndpointKind sv_to_kind = p->pending_to_kind;
         size_t sv_to_subgraph = p->pending_to_subgraph;
         int first_edge = 1;
@@ -1678,6 +1746,7 @@ static MmdStatus parse_edge(P *p, const size_t *sources, size_t source_count) {
             cur_subgraph[i] = sv_to_subgraph;
         }
         skip_spaces(p);
+        skip_to_continued_edge(p);
         if (p->pos >= p->len || is_separator_at(p, p->pos)) break;
     }
     return MMD_OK;
@@ -1745,23 +1814,22 @@ static MmdStatus parse_subgraph(P *p) {
     size_t label_begin = 0;
     size_t label_end = 0;
     if (p->pos >= p->len) return fail(p, MMD_SYNTAX, p->pos, p->pos, "expected subgraph id or title");
-    if (p->s[p->pos] == '"') {
+    if (p->s[p->pos] == 34) {
         p->pos++;
         label_begin = p->pos;
-        while (p->pos < p->len && p->s[p->pos] != '"') {
-            if (p->s[p->pos] == '\n' || p->s[p->pos] == '\r') return fail(p, MMD_SYNTAX, label_begin, line_end_at(p, label_begin), "newline in quoted subgraph title");
-            p->pos++;
-        }
+        while (p->pos < p->len && p->s[p->pos] != 34) p->pos++;
         if (p->pos >= p->len) return fail(p, MMD_SYNTAX, label_begin, line_end_at(p, label_begin), "unterminated subgraph title");
         label_end = p->pos;
         p->pos++;
         if (label_end - label_begin > MMD_MAX_LABEL_BYTES) return fail(p, MMD_LIMIT, label_begin, label_end, "subgraph title too long");
-        label = copy_span(p->s, label_begin, label_end);
+        if (mmd_label_has_unsupported_html(p->s, label_begin, label_end)) return fail(p, MMD_UNSUPPORTED, label_begin, label_end, "HTML label not supported");
+        int title_markdown = mmd_label_is_markdown(p->s, label_begin, label_end);
+        label = mmd_normalize_label_copy(p->s, label_begin, label_end, title_markdown);
         if (!label) return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory");
         if (label_end - label_begin > MMD_MAX_ID_BYTES) { free(label); return fail(p, MMD_LIMIT, label_begin, label_end, "subgraph id too long"); }
         id = copy_span(p->s, label_begin, label_end);
         if (!id) { free(label); return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory"); }
-        display_name = copy_span(p->s, label_begin, label_end);
+        display_name = mmd_normalize_label_copy(p->s, label_begin, label_end, title_markdown);
         if (!display_name) { free(id); free(label); return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory"); }
     } else {
         if (!is_id_start((unsigned char)p->s[p->pos])) return fail(p, MMD_SYNTAX, p->pos, p->pos, "expected subgraph id");
@@ -1776,14 +1844,15 @@ static MmdStatus parse_subgraph(P *p) {
             p->pos++;
             label_begin = p->pos;
             size_t q = p->pos;
-            while (q < p->len && p->s[q] != ']' && p->s[q] != '\n' && p->s[q] != '\r') q++;
-            if (q >= p->len || p->s[q] != ']') { free(id); return fail(p, MMD_SYNTAX, label_begin, line_end_at(p, label_begin), "unterminated subgraph label"); }
+            while (q < p->len && p->s[q] != ']') q++;
+            if (q >= p->len) { free(id); return fail(p, MMD_SYNTAX, label_begin, line_end_at(p, label_begin), "unterminated subgraph label"); }
             if (q - label_begin > MMD_MAX_LABEL_BYTES) { free(id); return fail(p, MMD_LIMIT, label_begin, q, "subgraph label too long"); }
-            label = copy_span(p->s, label_begin, q);
+            if (mmd_label_has_unsupported_html(p->s, label_begin, q)) { free(id); return fail(p, MMD_UNSUPPORTED, label_begin, q, "HTML label not supported"); }
+            int label_markdown = mmd_label_is_markdown(p->s, label_begin, q);
+            label = mmd_normalize_label_copy(p->s, label_begin, q, label_markdown);
             if (!label) { free(id); return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory"); }
-            label_end = q;
-            p->pos = q + 1;
-            display_name = copy_span(p->s, label_begin, label_end);
+            label_end = q; p->pos = q + 1;
+            display_name = mmd_normalize_label_copy(p->s, label_begin, label_end, label_markdown);
             if (!display_name) { free(id); free(label); return fail(p, MMD_NO_MEMORY, 0, 0, "out of memory"); }
         }
     }
@@ -2653,6 +2722,7 @@ static MmdStatus parse_statement(P *p, size_t *stmt_count) {
     }
     (*stmt_count)++;
     skip_spaces(p);
+    skip_to_continued_edge(p);
     if (p->pos >= p->len || is_separator_at(p, p->pos)) return MMD_OK;
     if (p->pos < p->len && p->s[p->pos] == '@') return fail(p, MMD_UNSUPPORTED, p->pos, line_end_at(p, p->pos), "unsupported syntax");
     if (p->pos < p->len && is_id_start((unsigned char)p->s[p->pos])) {
@@ -3026,13 +3096,16 @@ struct MmdDiagram {
     MmdDiagramKind kind;
     MmdGraph *graph;
     MmdSequence *sequence;
+    MmdStateDiagram *state;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
 MmdStatus mmd_sequence_parse(const char *utf8, size_t length, size_t header_pos,
                              MmdSequence **out, MmdDiagnostic *diag);
 void mmd_sequence_free(MmdSequence *seq);
-
+MmdStatus mmd_state_parse(const char *utf8, size_t length, size_t header_pos,
+                          MmdStateDiagram **out, MmdDiagnostic *diag);
+void mmd_state_free(MmdStateDiagram *state);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
     if (out) *out = NULL;
     if (!utf8 || !out) {
@@ -3089,10 +3162,28 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
         d->kind = MMD_DIAGRAM_SEQUENCE;
         d->graph = NULL;
         d->sequence = seq;
+        d->state = NULL;
         *out = d;
         return MMD_OK;
     }
-    if (known_diagram_header_at(&p, p.pos, "stateDiagram") || known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap")) {
+    if (known_diagram_header_at(&p, p.pos, "stateDiagram")) {
+        MmdStateDiagram *state = NULL;
+        st = mmd_state_parse(utf8, length, p.pos, &state, diag);
+        if (st != MMD_OK) return st;
+        MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram));
+        if (!d) {
+            mmd_state_free(state);
+            if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; }
+            return MMD_NO_MEMORY;
+        }
+        d->kind = MMD_DIAGRAM_STATE;
+        d->graph = NULL;
+        d->sequence = NULL;
+        d->state = state;
+        *out = d;
+        return MMD_OK;
+    }
+    if (known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap")) {
         if (diag) { diag->span.begin = p.pos; diag->span.end = line_end_at(&p, p.pos); diag->message = "unsupported diagram type"; }
         return MMD_UNSUPPORTED;
     }
@@ -3108,6 +3199,7 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     d->kind = MMD_DIAGRAM_FLOWCHART;
     d->graph = g;
     d->sequence = NULL;
+    d->state = NULL;
     *out = d;
     return MMD_OK;
 }
@@ -3127,9 +3219,15 @@ const MmdSequence *mmd_diagram_sequence(const MmdDiagram *diagram) {
     return diagram->sequence;
 }
 
+const MmdStateDiagram *mmd_diagram_state(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_STATE) return NULL;
+    return diagram->state;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
     else if (diagram->kind == MMD_DIAGRAM_SEQUENCE) mmd_sequence_free(diagram->sequence);
+    else if (diagram->kind == MMD_DIAGRAM_STATE) mmd_state_free(diagram->state);
     free(diagram);
 }

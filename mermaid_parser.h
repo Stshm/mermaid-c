@@ -211,25 +211,53 @@ typedef enum {
     MMD_PARTICIPANT_ACTOR
 } MmdParticipantKind;
 
+typedef enum {
+    MMD_PARTICIPANT_SHAPE_DEFAULT,
+    MMD_PARTICIPANT_SHAPE_ACTOR,
+    MMD_PARTICIPANT_SHAPE_BOUNDARY,
+    MMD_PARTICIPANT_SHAPE_CONTROL,
+    MMD_PARTICIPANT_SHAPE_ENTITY,
+    MMD_PARTICIPANT_SHAPE_DATABASE,
+    MMD_PARTICIPANT_SHAPE_COLLECTIONS,
+    MMD_PARTICIPANT_SHAPE_QUEUE
+} MmdParticipantShape;
+
 typedef struct {
     const char *id;
     const char *display_name;
     MmdParticipantKind kind;
     MmdSpan span;
+    MmdParticipantShape shape;
+    MmdSpan declaration_span;
+    MmdSpan display_name_span;
+    size_t box;
+    size_t create_message;
+    size_t destroy_message;
 } MmdParticipant;
 
 typedef enum {
     MMD_SEQUENCE_MESSAGE,
     MMD_SEQUENCE_BLOCK_START,
     MMD_SEQUENCE_ELSE,
-    MMD_SEQUENCE_BLOCK_END
+    MMD_SEQUENCE_BLOCK_END,
+    MMD_SEQUENCE_NOTE,
+    MMD_SEQUENCE_ACTIVATION_START,
+    MMD_SEQUENCE_ACTIVATION_END,
+    MMD_SEQUENCE_CREATE,
+    MMD_SEQUENCE_DESTROY,
+    MMD_SEQUENCE_AUTONUMBER,
+    MMD_SEQUENCE_LINK
 } MmdSequenceEventKind;
 
 typedef enum {
     MMD_SEQUENCE_BLOCK_NONE,
     MMD_SEQUENCE_BLOCK_ALT,
     MMD_SEQUENCE_BLOCK_OPT,
-    MMD_SEQUENCE_BLOCK_LOOP
+    MMD_SEQUENCE_BLOCK_LOOP,
+    MMD_SEQUENCE_BLOCK_PAR,
+    MMD_SEQUENCE_BLOCK_CRITICAL,
+    MMD_SEQUENCE_BLOCK_BREAK,
+    MMD_SEQUENCE_BLOCK_RECT
 } MmdSequenceBlockKind;
 
 typedef enum {
@@ -237,6 +265,32 @@ typedef enum {
     MMD_SEQUENCE_ARROW_SOLID,
     MMD_SEQUENCE_ARROW_DASHED
 } MmdSequenceArrowKind;
+
+typedef enum {
+    MMD_SEQUENCE_LINE_SOLID,
+    MMD_SEQUENCE_LINE_DASHED
+} MmdSequenceLineStyle;
+
+typedef enum {
+    MMD_SEQUENCE_MARKER_NONE,
+    MMD_SEQUENCE_MARKER_ARROW,
+    MMD_SEQUENCE_MARKER_CROSS,
+    MMD_SEQUENCE_MARKER_CIRCLE,
+    MMD_SEQUENCE_MARKER_OPEN
+} MmdSequenceMarker;
+
+typedef enum {
+    MMD_SEQUENCE_CONTACT_NONE,
+    MMD_SEQUENCE_CONTACT_LEFT,
+    MMD_SEQUENCE_CONTACT_RIGHT,
+    MMD_SEQUENCE_CONTACT_BOTH
+} MmdSequenceContact;
+
+typedef enum {
+    MMD_SEQUENCE_NOTE_LEFT,
+    MMD_SEQUENCE_NOTE_RIGHT,
+    MMD_SEQUENCE_NOTE_OVER
+} MmdSequenceNotePosition;
 
 typedef struct {
     MmdSequenceEventKind kind;
@@ -248,14 +302,140 @@ typedef struct {
     MmdSpan span;
     size_t matching_start;
     size_t matching_end;
+    MmdSpan label_span;
+    MmdSequenceLineStyle line_style;
+    MmdSequenceMarker start_marker;
+    MmdSequenceMarker end_marker;
+    MmdSequenceContact left_contact;
+    MmdSequenceContact right_contact;
+    MmdSpan operator_span;
+    size_t aux_index;
 } MmdSequenceEvent;
+
+typedef struct {
+    const char *color;
+    const char *title;
+    MmdSpan span;
+} MmdSequenceBox;
+
+typedef struct {
+    MmdSequenceNotePosition position;
+    size_t target1;
+    size_t target2;
+    const char *label;
+    MmdSpan label_span;
+    MmdSpan span;
+} MmdSequenceNote;
+
+typedef struct {
+    const char *display_name;
+    const char *url;
+    MmdSpan span;
+} MmdSequenceLink;
+
+typedef struct {
+    int enabled;
+    size_t start;
+    MmdSpan span;
+} MmdSequenceAutonumber;
 
 typedef struct {
     const MmdParticipant *participants;
     size_t participant_count;
     const MmdSequenceEvent *events;
     size_t event_count;
+    const MmdSequenceBox *boxes;
+    size_t box_count;
+    const MmdSequenceNote *notes;
+    size_t note_count;
+    const MmdSequenceLink *links;
+    size_t link_count;
+    const MmdSequenceAutonumber *autonumbers;
+    size_t autonumber_count;
 } MmdSequence;
+
+typedef enum {
+    MMD_STATE_NORMAL,
+    MMD_STATE_START,
+    MMD_STATE_END,
+    MMD_STATE_CHOICE,
+    MMD_STATE_FORK,
+    MMD_STATE_JOIN
+} MmdStateKind;
+
+typedef struct {
+    const char *id;
+    const char *display_name;
+    const char *description;
+    MmdStateKind kind;
+    size_t region;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan display_name_span;
+    MmdSpan description_span;
+    size_t composite_region;
+} MmdState;
+
+typedef struct {
+    size_t parent_state;
+    MmdDirection direction;
+    const size_t *states;
+    size_t state_count;
+    const size_t *transitions;
+    size_t transition_count;
+    MmdSpan span;
+} MmdStateRegion;
+
+typedef struct {
+    size_t from;
+    size_t to;
+    const char *label;
+    MmdSpan label_span;
+    MmdSpan span;
+    size_t region;
+} MmdStateTransition;
+
+typedef struct {
+    MmdSequenceNotePosition position;
+    size_t target;
+    const char *label;
+    MmdSpan label_span;
+    MmdSpan span;
+} MmdStateNote;
+
+typedef struct {
+    const char *name;
+    const char *properties;
+    MmdSpan span;
+} MmdStateClassDef;
+
+typedef struct {
+    const char *class_name;
+    const char *target;
+    size_t region;
+    size_t state;
+    MmdSpan span;
+} MmdStateClassAssignment;
+
+typedef struct {
+    MmdDirection direction;
+    const MmdState *states;
+    size_t state_count;
+    const MmdStateRegion *regions;
+    size_t region_count;
+    const MmdStateTransition *transitions;
+    size_t transition_count;
+    const MmdStateNote *notes;
+    size_t note_count;
+    const MmdStateClassDef *class_defs;
+    size_t class_def_count;
+    const MmdStateClassAssignment *class_assignments;
+    size_t class_assignment_count;
+    const char *acc_title;
+    const char *acc_descr;
+    MmdSpan acc_title_span;
+    MmdSpan acc_descr_span;
+} MmdStateDiagram;
 
 MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnostic *diagnostic);
 void mmd_graph_free(MmdGraph *graph);
@@ -264,6 +444,7 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
 MmdDiagramKind mmd_diagram_kind(const MmdDiagram *diagram);
 const MmdGraph *mmd_diagram_flowchart(const MmdDiagram *diagram);
 const MmdSequence *mmd_diagram_sequence(const MmdDiagram *diagram);
+const MmdStateDiagram *mmd_diagram_state(const MmdDiagram *diagram);
 void mmd_diagram_free(MmdDiagram *diagram);
 
 #ifdef __cplusplus

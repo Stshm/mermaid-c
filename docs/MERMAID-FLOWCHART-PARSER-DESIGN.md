@@ -1,18 +1,18 @@
 # Mermaid フローチャートパーサ拡張設計・実装指示書
 
-Updated: 2026-12-19
+Updated: 2026-12-22
 Status: active
 
 ## Agent handoff
 
 Status: active
 Objective: フローチャートの記法を解析し、記法の誤りと未対応機能を利用者が区別できるようにする。
-Completed: F0〜F5の実装と前回レビュー対応済み。今回のレビューでシーケンス図のfrontmatter対応、エラー経路の解放、スタイル属性の初期化、上限テストを修正。LinuxのGCC 15.2.0とClang 21.1.8で厳格ビルド、ASan・UBSan・LeakSanitizer、viewer回帰を確認。
-Next: 今回のレビューと既知の環境起因の検証残作業は完了。
+Completed: F0〜F5の実装と前回レビュー対応済み。フローチャートの辺連鎖で改行を許可し、`tests/flowchart_bad_cases.md` の第9ブロックを修正。MinGWで単体テストと既存144ブロックの出力比較を確認。
+Next: 辺の継続行の変更を次回のLinux回帰にも含める。
 Decisions: frontmatterの原文と範囲はフローチャートのグラフに保持する。シーケンス図ではfrontmatterを読み飛ばし、元の入力に対するバイト範囲とイベント添字を返す。
 Blockers: なし。
 References: `mermaid_parser.c`、`mermaid_sequence.c`、`test_mermaid_parser.c`、`tests/`、本書の「Linuxでの追加検証」。
-Updated: 2026-12-19
+Updated: 2026-12-22
 
 ## 対象と完了の定義
 
@@ -71,6 +71,12 @@ done
 ASAN_OPTIONS=detect_leaks=1 ./build/test_mermaid_parser-san
 ASAN_OPTIONS=detect_leaks=1 ./build/viewer-san tests/flowchart*.md tests/sequence*.md
 ```
+
+## 辺連鎖の継続行（2026-12-22）
+
+ノードの後ろで LF または CRLF を挟んで辺演算子が続く場合は、同じ連鎖を継続する。辺演算子の後の接続先も次行に置ける。セミコロンで文を区切る。原文を編集せず、辺とラベルのソース範囲には元入力のバイト位置を使う。[Mermaid 本家のフローチャート字句規則](https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/diagrams/flowchart/parser/flow.jison)
+
+`tests/flowchart_bad_cases.md` の第9ブロックは `MMD_OK` で19ノード・18辺となる。MinGWの厳格ビルドで単体テストが通り、既存のフローチャート・シーケンス図・状態図144ブロックの viewer 出力は修正前と一致した。
 
 ## 公式資料
 

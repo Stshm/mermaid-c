@@ -15,6 +15,7 @@ static MmdStatus run(const char *src, size_t len, MmdGraph **g, MmdDiagnostic *d
 }
 
 int main(void) {
+setvbuf(stdout, NULL, _IONBF, 0);
     MmdGraph *g;
     MmdDiagnostic d;
     MmdStatus st;
@@ -71,6 +72,30 @@ int main(void) {
         }
         mmd_graph_free(g);
     }
+
+    s = "flowchart LR\r\nA((start))\r\n  -->|first| B[[step]] --> C\n"
+        "\t---->\r\n  D\n%% separate statement\nE --> F\n";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g->node_count == 6 && g->edge_count == 4);
+        if (g->edge_count == 4) {
+            CHECK(g->edges[0].from == 0 && g->edges[0].to == 1);
+            CHECK(g->edges[1].from == 1 && g->edges[1].to == 2);
+            CHECK(g->edges[2].from == 2 && g->edges[2].to == 3);
+            CHECK(g->edges[2].length_hint == 1);
+            CHECK(g->edges[3].from == 4 && g->edges[3].to == 5);
+            CHECK(g->edges[0].label && strcmp(g->edges[0].label, "first") == 0);
+            CHECK(g->edges[0].label_span.begin == (size_t)(strstr(s, "first") - s));
+            CHECK(g->edges[0].label_span.end == g->edges[0].label_span.begin + 5);
+        }
+        mmd_graph_free(g);
+    }
+
+    s = "flowchart LR\nA;\n  --> B\n";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_SYNTAX && g == NULL);
+    mmd_graph_free(g);
 
     s = "flowchart RL; A[\"\"] -->|\" x; y \"| B; A -->|| A";
     st = run(s, strlen(s), &g, &d);
@@ -353,15 +378,29 @@ int main(void) {
         mmd_graph_free(g);
     }
 
-    s = "flowchart LR; A[\"first<br/>second\"]";
+    s = "flowchart LR; A[\"a<br>b<br/>c<br />d\"]";
     st = run(s, strlen(s), &g, &d);
-    CHECK(st == MMD_UNSUPPORTED);
-    if (g) mmd_graph_free(g);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "a\nb\nc\nd") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
 
     s = "flowchart LR; A -->|\"a\nb\"| B";
     st = run(s, strlen(s), &g, &d);
-    CHECK(st == MMD_SYNTAX);
-    if (g) mmd_graph_free(g);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "a\nb") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
 
     s = "flowchart 界";
     st = run(s, strlen(s), &g, &d);
@@ -378,15 +417,66 @@ int main(void) {
 
     s = "flowchart LR; A -->|\"first<br/>second\"| B";
     st = run(s, strlen(s), &g, &d);
-    CHECK(st == MMD_UNSUPPORTED);
-    CHECK(g == NULL);
-    if (g) mmd_graph_free(g);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "first\nsecond") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
 
     s = "flowchart LR; A -- \"first<br/>second\" --> B";
     st = run(s, strlen(s), &g, &d);
-    CHECK(st == MMD_UNSUPPORTED);
-    CHECK(g == NULL);
-    if (g) mmd_graph_free(g);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->edge_count == 1);
+            if (g->edge_count == 1) CHECK(g->edges[0].label && strcmp(g->edges[0].label, "first\nsecond") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A[\"a\rb\"]";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "a\nb") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A[\"a\r\nb\"]";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "a\nb") == 0);
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
+
+    s = "flowchart LR; A[`<br>`]";
+    st = run(s, strlen(s), &g, &d);
+    CHECK(st == MMD_OK);
+    if (st == MMD_OK) {
+        CHECK(g != NULL);
+        if (g) {
+            CHECK(g->node_count == 1);
+            if (g->node_count == 1) {
+                CHECK(g->nodes[0].label_format == MMD_LABEL_MARKDOWN);
+                CHECK(g->nodes[0].label && strcmp(g->nodes[0].label, "`<br>`") == 0);
+            }
+            mmd_graph_free(g);
+        }
+    } else if (g) mmd_graph_free(g);
 
     s = "flowchart LR; A --> B & C";
     st = run(s, strlen(s), &g, &d);
@@ -1039,12 +1129,62 @@ int main(void) {
     }
     {
         MmdDiagram *dg = NULL;
-        const char *bad[] = {"sequenceDiagram\npar\nA->>B: x\nend\n", "sequenceDiagram\nnote over A: x\n", "sequenceDiagram\nactivate A\n", "sequenceDiagram\ndeactivate A\n", "sequenceDiagram\ncreate A\n", "sequenceDiagram\ndestroy A\n", "sequenceDiagram\nautonumber\n", "sequenceDiagram\nbox\nend\n"};
-        for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
-            st = mmd_parse_diagram(bad[i], strlen(bad[i]), &dg, &d);
-            CHECK(st == MMD_UNSUPPORTED);
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\npar\nA->>B: x\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq && seq->event_count == 3);
+            if (seq && seq->event_count == 3) {
+                CHECK(seq->events[0].kind == MMD_SEQUENCE_BLOCK_START && seq->events[0].block_kind == MMD_SEQUENCE_BLOCK_PAR);
+                CHECK(seq->events[0].matching_end == 2);
+                CHECK(seq->events[2].kind == MMD_SEQUENCE_BLOCK_END && seq->events[2].matching_start == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nbox\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq && seq->box_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const MmdSequence *seq = NULL;
+        s = "sequenceDiagram\nparticipant A\nnote over A: x\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            seq = mmd_diagram_sequence(dg);
+            CHECK(seq && seq->note_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        const char *good[] = {"sequenceDiagram\nparticipant A\nactivate A\n", "sequenceDiagram\nparticipant A\nactivate A\ndeactivate A\n", "sequenceDiagram\ncreate participant A\nA->>A: hello\n", "sequenceDiagram\ncreate actor A\nA->>A: hello\n", "sequenceDiagram\nparticipant A\ndestroy A\nA->>A: bye\n", "sequenceDiagram\nautonumber\n"};
+        for (size_t i = 0; i < sizeof(good) / sizeof(good[0]); i++) {
+            st = mmd_parse_diagram(good[i], strlen(good[i]), &dg, &d);
+            CHECK(st == MMD_OK);
             if (dg) mmd_diagram_free(dg);
         }
+        st = mmd_parse_diagram("sequenceDiagram\ncreate A\n", strlen("sequenceDiagram\ncreate A\n"), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        if (dg) mmd_diagram_free(dg);
+        st = mmd_parse_diagram("sequenceDiagram\ncreate participant A\n", strlen("sequenceDiagram\ncreate participant A\n"), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        if (dg) mmd_diagram_free(dg);
+        st = mmd_parse_diagram("sequenceDiagram\nparticipant A\ndestroy A\n", strlen("sequenceDiagram\nparticipant A\ndestroy A\n"), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        if (dg) mmd_diagram_free(dg);
     }
     {
         MmdDiagram *dg = NULL;
@@ -1129,9 +1269,10 @@ int main(void) {
         MmdGraph *old = NULL;
         MmdDiagram *dg = NULL;
         const char *known[] = {"stateDiagram-v2", "quadrantChart", "xychart", "xychart-beta", "gantt", "pie", "treemap", "treemap-beta"};
+        const MmdStatus expected[] = {MMD_OK, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED};
         for (size_t i = 0; i < sizeof(known) / sizeof(known[0]); i++) {
             st = mmd_parse(known[i], strlen(known[i]), &old, &d); CHECK(st == MMD_UNSUPPORTED); if (old) mmd_graph_free(old);
-            st = mmd_parse_diagram(known[i], strlen(known[i]), &dg, &d); CHECK(st == MMD_UNSUPPORTED); if (dg) mmd_diagram_free(dg);
+            st = mmd_parse_diagram(known[i], strlen(known[i]), &dg, &d); CHECK(st == expected[i]); if (dg) mmd_diagram_free(dg);
         }
     }
     /* new edge operator tests (o--o/--o/--x/-- No ---->/== text ==>) */
@@ -1729,6 +1870,202 @@ int main(void) {
     {
         MmdDiagram *dg = NULL;
         s = "pie\nA --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+    }
+
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>B: first; B->>A: second\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq) {
+                CHECK(seq->event_count == 2);
+                if (seq->event_count >= 2) {
+                    CHECK(seq->events[0].kind == MMD_SEQUENCE_MESSAGE);
+                    CHECK(seq->events[1].kind == MMD_SEQUENCE_MESSAGE);
+                    CHECK(seq->events[0].label && strcmp(seq->events[0].label, "first") == 0);
+                    CHECK(seq->events[1].label && strcmp(seq->events[1].label, "second") == 0);
+                    CHECK(seq->events[0].label_span.begin < seq->events[0].label_span.end);
+                    CHECK(seq->events[1].label_span.begin < seq->events[1].label_span.end);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "stateDiagram-v2\nA --> B; B --> C\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdStateDiagram *sd = mmd_diagram_state(dg);
+            CHECK(sd != NULL);
+            if (sd) {
+                CHECK(sd->transition_count == 2);
+                CHECK(sd->state_count >= 3);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "stateDiagram-v2\nA --> B: go %% comment\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdStateDiagram *sd = mmd_diagram_state(dg);
+            CHECK(sd != NULL);
+            if (sd && sd->transition_count == 1) {
+                const MmdStateTransition *tr = &sd->transitions[0];
+                CHECK(tr->label && strcmp(tr->label, "go") == 0);
+                CHECK(tr->label_span.begin < tr->label_span.end);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>B: hi %% comment\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq && seq->event_count == 1) {
+                CHECK(seq->events[0].label && strcmp(seq->events[0].label, "hi") == 0);
+                CHECK(seq->events[0].label_span.begin < seq->events[0].label_span.end);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>B: \"first; second\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq && seq->event_count == 1) {
+                CHECK(seq->events[0].label && strcmp(seq->events[0].label, "first; second") == 0);
+                CHECK(seq->events[0].label_span.begin < seq->events[0].label_span.end);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>B: a < b\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq && seq->event_count == 1) {
+                CHECK(seq->events[0].label && strcmp(seq->events[0].label, "a < b") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>B: a<br/>b\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq && seq->event_count == 1) {
+                CHECK(seq->events[0].label && strcmp(seq->events[0].label, "a\nb") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>-B: inactive\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nA->>+B: go\nB->>-A: back\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq) {
+                CHECK(seq->event_count == 4);
+                if (seq->event_count == 4) {
+                    CHECK(seq->events[0].kind == MMD_SEQUENCE_MESSAGE);
+                    CHECK(seq->events[1].kind == MMD_SEQUENCE_ACTIVATION_START);
+                    CHECK(seq->events[2].kind == MMD_SEQUENCE_MESSAGE);
+                    CHECK(seq->events[3].kind == MMD_SEQUENCE_ACTIVATION_END);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\ncreate participant A\nA->>B: hi\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nparticipant A\nA->>B: hi\ndestroy A\nA->>B: bye\nA->>B: later\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nparticipant A; participant B\nA->>B: hi\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "sequenceDiagram\nparticipant A as Alice<br/>Johnson\nA->>B: hi\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdSequence *seq = mmd_diagram_sequence(dg);
+            CHECK(seq != NULL);
+            if (seq && seq->participant_count > 0) {
+                CHECK(seq->participants[0].display_name && strcmp(seq->participants[0].display_name, "Alice\nJohnson") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "stateDiagram-v2\nA --> B\nclass A missing\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "stateDiagram-v2\nA --> B garbage\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "stateDiagram-v2\n[*] --> S\nstate S <<history>>\n";
         st = mmd_parse_diagram(s, strlen(s), &dg, &d);
         CHECK(st == MMD_UNSUPPORTED);
         CHECK(dg == NULL);
