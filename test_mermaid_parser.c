@@ -1269,7 +1269,7 @@ setvbuf(stdout, NULL, _IONBF, 0);
         MmdGraph *old = NULL;
         MmdDiagram *dg = NULL;
         const char *known[] = {"stateDiagram-v2", "quadrantChart", "xychart", "xychart-beta", "gantt", "pie", "treemap", "treemap-beta"};
-        const MmdStatus expected[] = {MMD_OK, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED, MMD_UNSUPPORTED};
+        const MmdStatus expected[] = {MMD_OK, MMD_UNSUPPORTED, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_UNSUPPORTED, MMD_UNSUPPORTED};
         for (size_t i = 0; i < sizeof(known) / sizeof(known[0]); i++) {
             st = mmd_parse(known[i], strlen(known[i]), &old, &d); CHECK(st == MMD_UNSUPPORTED); if (old) mmd_graph_free(old);
             st = mmd_parse_diagram(known[i], strlen(known[i]), &dg, &d); CHECK(st == expected[i]); if (dg) mmd_diagram_free(dg);
@@ -1345,6 +1345,1284 @@ setvbuf(stdout, NULL, _IONBF, 0);
             CHECK(st == MMD_OK);
             if (g) mmd_graph_free(g);
         }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n axisFormat %m/%d\n section Work\n task1 :a1, 2024-01-01, 1d\n task2 :crit, done, after a1, 2d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_GANTT);
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt) {
+                CHECK(gt->section_count == 1);
+                CHECK(gt->task_count == 2);
+                if (gt->section_count == 1) CHECK(gt->sections[0].name && strcmp(gt->sections[0].name, "Work") == 0);
+                if (gt->task_count == 2) {
+                    CHECK(gt->tasks[0].id && strcmp(gt->tasks[0].id, "a1") == 0);
+                    CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                    CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION);
+                    CHECK(gt->tasks[1].flags & MMD_GANTT_FLAG_CRIT);
+                    CHECK(gt->tasks[1].flags & MMD_GANTT_FLAG_DONE);
+                    CHECK(gt->tasks[1].start.kind == MMD_GANTT_EXPR_AFTER);
+                    CHECK(gt->tasks[1].start.ref_count == 1);
+                    if (gt->tasks[1].start.ref_count == 1) CHECK(gt->tasks[1].start.refs[0].task_index == 0);
+                }
+                CHECK(gt->date_format && strcmp(gt->date_format, "YYYY-MM-DD") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie showData\n title Sales\n \"A\" : 1\n \"B\" : 2\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_PIE);
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi != NULL);
+            if (pi) {
+                CHECK(pi->show_data == 1);
+                CHECK(pi->slice_count == 2);
+                if (pi->slice_count == 2) {
+                    CHECK(pi->slices[0].label && strcmp(pi->slices[0].label, "A") == 0);
+                    CHECK(pi->slices[0].value == 1.0);
+                    CHECK(pi->slices[1].label && strcmp(pi->slices[1].label, "B") == 0);
+                    CHECK(pi->slices[1].value == 2.0);
+                }
+                CHECK(pi->meta.title && strcmp(pi->meta.title, "Sales") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n accTitle: A\n accDescr { D }\n \"A\" : 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi != NULL);
+            if (pi) {
+                CHECK(pi->meta.acc_title && strcmp(pi->meta.acc_title, "A") == 0);
+                CHECK(pi->meta.acc_descr && strcmp(pi->meta.acc_descr, "D") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n \"A\" : 1; \"B\" : 2;\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi != NULL);
+            if (pi) CHECK(pi->slice_count == 2);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n \"A\" : 1 %% comment\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n \"A\\\"B\" : 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi != NULL);
+            if (pi && pi->slice_count == 1) CHECK(pi->slices[0].label && strcmp(pi->slices[0].label, "A\"B") == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n \"A\\\nB\" : 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin < d.span.end);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n \"A";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin < d.span.end);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n accDescr { D\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == d.span.end && d.span.begin == strlen(s));
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        size_t cap = 100000;
+        char *src = (char *)malloc(cap);
+        CHECK(src != NULL);
+        if (src) {
+            size_t pos = 0;
+            int n;
+            n = snprintf(src + pos, cap - pos, "xychart-beta\n x-axis 0 --> 1\n y-axis 0 --> 1\n bar [");
+            if (n > 0) pos += (size_t)n;
+            for (int i = 1; i <= 8192; i++) {
+                n = snprintf(src + pos, cap - pos, "%s%d", i == 1 ? "" : ",", i);
+                if (n > 0) pos += (size_t)n;
+            }
+            n = snprintf(src + pos, cap - pos, "]\n");
+            if (n > 0) pos += (size_t)n;
+            st = mmd_parse_diagram(src, pos, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) {
+                const MmdXYChart *xy = mmd_diagram_xy(dg);
+                CHECK(xy != NULL);
+                if (xy) {
+                    CHECK(xy->series_count == 1);
+                    if (xy->series_count == 1) CHECK(xy->series[0].point_count == 8192);
+                }
+                mmd_diagram_free(dg);
+            }
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        size_t cap = 100000;
+        char *src = (char *)malloc(cap);
+        CHECK(src != NULL);
+        if (src) {
+            size_t pos = 0;
+            int n;
+            n = snprintf(src + pos, cap - pos, "xychart-beta\n x-axis 0 --> 1\n y-axis 0 --> 1\n bar [");
+            if (n > 0) pos += (size_t)n;
+            for (int i = 1; i <= 8193; i++) {
+                n = snprintf(src + pos, cap - pos, "%s%d", i == 1 ? "" : ",", i);
+                if (n > 0) pos += (size_t)n;
+            }
+            n = snprintf(src + pos, cap - pos, "]\n");
+            if (n > 0) pos += (size_t)n;
+            st = mmd_parse_diagram(src, pos, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            CHECK(d.span.begin < d.span.end);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title \"Sales\"\n x-axis [Jan, Feb]\n y-axis \"Units\" 0 --> 10\n bar [1,2]\n line [3,4]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_XY);
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy != NULL);
+            if (xy) {
+                CHECK(xy->series_count == 2);
+                CHECK(xy->x_axis.kind == MMD_XY_AXIS_CATEGORIES);
+                CHECK(xy->x_axis.category_count == 2);
+                CHECK(xy->y_axis.kind == MMD_XY_AXIS_RANGE);
+                CHECK(xy->y_axis.min == 0.0);
+                CHECK(xy->y_axis.max == 10.0);
+                if (xy->series_count == 2) {
+                    CHECK(xy->series[0].kind == MMD_XY_SERIES_BAR);
+                    CHECK(xy->series[1].kind == MMD_XY_SERIES_LINE);
+                    CHECK(xy->series[0].point_count == 2);
+                    if (xy->series[0].point_count == 2) CHECK(xy->series[0].points[0].value == 1.0);
+                }
+                CHECK(xy->meta.title && strcmp(xy->meta.title, "Sales") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, after b, 2026-12-25\nB : b, after a, 2026-12-26\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, 1d\nclick a \"u\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, after b, 1d\nB : b, after a, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 1d, 2024-01-01\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(d.span.begin == 0 && d.span.end == 0 && d.message == NULL);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt) {
+                CHECK(gt->task_count == 1);
+                if (gt->task_count == 1) {
+                    CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                    CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DATE);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n axisFormat %m/%d\n section S\n A : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        CHECK(d.span.begin == 0 && d.span.end == 0 && d.message == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, +1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt && gt->task_count == 1) {
+                CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION);
+                CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY);
+                CHECK(gt->tasks[0].end.duration_value == 1.0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, -1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 1d, 2d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt && gt->task_count == 1) {
+                CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, 1d\nB : b, after a, until a\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt && gt->task_count == 2) {
+                CHECK(gt->tasks[0].start.text != NULL);
+                CHECK(gt->tasks[1].start.text != NULL);
+                CHECK(gt->tasks[1].end.text != NULL);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\naxisFormat : 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt) CHECK(gt->task_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie showData; \"A\":1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n accTitle: Accessible; \"A\":1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n title \"Shares\" junk\n \"A\":1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n accDescr {Text} junk\n \"A\":1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title \"Sales\"\n x-axis [Jan]\n y-axis 1 --> 1.0000000000000001111\n bar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char zeros[311]; memset(zeros, '0', 310); zeros[310] = 0;
+        char src[400]; snprintf(src, sizeof(src), "xychart-beta\n title \"Sales\"\n x-axis [Jan]\n y-axis 0 --> 1\n bar [1.25%s]\n", zeros);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char zeros[310]; memset(zeros, '0', 309); zeros[309] = 0;
+        char src[400]; snprintf(src, sizeof(src), "xychart-beta\n title \"Sales\"\n x-axis [Jan]\n y-axis 0 --> 1\n bar [0.%s1]\n", zeros);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title \"Sales\"\n x-axis [Jan]\n y-axis 0 --> 1\n bar [1.]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title \"Sales\"\n x-axis [Jan]\n y-axis 0 --> 1\n bar [1e-310]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, 1d\nB : a, 2024-01-02, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, after b, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, after , 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01, 1d, extra\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        s = "gantt\nA : a, 2024-01-01, 1d\n";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        s = "pie\n\"A\" : 1\n";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        s = "xychart-beta\nx-axis [a]\nbar [1]\n";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        s = "xychart\nx-axis [a]\nbar [1]\n";
+        st = run(s, strlen(s), &g, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        if (g) mmd_graph_free(g);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : 0\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : -1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : 1.234\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : 1 x\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : 1\n\"A\" : 2\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"\" : 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n title Sales\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a]\n x-axis [b]\n bar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a]\n y-axis [1,2]\n bar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis 1 --> 0\n bar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis NaN --> 1\n bar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a,b]\n bar [1,2,]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a,b]\n bar []\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a,b]\n bar [1,2\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n x-axis [a]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "\xEF\xBB\xBFgantt\r\nsection S\r\nA : a, 2024-01-01, 1d\r\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->task_count == 1);
+            if (gt && gt->task_count == 1) CHECK(gt->tasks[0].label && strcmp(gt->tasks[0].label, "A") == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection 日本語\nA : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->section_count == 1);
+            if (gt && gt->section_count == 1) CHECK(gt->sections[0].name && strcmp(gt->sections[0].name, "日本語") == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "---\ntitle: Today\n---\ngantt\nsection S\nA : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->meta.frontmatter && strstr(gt->meta.frontmatter, "title") != NULL);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\r\n\"A\" : 1\r\n\"B\" : 2\r\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi && pi->slice_count == 2);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\nx-axis [Jan, Feb]\nbar [1, 2]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy && xy->series_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[4096 + 32];
+        size_t len = 0;
+        memcpy(src, "pie\n\"", 5); len += 5;
+        memset(src + len, 'A', 4096); len += 4096;
+        memcpy(src + len, "\" : 1\n", 6); len += 6;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[4096 + 32];
+        size_t len = 0;
+        memcpy(src, "pie\n\"", 5); len += 5;
+        memset(src + len, 'A', 4097); len += 4097;
+        memcpy(src + len, "\" : 1\n", 6); len += 6;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[128];
+        size_t len = 0;
+        memcpy(src, "gantt\nsection S\nA : ", 19); len += 19;
+        memset(src + len, 'a', 63); len += 63;
+        memcpy(src + len, ", 2024-01-01, 1d\n", 17); len += 17;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[128];
+        size_t len = 0;
+        memcpy(src, "gantt\nsection S\nA : ", 19); len += 19;
+        memset(src + len, 'a', 64); len += 64;
+        memcpy(src + len, ", 2024-01-01, 1d\n", 17); len += 17;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[65536];
+        size_t len = 0;
+        memcpy(src, "pie\n", 4); len += 4;
+        for (size_t i = 0; i < MMD_MAX_PIE_SLICES; i++) {
+            char buf[32];
+            int n = snprintf(buf, sizeof(buf), "\"L%zu\" : 1\n", i);
+            if (n <= 0 || len + (size_t)n >= sizeof(src)) break;
+            memcpy(src + len, buf, (size_t)n); len += (size_t)n;
+        }
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi && pi->slice_count == MMD_MAX_PIE_SLICES);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\nx-axis [", 21); len += 21;
+            for (size_t i = 0; i < MMD_MAX_XY_CATEGORIES; i++) { if (i) src[len++] = ','; src[len++] = 'a'; }
+            memcpy(src + len, "]\nbar [1]\n", 10); len += 10;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\nx-axis [", 21); len += 21;
+            for (size_t i = 0; i < MMD_MAX_XY_CATEGORIES + 1; i++) { if (i) src[len++] = ','; src[len++] = 'a'; }
+            memcpy(src + len, "]\nbar [1]\n", 10); len += 10;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\n", 13); len += 13;
+            for (size_t i = 0; i < MMD_MAX_XY_SERIES; i++) { memcpy(src + len, "bar [1]\n", 8); len += 8; }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\n", 13); len += 13;
+            for (size_t i = 0; i < MMD_MAX_XY_SERIES + 1; i++) { memcpy(src + len, "bar [1]\n", 8); len += 8; }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\nbar [", 18); len += 18;
+            for (size_t i = 0; i < MMD_MAX_XY_POINTS; i++) { if (i) src[len++] = ','; src[len++] = '1'; }
+            memcpy(src + len, "]\n", 2); len += 2;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(65536);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "xychart-beta\nbar [", 18); len += 18;
+            for (size_t i = 0; i < MMD_MAX_XY_POINTS + 1; i++) { if (i) src[len++] = ','; src[len++] = '1'; }
+            memcpy(src + len, "]\n", 2); len += 2;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(d.span.begin < d.span.end);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "gantt\n", 6); len += 6;
+            for (size_t i = 0; i < MMD_MAX_GANTT_SECTIONS; i++) { memcpy(src + len, "section S\n", 10); len += 10; }
+            memcpy(src + len, "A : a, 2024-01-01, 1d\n", 22); len += 22;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "gantt\n", 6); len += 6;
+            for (size_t i = 0; i < MMD_MAX_GANTT_SECTIONS + 1; i++) { memcpy(src + len, "section S\n", 10); len += 10; }
+            memcpy(src + len, "A : a, 2024-01-01, 1d\n", 22); len += 22;
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "gantt\n", 6); len += 6;
+            for (size_t i = 0; i < MMD_MAX_GANTT_TASKS; i++) {
+                int n = snprintf(src + len, 100000 - len, "t%zu : t%zu, 2024-01-01, 1d\n", i, i);
+                if (n > 0) len += (size_t)n;
+            }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            memcpy(src, "gantt\n", 6); len += 6;
+            for (size_t i = 0; i < MMD_MAX_GANTT_TASKS + 1; i++) {
+                int n = snprintf(src + len, 100000 - len, "t%zu : t%zu, 2024-01-01, 1d\n", i, i);
+                if (n > 0) len += (size_t)n;
+            }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            const char head[] = "gantt\nsection S\nA : a1, 2024-01-01, 1d\n";
+            memcpy(src, head, sizeof(head) - 1); len += sizeof(head) - 1;
+            size_t tasks = 8;
+            size_t refs_per_task = MMD_MAX_GANTT_REFS / tasks;
+            size_t remainder = MMD_MAX_GANTT_REFS % tasks;
+            for (size_t t = 0; t < tasks; t++) {
+                char task_head[32];
+                int n = snprintf(task_head, sizeof(task_head), "B%zu : b%zu, after", t + 1, t + 1);
+                if (n > 0) { memcpy(src + len, task_head, (size_t)n); len += (size_t)n; }
+                size_t refs = refs_per_task + (t < remainder ? 1 : 0);
+                for (size_t i = 0; i < refs; i++) { memcpy(src + len, " a1", 3); len += 3; }
+                memcpy(src + len, ", 1d\n", 5); len += 5;
+            }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            const char head[] = "gantt\nsection S\nA : a1, 2024-01-01, 1d\n";
+            memcpy(src, head, sizeof(head) - 1); len += sizeof(head) - 1;
+            size_t tasks = 8;
+            size_t refs_per_task = MMD_MAX_GANTT_REFS / tasks;
+            size_t remainder = MMD_MAX_GANTT_REFS % tasks;
+            for (size_t t = 0; t < tasks; t++) {
+                char task_head[32];
+                int n = snprintf(task_head, sizeof(task_head), "B%zu : b%zu, after", t + 1, t + 1);
+                if (n > 0) { memcpy(src + len, task_head, (size_t)n); len += (size_t)n; }
+                size_t refs = refs_per_task + (t < remainder ? 1 : 0);
+                if (t == tasks - 1) refs += 1;
+                for (size_t i = 0; i < refs; i++) { memcpy(src + len, " a1", 3); len += 3; }
+                memcpy(src + len, ", 1d\n", 5); len += 5;
+            }
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            const char head[] = "gantt\nsection S\nA : a, 2024-01-01, 1d\nexcludes";
+            memcpy(src, head, sizeof(head) - 1); len += sizeof(head) - 1;
+            for (size_t i = 0; i < MMD_MAX_GANTT_EXCLUDES; i++) { memcpy(src + len, " weekends", 9); len += 9; }
+            src[len++] = '\n';
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(100000);
+        size_t len = 0;
+        if (src) {
+            const char head[] = "gantt\nsection S\nA : a, 2024-01-01, 1d\nexcludes";
+            memcpy(src, head, sizeof(head) - 1); len += sizeof(head) - 1;
+            for (size_t i = 0; i < MMD_MAX_GANTT_EXCLUDES + 1; i++) { memcpy(src + len, " weekends", 9); len += 9; }
+            src[len++] = '\n';
+            st = mmd_parse_diagram(src, len, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        CHECK(mmd_diagram_gantt(NULL) == NULL);
+        CHECK(mmd_diagram_pie(NULL) == NULL);
+        CHECK(mmd_diagram_xy(NULL) == NULL);
+        s = "flowchart LR; A --> B";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            CHECK(mmd_diagram_gantt(dg) == NULL);
+            CHECK(mmd_diagram_pie(dg) == NULL);
+            CHECK(mmd_diagram_xy(dg) == NULL);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[12];
+        memcpy(src, "pie\n\"A\" : 1\n", 12);
+        st = mmd_parse_diagram(src, sizeof(src), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char *src = malloc(12);
+        if (src) {
+            memcpy(src, "pie\n\"A\" : 1\n", 12);
+            st = mmd_parse_diagram(src, 12, &dg, &d);
+            free(src);
+            CHECK(st == MMD_OK);
+            if (dg) {
+                const MmdPie *pi = mmd_diagram_pie(dg);
+                CHECK(pi && pi->slice_count == 1);
+                if (pi && pi->slice_count == 1) CHECK(pi->slices[0].label && strcmp(pi->slices[0].label, "A") == 0);
+                mmd_diagram_free(dg);
+            }
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "---\nconfig: {theme: dark}\n---\ngantt\nsection S\nA : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->meta.frontmatter && strstr(gt->meta.frontmatter, "config") != NULL);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n%%{init: {}}%%\nsection S\nA : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[40];
+        size_t len = 0;
+        memcpy(src, "gantt\nsection ", 14);
+        len += 14;
+        src[len++] = '\xFF';
+        memcpy(src + len, "\nA : a, 2024-01-01, 1d\n", 23);
+        len += 23;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_INVALID_UTF8);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char src[40];
+        size_t len = 0;
+        memcpy(src, "pie\n\"A", 6);
+        len += 6;
+        src[len++] = '\0';
+        memcpy(src + len, "\" : 1\n", 6);
+        len += 6;
+        st = mmd_parse_diagram(src, len, &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n axisFormat %m/%d\n tickInterval 1decade\n weekday monday\n weekend saturday\n todayMarker off\n section S\n A : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt) {
+                CHECK(gt->date_format && strcmp(gt->date_format, "YYYY-MM-DD") == 0);
+                CHECK(gt->axis_format && strcmp(gt->axis_format, "%m/%d") == 0);
+                CHECK(gt->tick_interval && strcmp(gt->tick_interval, "1decade") == 0);
+                CHECK(gt->weekday && strcmp(gt->weekday, "monday") == 0);
+                CHECK(gt->weekend && strcmp(gt->weekend, "saturday") == 0);
+                CHECK(gt->today_marker && strcmp(gt->today_marker, "off") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : active, done, crit, milestone, vert, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->task_count == 1);
+            if (gt && gt->task_count == 1) {
+                CHECK(gt->tasks[0].flags == (MMD_GANTT_FLAG_ACTIVE | MMD_GANTT_FLAG_DONE | MMD_GANTT_FLAG_CRIT | MMD_GANTT_FLAG_MILESTONE | MMD_GANTT_FLAG_VERT));
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nexcludes weekends\nexcludes 2024-01-01, 2024-01-02\nsection S\nA : a, 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->exclude_count == 3);
+            if (gt && gt->exclude_count == 3) {
+                CHECK(gt->excludes[0].text && strcmp(gt->excludes[0].text, "weekends") == 0);
+                CHECK(gt->excludes[1].text && strcmp(gt->excludes[1].text, "2024-01-01") == 0);
+                CHECK(gt->excludes[2].text && strcmp(gt->excludes[2].text, "2024-01-02") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection Empty\nsection Work\nA : 2024-01-01, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->section_count == 2 && gt->task_count == 1);
+            if (gt && gt->section_count == 2 && gt->task_count == 1) {
+                CHECK(gt->sections[0].first_task == (size_t)-1);
+                CHECK(gt->sections[0].task_count == 0);
+                CHECK(gt->sections[1].first_task == 0);
+                CHECK(gt->sections[1].task_count == 1);
+                CHECK(gt->tasks[0].id == NULL);
+                CHECK(gt->tasks[0].section_index == 1);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection A\nA : a, 2024-01-01, 1d\nsection B\nB : 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->task_count == 2);
+            if (gt && gt->task_count == 2) {
+                CHECK(gt->tasks[1].start.kind == MMD_GANTT_EXPR_IMPLICIT);
+                CHECK(gt->tasks[1].start.previous_task == 0);
+                CHECK(gt->tasks[1].end.kind == MMD_GANTT_EXPR_DURATION);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, 2024-01-01 10:00, 1.5d\nB : b, 2024-01-02, 1ms\nC : c, 2024-01-03, 1M\nD : d, 2024-01-04, 0d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->task_count == 4);
+            if (gt && gt->task_count == 4) {
+                CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                CHECK(gt->tasks[0].start.text && strcmp(gt->tasks[0].start.text, "2024-01-01 10:00") == 0);
+                CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION);
+                CHECK(gt->tasks[0].end.duration_value == 1.5);
+                CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY);
+                CHECK(gt->tasks[1].end.duration_unit == MMD_GANTT_DURATION_MILLISECOND);
+                CHECK(gt->tasks[2].end.duration_unit == MMD_GANTT_DURATION_MONTH);
+                CHECK(gt->tasks[3].end.duration_value == 0.0);
+                CHECK(gt->tasks[3].end.duration_unit == MMD_GANTT_DURATION_DAY);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\ndateFormat X\nsection S\nA : a, 0, 71\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->date_format && strcmp(gt->date_format, "X") == 0);
+            if (gt && gt->task_count == 1) {
+                CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                CHECK(gt->tasks[0].start.text && strcmp(gt->tasks[0].start.text, "0") == 0);
+                CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DATE);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\nsection S\nA : a, after b c, 1d\nB : b, 2024-01-01, 1d\nC : c, 2024-01-02, 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt && gt->task_count == 3);
+            if (gt && gt->task_count == 3) {
+                CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_AFTER);
+                CHECK(gt->tasks[0].start.ref_count == 2);
+                if (gt->tasks[0].start.ref_count == 2) {
+                    CHECK(gt->tasks[0].start.refs[0].id && strcmp(gt->tasks[0].start.refs[0].id, "b") == 0);
+                    CHECK(gt->tasks[0].start.refs[0].task_index == 1);
+                    CHECK(gt->tasks[0].start.refs[1].id && strcmp(gt->tasks[0].start.refs[1].id, "c") == 0);
+                    CHECK(gt->tasks[0].start.refs[1].task_index == 2);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie showData title Sales\n\"日本語\" : 1.25\n\"A:B;%%\" : 2\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi && pi->show_data == 1);
+            if (pi) {
+                CHECK(pi->meta.title && strcmp(pi->meta.title, "Sales") == 0);
+                CHECK(pi->slice_count == 2);
+                if (pi->slice_count == 2) {
+                    CHECK(pi->slices[0].label && strcmp(pi->slices[0].label, "日本語") == 0);
+                    CHECK(pi->slices[0].value == 1.25);
+                    CHECK(pi->slices[1].label && strcmp(pi->slices[1].label, "A:B;%%") == 0);
+                    CHECK(pi->slices[1].value == 2.0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n title Sales\n\"B\" : 2\n\"A\" : 1\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdPie *pi = mmd_diagram_pie(dg);
+            CHECK(pi && pi->slice_count == 2);
+            if (pi && pi->slice_count == 2) {
+                CHECK(pi->meta.title && strcmp(pi->meta.title, "Sales") == 0);
+                CHECK(pi->slices[0].label && strcmp(pi->slices[0].label, "B") == 0);
+                CHECK(pi->slices[1].label && strcmp(pi->slices[1].label, "A") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta horizontal\nx-axis [Jan,Feb]\ny-axis 0 --> 10\nbar [1,2]\nline [3,4]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy && xy->orientation == MMD_XY_ORIENTATION_HORIZONTAL);
+            if (xy) {
+                CHECK(xy->x_axis.kind == MMD_XY_AXIS_CATEGORIES);
+                CHECK(xy->x_axis.category_count == 2);
+                CHECK(xy->y_axis.kind == MMD_XY_AXIS_RANGE);
+                CHECK(xy->y_axis.min == 0.0 && xy->y_axis.max == 10.0);
+                CHECK(xy->series_count == 2);
+                if (xy->series_count == 2) {
+                    CHECK(xy->series[0].kind == MMD_XY_SERIES_BAR);
+                    CHECK(xy->series[1].kind == MMD_XY_SERIES_LINE);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\nbar [+.6,-.34 \"x\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy && xy->series_count == 1);
+            if (xy && xy->series_count == 1) {
+                CHECK(xy->x_axis.kind == MMD_XY_AXIS_ABSENT);
+                CHECK(xy->y_axis.kind == MMD_XY_AXIS_ABSENT);
+                CHECK(xy->series[0].point_count == 2);
+                if (xy->series[0].point_count == 2) {
+                    CHECK(xy->series[0].points[0].value == 0.6);
+                    CHECK(xy->series[0].points[1].value == -0.34);
+                    CHECK(xy->series[0].points[1].label && strcmp(xy->series[0].points[1].label, "x") == 0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\nx-axis Sales\ny-axis Amount\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy && xy->x_axis.kind == MMD_XY_AXIS_AUTO && xy->y_axis.kind == MMD_XY_AXIS_AUTO);
+            if (xy) {
+                CHECK(xy->x_axis.title && strcmp(xy->x_axis.title, "Sales") == 0);
+                CHECK(xy->y_axis.title && strcmp(xy->y_axis.title, "Amount") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\nx-axis [a,b,c]\nbar [1,2]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdXYChart *xy = mmd_diagram_xy(dg);
+            CHECK(xy && xy->x_axis.category_count == 3 && xy->series_count == 1);
+            if (xy && xy->series_count == 1) CHECK(xy->series[0].point_count == 2);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "pie\n\"A\" : 1\n\"A\" : 2\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin != d.span.end);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\ny-axis 10 --> 0\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin != d.span.end);
     }
     /* APPEND_TESTS */
     /* F1 node attribute and label span tests */
@@ -1871,7 +3149,7 @@ setvbuf(stdout, NULL, _IONBF, 0);
         MmdDiagram *dg = NULL;
         s = "pie\nA --> B";
         st = mmd_parse_diagram(s, strlen(s), &dg, &d);
-        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(st == MMD_SYNTAX);
         CHECK(dg == NULL);
     }
 
@@ -2069,6 +3347,174 @@ setvbuf(stdout, NULL, _IONBF, 0);
         st = mmd_parse_diagram(s, strlen(s), &dg, &d);
         CHECK(st == MMD_UNSUPPORTED);
         CHECK(dg == NULL);
+    }
+
+    /* 設計適合の再レビュー（2026-12-24）受け入れ条件テスト */
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n axisFormat %Y %%\n title A; B\n section S\n task : 1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL);
+            if (gt) {
+                CHECK(gt->axis_format && strcmp(gt->axis_format, "%Y %%") == 0);
+                CHECK(gt->meta.title && strcmp(gt->meta.title, "A; B") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : -1d, 2d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdGantt *gt = mmd_diagram_gantt(dg);
+            CHECK(gt != NULL && gt->task_count == 1);
+            if (gt && gt->task_count == 1) {
+                CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE);
+                CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 1.d, 2d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { CHECK(gt->tasks[0].start.kind == MMD_GANTT_EXPR_DATE); CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); } mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char buf[4200]; size_t n = (size_t)sprintf(buf, "gantt\n dateFormat YYYY-MM-DD\n section S\n task : ");
+        memset(buf + n, '0', 4095); buf[n + 4095] = 'd'; buf[n + 4096] = '\n'; buf[n + 4097] = 0;
+        st = mmd_parse_diagram(buf, strlen(buf), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char buf[4200]; size_t n = (size_t)sprintf(buf, "gantt\n dateFormat YYYY-MM-DD\n section S\n task : ");
+        memset(buf + n, '0', 4096); buf[n + 4096] = 'd'; buf[n + 4097] = '\n'; buf[n + 4098] = 0;
+        st = mmd_parse_diagram(buf, strlen(buf), &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(dg == NULL); CHECK(d.span.begin == n && d.span.end == n + 4097);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\nbar [1]\"a\\\nb\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title Valid\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdXYChart *xy = mmd_diagram_xy(dg); CHECK(xy && xy->meta.title && strcmp(xy->meta.title, "Valid") == 0); mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title \"a,b\"\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdXYChart *xy = mmd_diagram_xy(dg); CHECK(xy && xy->meta.title && strcmp(xy->meta.title, "a,b") == 0); mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title Too many words\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title a-->b\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "xychart-beta\n title First\n title Second\nbar [1]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdXYChart *xy = mmd_diagram_xy(dg); CHECK(xy && xy->meta.title && strcmp(xy->meta.title, "Second") == 0); mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char buf[40000]; size_t n = (size_t)sprintf(buf, "xychart-beta\nx-axis [");
+        for (int i = 0; i < 2048; i++) { n += (size_t)sprintf(buf + n, "%sC%d", i ? "," : "", i); }
+        n += (size_t)sprintf(buf + n, "]\nbar [1]\n");
+        st = mmd_parse_diagram(buf, strlen(buf), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdXYChart *xy = mmd_diagram_xy(dg); CHECK(xy && xy->x_axis.category_count == 2048); mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char buf[40000]; size_t n = (size_t)sprintf(buf, "xychart-beta\nx-axis [");
+        for (int i = 0; i < 2049; i++) { n += (size_t)sprintf(buf + n, "%sC%d", i ? "," : "", i); }
+        n += (size_t)sprintf(buf + n, "]\nbar [1]\n");
+        st = mmd_parse_diagram(buf, strlen(buf), &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(dg == NULL);
+    }
+
+    /* Gantt signed duration acceptance tests */
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, 0d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); CHECK(gt->tasks[0].end.duration_value == 0.0); CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY); } mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, +0d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); CHECK(gt->tasks[0].end.duration_value == 0.0); CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY); } mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, -0d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); CHECK(gt->tasks[0].end.duration_value == 0.0); CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY); } mmd_diagram_free(dg); }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, -1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        char buf[1000];
+        size_t n = (size_t)sprintf(buf, "gantt\n dateFormat YYYY-MM-DD\n section S\n A : ");
+        size_t expr_begin = n;
+        buf[n++] = '+';
+        memset(buf + n, '9', 310);
+        n += 310;
+        buf[n++] = 'd';
+        buf[n++] = '\n';
+        buf[n] = 0;
+        st = mmd_parse_diagram(buf, strlen(buf), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == expr_begin && d.span.end >= expr_begin + 311);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        s = "gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, +1d\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { size_t expr_begin = strlen("gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, "); CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); CHECK(gt->tasks[0].end.duration_value == 1.0); CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY); CHECK(gt->tasks[0].end.span.begin == expr_begin && gt->tasks[0].end.span.end == expr_begin + 3); } mmd_diagram_free(dg); }
     }
 
     printf(failures ? "FAIL\n" : "OK\n");

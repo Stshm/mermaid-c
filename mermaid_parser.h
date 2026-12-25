@@ -437,6 +437,198 @@ typedef struct {
     MmdSpan acc_descr_span;
 } MmdStateDiagram;
 
+#define MMD_MAX_GANTT_SECTIONS 512u
+#define MMD_MAX_GANTT_TASKS 2048u
+#define MMD_MAX_GANTT_REFS 8192u
+#define MMD_MAX_GANTT_EXCLUDES 2048u
+#define MMD_MAX_PIE_SLICES 2048u
+#define MMD_MAX_GANTT_ID 63u
+#define MMD_MAX_XY_CATEGORIES 2048u
+#define MMD_MAX_XY_SERIES 512u
+#define MMD_MAX_XY_POINTS 8192u
+
+typedef enum {
+    MMD_GANTT_EXPR_IMPLICIT,
+    MMD_GANTT_EXPR_DATE,
+    MMD_GANTT_EXPR_DURATION,
+    MMD_GANTT_EXPR_AFTER,
+    MMD_GANTT_EXPR_UNTIL
+} MmdGanttExprKind;
+
+typedef enum {
+    MMD_GANTT_DURATION_NONE,
+    MMD_GANTT_DURATION_MILLISECOND,
+    MMD_GANTT_DURATION_SECOND,
+    MMD_GANTT_DURATION_MINUTE,
+    MMD_GANTT_DURATION_HOUR,
+    MMD_GANTT_DURATION_DAY,
+    MMD_GANTT_DURATION_WEEK,
+    MMD_GANTT_DURATION_MONTH,
+    MMD_GANTT_DURATION_YEAR
+} MmdGanttDurationUnit;
+
+typedef enum {
+    MMD_GANTT_FLAG_ACTIVE = 1,
+    MMD_GANTT_FLAG_DONE = 2,
+    MMD_GANTT_FLAG_CRIT = 4,
+    MMD_GANTT_FLAG_MILESTONE = 8,
+    MMD_GANTT_FLAG_VERT = 16
+} MmdGanttFlag;
+
+typedef enum {
+    MMD_XY_ORIENTATION_VERTICAL,
+    MMD_XY_ORIENTATION_HORIZONTAL
+} MmdXYOrientation;
+
+typedef enum {
+    MMD_XY_AXIS_ABSENT,
+    MMD_XY_AXIS_AUTO,
+    MMD_XY_AXIS_RANGE,
+    MMD_XY_AXIS_CATEGORIES
+} MmdXYAxisKind;
+
+typedef enum {
+    MMD_XY_SERIES_BAR,
+    MMD_XY_SERIES_LINE
+} MmdXYSeriesKind;
+
+typedef struct {
+    const char *title;
+    const char *acc_title;
+    const char *acc_descr;
+    const char *frontmatter;
+    MmdSpan title_span;
+    MmdSpan acc_title_span;
+    MmdSpan acc_descr_span;
+    MmdSpan frontmatter_span;
+    MmdSpan header_span;
+} MmdChartMeta;
+
+typedef struct {
+    const char *id;
+    MmdSpan span;
+    size_t task_index;
+} MmdGanttRef;
+
+typedef struct {
+    const char *text;
+    MmdSpan span;
+} MmdGanttExclude;
+
+typedef struct {
+    MmdGanttExprKind kind;
+    const char *text;
+    MmdSpan span;
+    double duration_value;
+    MmdGanttDurationUnit duration_unit;
+    const MmdGanttRef *refs;
+    size_t ref_count;
+    size_t previous_task;
+} MmdGanttExpr;
+
+typedef struct {
+    const char *label;
+    const char *id;
+    MmdSpan label_span;
+    MmdSpan id_span;
+    MmdSpan span;
+    size_t section_index;
+    int flags;
+    MmdGanttExpr start;
+    MmdGanttExpr end;
+} MmdGanttTask;
+
+typedef struct {
+    const char *name;
+    MmdSpan name_span;
+    MmdSpan span;
+    size_t first_task;
+    size_t task_count;
+} MmdGanttSection;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdGanttSection *sections;
+    size_t section_count;
+    const MmdGanttTask *tasks;
+    size_t task_count;
+    const MmdGanttExclude *excludes;
+    size_t exclude_count;
+    const char *date_format;
+    const char *axis_format;
+    const char *tick_interval;
+    const char *weekday;
+    const char *weekend;
+    const char *today_marker;
+    MmdSpan date_format_span;
+    MmdSpan axis_format_span;
+    MmdSpan tick_interval_span;
+    MmdSpan weekday_span;
+    MmdSpan weekend_span;
+    MmdSpan today_marker_span;
+} MmdGantt;
+
+typedef struct {
+    const char *label;
+    double value;
+    MmdSpan span;
+    MmdSpan label_span;
+    MmdSpan value_span;
+} MmdPieSlice;
+
+typedef struct {
+    MmdChartMeta meta;
+    int show_data;
+    MmdSpan show_data_span;
+    const MmdPieSlice *slices;
+    size_t slice_count;
+} MmdPie;
+
+typedef struct {
+    const char *text;
+    MmdSpan span;
+} MmdXYCategory;
+
+typedef struct {
+    double value;
+    const char *label;
+    MmdSpan span;
+    MmdSpan value_span;
+    MmdSpan label_span;
+} MmdXYPoint;
+
+typedef struct {
+    MmdXYAxisKind kind;
+    const char *title;
+    MmdSpan span;
+    MmdSpan title_span;
+    double min;
+    double max;
+    MmdSpan min_span;
+    MmdSpan max_span;
+    const MmdXYCategory *categories;
+    size_t category_count;
+} MmdXYAxis;
+
+typedef struct {
+    MmdXYSeriesKind kind;
+    const char *name;
+    MmdSpan name_span;
+    MmdSpan span;
+    const MmdXYPoint *points;
+    size_t point_count;
+} MmdXYSeries;
+
+typedef struct {
+    MmdChartMeta meta;
+    MmdXYOrientation orientation;
+    MmdSpan orientation_span;
+    MmdXYAxis x_axis;
+    MmdXYAxis y_axis;
+    const MmdXYSeries *series;
+    size_t series_count;
+} MmdXYChart;
+
 MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnostic *diagnostic);
 void mmd_graph_free(MmdGraph *graph);
 
@@ -445,6 +637,9 @@ MmdDiagramKind mmd_diagram_kind(const MmdDiagram *diagram);
 const MmdGraph *mmd_diagram_flowchart(const MmdDiagram *diagram);
 const MmdSequence *mmd_diagram_sequence(const MmdDiagram *diagram);
 const MmdStateDiagram *mmd_diagram_state(const MmdDiagram *diagram);
+const MmdGantt *mmd_diagram_gantt(const MmdDiagram *diagram);
+const MmdPie *mmd_diagram_pie(const MmdDiagram *diagram);
+const MmdXYChart *mmd_diagram_xy(const MmdDiagram *diagram);
 void mmd_diagram_free(MmdDiagram *diagram);
 
 #ifdef __cplusplus

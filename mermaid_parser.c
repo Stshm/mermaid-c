@@ -1,4 +1,5 @@
 #include "mermaid_parser.h"
+#include "mermaid_chart_common.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -3097,6 +3098,9 @@ struct MmdDiagram {
     MmdGraph *graph;
     MmdSequence *sequence;
     MmdStateDiagram *state;
+    MmdGantt *gantt;
+    MmdPie *pie;
+    MmdXYChart *xy;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
@@ -3107,6 +3111,7 @@ MmdStatus mmd_state_parse(const char *utf8, size_t length, size_t header_pos,
                           MmdStateDiagram **out, MmdDiagnostic *diag);
 void mmd_state_free(MmdStateDiagram *state);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
+
     if (out) *out = NULL;
     if (!utf8 || !out) {
         if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "invalid argument"; }
@@ -3148,6 +3153,51 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     if (st != MMD_OK) return st;
     st = skip_blank_and_comments(&p);
     if (st != MMD_OK) { free_parser(&p); return st; }
+    if (known_diagram_header_at(&p, p.pos, "xychart-beta") || known_diagram_header_at(&p, p.pos, "xychart")) {
+        MmdXYChart *xy = NULL;
+        st = mmd_xy_parse(utf8, length, p.pos, &xy, diag);
+        if (st != MMD_OK) { free_parser(&p); return st; }
+        if (xy->meta.frontmatter) free((void *)xy->meta.frontmatter);
+        xy->meta.frontmatter = p.frontmatter;
+        xy->meta.frontmatter_span = p.frontmatter_span;
+        p.frontmatter = NULL;
+        free_parser(&p);
+        MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram));
+        if (!d) { mmd_xy_free(xy); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; }
+        d->kind = MMD_DIAGRAM_XY; d->graph = NULL; d->sequence = NULL; d->state = NULL; d->gantt = NULL; d->pie = NULL; d->xy = xy;
+        *out = d;
+        return MMD_OK;
+    }
+    if (known_diagram_header_at(&p, p.pos, "gantt")) {
+        MmdGantt *gantt = NULL;
+        st = mmd_gantt_parse(utf8, length, p.pos, &gantt, diag);
+        if (st != MMD_OK) { free_parser(&p); return st; }
+        if (gantt->meta.frontmatter) free((void *)gantt->meta.frontmatter);
+        gantt->meta.frontmatter = p.frontmatter;
+        gantt->meta.frontmatter_span = p.frontmatter_span;
+        p.frontmatter = NULL;
+        free_parser(&p);
+        MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram));
+        if (!d) { mmd_gantt_free(gantt); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; }
+        d->kind = MMD_DIAGRAM_GANTT; d->graph = NULL; d->sequence = NULL; d->state = NULL; d->gantt = gantt; d->pie = NULL; d->xy = NULL;
+        *out = d;
+        return MMD_OK;
+    }
+    if (known_diagram_header_at(&p, p.pos, "pie")) {
+        MmdPie *pie = NULL;
+        st = mmd_pie_parse(utf8, length, p.pos, &pie, diag);
+        if (st != MMD_OK) { free_parser(&p); return st; }
+        if (pie->meta.frontmatter) free((void *)pie->meta.frontmatter);
+        pie->meta.frontmatter = p.frontmatter;
+        pie->meta.frontmatter_span = p.frontmatter_span;
+        p.frontmatter = NULL;
+        free_parser(&p);
+        MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram));
+        if (!d) { mmd_pie_free(pie); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; }
+        d->kind = MMD_DIAGRAM_PIE; d->graph = NULL; d->sequence = NULL; d->state = NULL; d->gantt = NULL; d->pie = pie; d->xy = NULL;
+        *out = d;
+        return MMD_OK;
+    }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) {
         MmdSequence *seq = NULL;
@@ -3183,7 +3233,7 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
         *out = d;
         return MMD_OK;
     }
-    if (known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap")) {
+    if (known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "treemap")) {
         if (diag) { diag->span.begin = p.pos; diag->span.end = line_end_at(&p, p.pos); diag->message = "unsupported diagram type"; }
         return MMD_UNSUPPORTED;
     }
@@ -3224,10 +3274,28 @@ const MmdStateDiagram *mmd_diagram_state(const MmdDiagram *diagram) {
     return diagram->state;
 }
 
+const MmdGantt *mmd_diagram_gantt(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_GANTT) return NULL;
+    return diagram->gantt;
+}
+
+const MmdPie *mmd_diagram_pie(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_PIE) return NULL;
+    return diagram->pie;
+}
+
+const MmdXYChart *mmd_diagram_xy(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_XY) return NULL;
+    return diagram->xy;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
     else if (diagram->kind == MMD_DIAGRAM_SEQUENCE) mmd_sequence_free(diagram->sequence);
     else if (diagram->kind == MMD_DIAGRAM_STATE) mmd_state_free(diagram->state);
+    else if (diagram->kind == MMD_DIAGRAM_GANTT) mmd_gantt_free(diagram->gantt);
+    else if (diagram->kind == MMD_DIAGRAM_PIE) mmd_pie_free(diagram->pie);
+    else if (diagram->kind == MMD_DIAGRAM_XY) mmd_xy_free(diagram->xy);
     free(diagram);
 }
