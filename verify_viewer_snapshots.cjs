@@ -1,0 +1,138 @@
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const args = process.argv.slice(2);
+const update = args.includes('--update');
+const useActual = args.includes('--use-actual');
+const selfTest = args.includes('--self-test');
+const viewer = args.find(a => !a.startsWith('--')) || 'build/viewer.exe';
+function log(s) { fs.writeSync(1, String(s) + '\n'); }
+function run(cmd, cmdArgs) {
+  const outPath = 'build/_viewer_run_out.tmp';
+  const errPath = 'build/_viewer_run_err.tmp';
+  const fo = fs.openSync(outPath, 'w');
+  const fe = fs.openSync(errPath, 'w');
+  let err = null;
+  try {
+    execFileSync(cmd, cmdArgs, { timeout: 120000, stdio: ['ignore', fo, fe], windowsHide: true });
+  } catch (e) {
+    err = e;
+  } finally {
+    fs.closeSync(fo);
+    fs.closeSync(fe);
+  }
+  if (err) {
+    const stderr = fs.readFileSync(errPath, 'utf8');
+    if (stderr) fs.writeSync(2, stderr);
+    throw new Error(cmd + ' ' + cmdArgs.join(' ') + ' status ' + (err.status === undefined ? err.signal : err.status));
+  }
+  return fs.readFileSync(outPath);
+}
+function norm(buf) {
+  const cr = String.fromCharCode(13);
+  const nl = String.fromCharCode(10);
+  const bs = String.fromCharCode(92);
+  const sl = String.fromCharCode(47);
+  const text = buf.toString('utf8').split(cr).join('');
+  const lines = text.split(nl);
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\[[^\]]* block \d+\] status=/.test(l)) {
+      const j = l.indexOf(']');
+      if (j > 0) {
+        lines[i] = '[' + l.slice(1, j).split(bs).join(sl) + l.slice(j);
+      }
+    }
+  }
+  return lines.join(nl);
+}
+function countBlocks(text) {
+  const nl = String.fromCharCode(10);
+  return text.split(nl).filter(line => line.startsWith('[') && line.indexOf(' block ') >= 0 && line.indexOf(' status=') >= 0).length;
+}
+function cmp(actual, expected, label) {
+  const nl = String.fromCharCode(10);
+  const a = norm(actual);
+  const e = norm(expected);
+  if (a === e) { log('OK ' + label); return true; }
+  const al = a.split(nl);
+  const el = e.split(nl);
+  const n = Math.min(al.length, el.length);
+  for (let i = 0; i < n; i++) {
+    if (al[i] !== el[i]) {
+      log('DIFF ' + label + ' line ' + (i + 1));
+      log('actual: ' + al[i].slice(0, 300));
+      log('expected: ' + el[i].slice(0, 300));
+      return false;
+    }
+  }
+  log('DIFF length ' + label + ' ' + al.length + ' ' + el.length);
+  return false;
+}
+if (selfTest) {
+  const bs = String.fromCharCode(92);
+  const sl = String.fromCharCode(47);
+  const headerActual = '[tests' + bs + 'class.md block 1] status=OK';
+  const headerExpected = '[tests' + sl + 'class.md block 1] status=OK';
+  if (!cmp(headerActual, headerExpected, 'selftest-header')) { log('SELFTEST_FAIL header'); process.exit(1); }
+  const labelActual = '[A' + bs + 'B]';
+  const labelExpected = '[A' + sl + 'B]';
+  if (cmp(labelActual, labelExpected, 'selftest-label')) { log('SELFTEST_FAIL label same'); process.exit(1); }
+  log('SELFTEST_OK');
+  process.exit(0);
+}
+if (!useActual && !fs.existsSync(viewer)) { log('viewer not found: ' + viewer); process.exit(1); }
+const newFiles = ['tests/class.md', 'tests/entityRelationship.md'];
+const existingFiles = [
+  'tests/flowchart.md',
+  'tests/flowchart2.md',
+  'tests/flowchart3.md',
+  'tests/flowchart4.md',
+  'tests/flowchart5.md',
+  'tests/flowchart_all.md',
+  'tests/flowchart_bad_cases.md',
+  'tests/flowchart_v13.md',
+  'tests/gantt.md',
+  'tests/pie_and_xy_chart.md',
+  'tests/sequence.md',
+  'tests/stateDiagram.md'
+];
+let classOut;
+if (useActual) {
+  classOut = fs.readFileSync('build/viewer_class_er_actual.txt');
+} else {
+  classOut = run(viewer, newFiles);
+  fs.writeFileSync('build/viewer_class_er_actual.txt', classOut);
+}
+const newCount = countBlocks(norm(classOut));
+const expectedNewPath = 'tests/expected_viewer_class_er.txt';
+if (update) {
+  fs.writeFileSync(expectedNewPath, norm(classOut));
+  log('UPDATED ' + expectedNewPath + ' blocks ' + newCount);
+} else {
+  const expectedNew = fs.readFileSync(expectedNewPath);
+  const expectedNewCount = countBlocks(norm(expectedNew));
+  log('COUNT new ' + newCount + ' expected ' + expectedNewCount);
+  if (newCount !== 54 || expectedNewCount !== 54) {
+    log('COUNT_FAIL new ' + newCount + ' ' + expectedNewCount);
+    process.exitCode = 1;
+  }
+  if (!cmp(classOut, expectedNew, 'class_er')) process.exitCode = 1;
+}
+let existingOut;
+if (useActual) {
+  existingOut = fs.readFileSync('build/viewer_existing_actual.txt');
+} else {
+  existingOut = run(viewer, existingFiles);
+  fs.writeFileSync('build/viewer_existing_actual.txt', existingOut);
+}
+const existingCount = countBlocks(norm(existingOut));
+const expectedExistingPath = 'tests/expected_viewer_existing258.txt';
+const expectedExisting = fs.readFileSync(expectedExistingPath);
+const expectedExistingCount = countBlocks(norm(expectedExisting));
+log('COUNT existing ' + existingCount + ' expected ' + expectedExistingCount);
+if (existingCount !== 258 || expectedExistingCount !== 258) {
+  log('COUNT_FAIL existing ' + existingCount + ' ' + expectedExistingCount);
+  process.exitCode = 1;
+}
+if (!cmp(existingOut, expectedExisting, 'existing258')) process.exitCode = 1;
+process.exit(process.exitCode || 0);

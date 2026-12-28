@@ -1,0 +1,274 @@
+#include "mermaid_parser.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int track;
+static long fail_at;
+static long alloc_count;
+static int injection_reached;
+static int failures;
+static int tracker_overflow;
+static int untracked_free;
+static size_t tracked_count;
+
+#define HASH_CAP 65536u
+static void *hkey[HASH_CAP];
+static unsigned char hstate[HASH_CAP];
+
+static size_t hash_ptr(void *p) {
+    size_t x = (size_t)p;
+    x ^= x >> 16;
+    x *= 0x9e3779b9u;
+    x ^= x >> 13;
+    return x;
+}
+
+static void track_add(void *p) {
+    if (!p) return;
+    size_t i = hash_ptr(p) & (HASH_CAP - 1);
+    for (size_t n = 0; n < HASH_CAP; n++) {
+        if (hstate[i] != 1) {
+            hkey[i] = p;
+            hstate[i] = 1;
+            tracked_count++;
+            return;
+        }
+        if (hkey[i] == p) return;
+        i = (i + 1) & (HASH_CAP - 1);
+    }
+    tracker_overflow = 1;
+}
+
+static int track_remove(void *p) {
+    if (!p) return 1;
+    size_t i = hash_ptr(p) & (HASH_CAP - 1);
+    for (size_t n = 0; n < HASH_CAP; n++) {
+        if (hstate[i] == 0) return 0;
+        if (hstate[i] == 1 && hkey[i] == p) {
+            hstate[i] = 2;
+            tracked_count--;
+            return 1;
+        }
+        i = (i + 1) & (HASH_CAP - 1);
+    }
+    return 0;
+}
+
+void *__real_malloc(size_t size);
+void __real_free(void *ptr);
+void *__real_realloc(void *ptr, size_t size);
+void *__real_calloc(size_t count, size_t size);
+char *__real_strdup(const char *s);
+
+void *__wrap_malloc(size_t size) {
+    if (track) {
+        if (fail_at >= 0 && alloc_count == fail_at) {
+            alloc_count++;
+            injection_reached = 1;
+            return NULL;
+        }
+        alloc_count++;
+        void *p = __real_malloc(size);
+        if (p) track_add(p);
+        return p;
+    }
+    return __real_malloc(size);
+}
+
+void __wrap_free(void *ptr) {
+    if (track && ptr) {
+        if (!track_remove(ptr)) untracked_free = 1;
+    }
+    __real_free(ptr);
+}
+
+void *__wrap_realloc(void *ptr, size_t size) {
+    if (track) {
+        if (fail_at >= 0 && alloc_count == fail_at) {
+            alloc_count++;
+            injection_reached = 1;
+            return NULL;
+        }
+        alloc_count++;
+        void *r = __real_realloc(ptr, size);
+        if (r) {
+            if (ptr && !track_remove(ptr)) untracked_free = 1;
+            track_add(r);
+        }
+        return r;
+    }
+    return __real_realloc(ptr, size);
+}
+
+void *__wrap_calloc(size_t count, size_t size) {
+    if (track) {
+        if (fail_at >= 0 && alloc_count == fail_at) {
+            alloc_count++;
+            injection_reached = 1;
+            return NULL;
+        }
+        alloc_count++;
+        void *p = __real_calloc(count, size);
+        if (p) track_add(p);
+        return p;
+    }
+    return __real_calloc(count, size);
+}
+
+char *__wrap_strdup(const char *s) {
+    if (track) {
+        if (fail_at >= 0 && alloc_count == fail_at) {
+            alloc_count++;
+            injection_reached = 1;
+            return NULL;
+        }
+        alloc_count++;
+        char *r = __real_strdup(s);
+        if (r) track_add((void *)r);
+        return r;
+    }
+    return __real_strdup(s);
+}
+
+static void alloc_begin(long fail) {
+    track = 1;
+    fail_at = fail;
+    alloc_count = 0;
+    injection_reached = 0;
+    tracked_count = 0;
+    tracker_overflow = 0;
+    untracked_free = 0;
+    memset(hstate, 0, sizeof hstate);
+}
+
+static void alloc_end(void) {
+    track = 0;
+    fail_at = -1;
+}
+
+static void run_input(const char *name, const char *src, MmdStatus expected) {
+    MmdDiagram *dg = NULL;
+    MmdDiagnostic d;
+    MmdStatus st;
+    long count;
+    int out_nonnull, live, overflow, untracked, reached, bad;
+
+    memset(&d, 0, sizeof d);
+    alloc_begin(-1);
+    st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+    count = alloc_count;
+    out_nonnull = (dg != NULL);
+    if (out_nonnull) mmd_diagram_free(dg);
+    live = (tracked_count != 0);
+    overflow = tracker_overflow;
+    untracked = untracked_free;
+    alloc_end();
+
+    bad = 0;
+    if (st != expected) bad = 1;
+    if (out_nonnull != (expected == MMD_OK)) bad = 1;
+    if (count <= 0) bad = 1;
+    if (live) bad = 1;
+    if (overflow) bad = 1;
+    if (untracked) bad = 1;
+    if (bad) {
+        printf("NO_INJ_FAIL name=%s st=%d expected=%d span=%zu,%zu live=%d\n",
+               name, st, expected, d.span.begin, d.span.end, live);
+        failures++;
+    }
+
+    for (long f = 0; f < count; f++) {
+        dg = NULL;
+        memset(&d, 0, sizeof d);
+        alloc_begin(f);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        out_nonnull = (dg != NULL);
+        if (out_nonnull) mmd_diagram_free(dg);
+        live = (tracked_count != 0);
+        overflow = tracker_overflow;
+        untracked = untracked_free;
+        reached = injection_reached;
+        alloc_end();
+
+        bad = 0;
+        if (!reached) bad = 1;
+        if (st == MMD_OK) bad = 1;
+        if (st != MMD_NO_MEMORY) bad = 1;
+        if (out_nonnull) bad = 1;
+        if (d.span.begin != 0 || d.span.end != 0) bad = 1;
+        if (live) bad = 1;
+        if (overflow) bad = 1;
+        if (untracked) bad = 1;
+        if (bad) {
+            printf("ALLOC_FAIL name=%s f=%ld st=%d span=%zu,%zu live=%d\n",
+                   name, f, st, d.span.begin, d.span.end, live);
+            failures++;
+        }
+    }
+}
+
+static char *make_class_annotations(size_t n) {
+    const char *head = "classDiagram\n";
+    const char *line = "class A <<x>>\n";
+    size_t hl = strlen(head);
+    size_t ll = strlen(line);
+    char *buf = malloc(hl + n * ll + 1);
+    if (!buf) return NULL;
+    char *p = buf;
+    memcpy(p, head, hl);
+    p += hl;
+    for (size_t i = 0; i < n; i++) {
+        memcpy(p, line, ll);
+        p += ll;
+    }
+    *p = 0;
+    return buf;
+}
+
+int main(void) {
+    const char *cls = "classDiagram\nclass A\nclass B\nA --> B : uses\n";
+    const char *er = "erDiagram\nA {\n int id\n}\nB {\n string name\n}\nA ||--|| B : owns\n";
+    const char *cls_fm = "---\ntitle: x\n---\nclassDiagram\nclass A\n";
+    const char *er_fm = "---\ntitle: x\n---\nerDiagram\nA ||--|| B : owns\n";
+    const char *cls_complex = "classDiagram\nnamespace NS {\nclass A\nclass B\nA --> B : uses\nA : +method()\n}\nclass C\nclass D\nC --> D : \"label\"\n";
+    const char *er_complex = "erDiagram\nA {\n int id\n}\nB {\n string name\n}\nA ||--|| B : owns\nsubgraph S\nB\nend\nclassDef style fill:#fff\nA:::style ||--|| B : owns\n";
+    const char *cls_meta = "classDiagram\ntitle T\naccTitle: AT\naccDescr: AD\nclass A\n";
+    const char *er_meta = "erDiagram\ntitle T\naccTitle: AT\naccDescr: AD\nA ||--|| B : owns\n";
+    const char *syntax = "classDiagram\nclass A\nA -->\n";
+
+    run_input("cls", cls, MMD_OK);
+    run_input("er", er, MMD_OK);
+    run_input("cls_fm", cls_fm, MMD_OK);
+    run_input("er_fm", er_fm, MMD_OK);
+    run_input("cls_complex", cls_complex, MMD_OK);
+    run_input("er_complex", er_complex, MMD_OK);
+    run_input("cls_meta", cls_meta, MMD_OK);
+    run_input("er_meta", er_meta, MMD_OK);
+    run_input("syntax", syntax, MMD_SYNTAX);
+
+    char *ann_ok = make_class_annotations(MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE);
+    if (ann_ok) {
+        run_input("ann_ok", ann_ok, MMD_OK);
+        free(ann_ok);
+    } else {
+        printf("MAKE_FAIL ann_ok\n");
+        failures++;
+    }
+
+    char *ann_over = make_class_annotations(MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE + 1);
+    if (ann_over) {
+        run_input("ann_over", ann_over, MMD_LIMIT);
+        free(ann_over);
+    } else {
+        printf("MAKE_FAIL ann_over\n");
+        failures++;
+    }
+
+    if (failures) {
+        printf("FAILURES %d\n", failures);
+        return 1;
+    }
+    printf("OK\n");
+    return 0;
+}

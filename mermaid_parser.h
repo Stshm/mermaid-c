@@ -203,7 +203,9 @@ typedef enum {
     MMD_DIAGRAM_XY,
     MMD_DIAGRAM_GANTT,
     MMD_DIAGRAM_PIE,
-    MMD_DIAGRAM_TREEMAP
+    MMD_DIAGRAM_TREEMAP,
+    MMD_DIAGRAM_CLASS,
+    MMD_DIAGRAM_ER
 } MmdDiagramKind;
 
 typedef enum {
@@ -628,6 +630,256 @@ typedef struct {
     const MmdXYSeries *series;
     size_t series_count;
 } MmdXYChart;
+
+#define MMD_MAX_CLASS_NODES 512u
+#define MMD_MAX_CLASS_RELATIONS 2048u
+#define MMD_MAX_CLASS_NAMESPACES 512u
+#define MMD_MAX_CLASS_MEMBERS 8192u
+#define MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE 2048u
+
+typedef enum {
+    MMD_CLASS_NODE_NORMAL,
+    MMD_CLASS_NODE_LOLLIPOP
+} MmdClassNodeKind;
+
+typedef enum {
+    MMD_CLASS_MEMBER_FIELD,
+    MMD_CLASS_MEMBER_METHOD
+} MmdClassMemberKind;
+
+typedef enum {
+    MMD_CLASS_VIS_NONE,
+    MMD_CLASS_VIS_PUBLIC,
+    MMD_CLASS_VIS_PRIVATE,
+    MMD_CLASS_VIS_PROTECTED,
+    MMD_CLASS_VIS_PACKAGE
+} MmdClassVisibility;
+
+typedef enum {
+    MMD_CLASS_LINE_SOLID,
+    MMD_CLASS_LINE_DOTTED
+} MmdClassLineKind;
+
+typedef enum {
+    MMD_CLASS_MARKER_NONE,
+    MMD_CLASS_MARKER_TRIANGLE,
+    MMD_CLASS_MARKER_COMPOSITION,
+    MMD_CLASS_MARKER_AGGREGATION,
+    MMD_CLASS_MARKER_ARROW,
+    MMD_CLASS_MARKER_OPEN
+} MmdClassMarker;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    const char *generic;
+    MmdClassNodeKind kind;
+    size_t namespace_index;
+    MmdSpan first_span;
+    MmdSpan declaration_span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdSpan generic_span;
+} MmdClassNode;
+
+typedef struct {
+    size_t owner;
+    MmdClassMemberKind kind;
+    MmdClassVisibility visibility;
+    int is_abstract;
+    int is_static;
+    const char *declaration;
+    const char *arguments;
+    const char *return_type;
+    MmdSpan span;
+    MmdSpan declaration_span;
+    MmdSpan arguments_span;
+    MmdSpan return_type_span;
+} MmdClassMember;
+
+typedef struct {
+    size_t left;
+    size_t right;
+    MmdClassLineKind line;
+    MmdClassMarker left_marker;
+    MmdClassMarker right_marker;
+    const char *left_multiplicity;
+    const char *right_multiplicity;
+    const char *label;
+    MmdSpan span;
+    MmdSpan operator_span;
+    MmdSpan left_marker_span;
+    MmdSpan right_marker_span;
+    MmdSpan left_multiplicity_span;
+    MmdSpan right_multiplicity_span;
+    MmdSpan label_span;
+} MmdClassRelation;
+
+typedef struct {
+    const char *path;
+    const char *display_name;
+    size_t parent;
+    int implicit;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdSpan declaration_span;
+} MmdClassNamespace;
+
+typedef struct {
+    size_t target;
+    const char *text;
+    MmdSpan span;
+    MmdSpan text_span;
+} MmdClassAnnotation;
+
+typedef struct {
+    size_t target;
+    const char *text;
+    MmdSpan span;
+    MmdSpan text_span;
+} MmdClassNote;
+
+typedef struct {
+    const char *class_name;
+    const char *target;
+    size_t target_index;
+    size_t class_def_index;
+    MmdSpan span;
+} MmdClassStyleAssignment;
+
+typedef struct {
+    MmdChartMeta meta;
+    MmdDirection direction;
+    MmdSpan direction_span;
+    const MmdClassNode *nodes;
+    size_t node_count;
+    const MmdClassMember *members;
+    size_t member_count;
+    const MmdClassRelation *relations;
+    size_t relation_count;
+    const MmdClassNamespace *namespaces;
+    size_t namespace_count;
+    const MmdClassAnnotation *annotations;
+    size_t annotation_count;
+    const MmdClassNote *notes;
+    size_t note_count;
+    const MmdClassDef *class_defs;
+    size_t class_def_count;
+    const MmdClassStyleAssignment *style_assignments;
+    size_t style_assignment_count;
+} MmdClassDiagram;
+
+const MmdClassDiagram *mmd_diagram_class(const MmdDiagram *diagram);
+
+#define MMD_MAX_ER_ENTITIES 512u
+#define MMD_MAX_ER_RELATIONS 2048u
+#define MMD_MAX_ER_SUBGRAPHS 512u
+#define MMD_MAX_ER_ATTRIBUTES 8192u
+#define MMD_MAX_ER_STYLE 2048u
+
+#define MMD_ER_KEY_PK 1
+#define MMD_ER_KEY_FK 2
+#define MMD_ER_KEY_UK 4
+
+typedef enum {
+    MMD_ER_CARD_NONE,
+    MMD_ER_CARD_ZERO_ONE,
+    MMD_ER_CARD_ONE,
+    MMD_ER_CARD_ZERO_MANY,
+    MMD_ER_CARD_ONE_MANY
+} MmdErCardinality;
+
+typedef enum {
+    MMD_ER_ENDPOINT_ENTITY,
+    MMD_ER_ENDPOINT_SUBGRAPH
+} MmdErEndpointKind;
+
+typedef enum {
+    MMD_ER_RELATION_IDENTIFIED,
+    MMD_ER_RELATION_NON_IDENTIFIED
+} MmdErRelationKind;
+
+typedef struct {
+    const char *id;
+    const char *display_name;
+    const char *alias;
+    size_t subgraph;
+    MmdSpan first_span;
+    MmdSpan declaration_span;
+    MmdSpan id_span;
+    MmdSpan alias_span;
+} MmdErEntity;
+
+typedef struct {
+    size_t owner;
+    const char *type;
+    const char *name;
+    int optional;
+    int key_bits;
+    const char *comment;
+    MmdSpan span;
+    MmdSpan type_span;
+    MmdSpan name_span;
+    MmdSpan comment_span;
+} MmdErAttribute;
+
+typedef struct {
+    MmdErEndpointKind left_kind;
+    size_t left;
+    MmdErEndpointKind right_kind;
+    size_t right;
+    MmdErCardinality left_cardinality;
+    MmdErCardinality right_cardinality;
+    MmdErRelationKind relation_kind;
+    const char *label;
+    MmdSpan span;
+    MmdSpan operator_span;
+    MmdSpan left_endpoint_span;
+    MmdSpan right_endpoint_span;
+    MmdSpan left_cardinality_span;
+    MmdSpan right_cardinality_span;
+    MmdSpan label_span;
+} MmdErRelation;
+
+typedef struct {
+    const char *id;
+    const char *display_name;
+    size_t parent;
+    MmdDirection direction;
+    int has_direction;
+    MmdSpan direction_span;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+} MmdErSubgraph;
+
+typedef struct {
+    const char *class_name;
+    const char *target;
+    size_t target_index;
+    MmdErEndpointKind target_kind;
+    size_t class_def_index;
+    MmdSpan span;
+} MmdErStyleAssignment;
+typedef struct {
+    MmdChartMeta meta;
+    MmdDirection direction;
+    MmdSpan direction_span;
+    const MmdErEntity *entities;
+    size_t entity_count;
+    const MmdErAttribute *attributes;
+    size_t attribute_count;
+    const MmdErRelation *relations;
+    size_t relation_count;
+    const MmdErSubgraph *subgraphs;
+    size_t subgraph_count;
+    const MmdClassDef *class_defs;
+    size_t class_def_count;
+    const MmdErStyleAssignment *style_assignments;
+    size_t style_assignment_count;
+} MmdErDiagram;
+
+const MmdErDiagram *mmd_diagram_er(const MmdDiagram *diagram);
 
 MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnostic *diagnostic);
 void mmd_graph_free(MmdGraph *graph);

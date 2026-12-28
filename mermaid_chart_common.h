@@ -40,10 +40,14 @@ int mmd_chart_known_header_at(const MmdChartParser *p, size_t at, const char *li
 char *mmd_chart_copy_range(const MmdChartParser *p, size_t begin, size_t end);
 char *mmd_chart_copy_unquoted_range(const MmdChartParser *p, size_t begin,
                                     size_t end);
+char *mmd_chart_copy_display_range(const MmdChartParser *p, size_t begin,
+                                   size_t end, int markdown);
+int mmd_chart_label_is_markdown(const char *s, size_t begin, size_t end);
+MmdStatus mmd_chart_copy_display_checked(const MmdChartParser *p, size_t begin,
+                                         size_t end, int markdown, char **out);
 MmdStatus mmd_chart_parse_decimal(const MmdChartParser *p, size_t begin,
                                   size_t end, double *out);
-MmdStatus mmd_chart_parse_meta_lines(MmdChartParser *p, MmdChartMeta *meta);
-MmdStatus mmd_chart_validate_utf8(const char *utf8, size_t length);
+MmdStatus mmd_chart_parse_meta_lines(MmdChartParser *p, MmdChartMeta *meta);MmdStatus mmd_chart_validate_utf8(const char *utf8, size_t length);
 MmdStatus mmd_chart_parse_meta_value(MmdChartParser *p, char **out, MmdSpan *span);
 MmdStatus mmd_chart_parse_acc_descr_block(MmdChartParser *p, char **out,
                                           MmdSpan *span);

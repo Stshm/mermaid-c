@@ -1,0 +1,769 @@
+
+[tests/class.md block 1] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter=---
+title: Animal example
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-30 header_span=30-42
+ class direction=0 direction_span=0-0 nodes=4 members=11 relations=3 namespaces=0 annotations=0 notes=2 class_defs=0 style_assignments=0
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=79-85 declaration_span=79-85 id_span=79-85 label_span=0-0 generic_span=0-0
+ node 1 id=Duck label= generic= kind=NORMAL namespace=18446744073709551615 first_span=91-95 declaration_span=314-390 id_span=320-324 label_span=0-0 generic_span=0-0
+ node 2 id=Fish label= generic= kind=NORMAL namespace=18446744073709551615 first_span=189-193 declaration_span=395-454 id_span=401-405 label_span=0-0 generic_span=0-0
+ node 3 id=Zebra label= generic= kind=NORMAL namespace=18446744073709551615 first_span=210-215 declaration_span=459-514 id_span=465-470 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+int age arguments= return_type= span=229-237 declaration_span=229-237 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String gender arguments= return_type= span=251-265 declaration_span=251-265 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+isMammal() arguments= return_type= span=278-289 declaration_span=278-289 arguments_span=288-288 return_type_span=0-0
+ member 3 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+mate() arguments= return_type= span=302-309 declaration_span=302-309 arguments_span=308-308 return_type_span=0-0
+ member 4 owner=1 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String beakColor arguments= return_type= span=334-351 declaration_span=334-351 arguments_span=0-0 return_type_span=0-0
+ member 5 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+swim() arguments= return_type= span=360-367 declaration_span=360-367 arguments_span=366-366 return_type_span=0-0
+ member 6 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+quack() arguments= return_type= span=376-384 declaration_span=376-384 arguments_span=383-383 return_type_span=0-0
+ member 7 owner=2 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-int sizeInFeet arguments= return_type= span=415-430 declaration_span=415-430 arguments_span=0-0 return_type_span=0-0
+ member 8 owner=2 kind=METHOD visibility=PRIVATE abstract=0 static=0 declaration=-canEat() arguments= return_type= span=439-448 declaration_span=439-448 arguments_span=447-447 return_type_span=0-0
+ member 9 owner=3 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+bool is_wild arguments= return_type= span=480-493 declaration_span=480-493 arguments_span=0-0 return_type_span=0-0
+ member 10 owner=3 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+run() arguments= return_type= span=502-508 declaration_span=502-508 arguments_span=507-507 return_type_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=79-95 operator_span=86-90 left_marker_span=79-85 right_marker_span=91-95 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 1 left=0 right=2 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=177-193 operator_span=184-188 left_marker_span=177-183 right_marker_span=189-193 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 2 left=0 right=3 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=198-215 operator_span=205-209 left_marker_span=198-204 right_marker_span=210-215 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ note 0 target=18446744073709551615 text=From Duck till Zebra span=47-74 text_span=52-74
+ note 1 target=1 text=can fly
+can swim
+can dive
+can help in debugging span=100-172 text_span=114-172
+
+[tests/class.md block 2] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter=---
+title: Bank example
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-28 header_span=28-40
+ class direction=0 direction_span=0-0 nodes=1 members=4 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=BankAccount label= generic= kind=NORMAL namespace=18446744073709551615 first_span=45-62 declaration_span=45-62 id_span=51-62 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String owner arguments= return_type= span=81-94 declaration_span=81-94 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+Bigdecimal balance arguments= return_type= span=113-132 declaration_span=113-132 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+deposit(amount) arguments=amount return_type= span=151-167 declaration_span=151-167 arguments_span=160-166 return_type_span=0-0
+ member 3 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+withdrawal(amount) arguments=amount return_type= span=186-205 declaration_span=186-205 arguments_span=198-204 return_type_span=0-0
+
+[tests/class.md block 3] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=3 members=0 relations=1 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-29 declaration_span=17-29 id_span=23-29 label_span=0-0 generic_span=0-0
+ node 1 id=Vehicle label= generic= kind=NORMAL namespace=18446744073709551615 first_span=34-41 declaration_span=34-41 id_span=34-41 label_span=0-0 generic_span=0-0
+ node 2 id=Car label= generic= kind=NORMAL namespace=18446744073709551615 first_span=47-50 declaration_span=47-50 id_span=47-50 label_span=0-0 generic_span=0-0
+ relation 0 left=1 right=2 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=34-50 operator_span=42-46 left_marker_span=34-41 right_marker_span=47-50 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 4] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=1 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Animal label=Animal with a label generic= kind=NORMAL namespace=18446744073709551615 first_span=17-29 declaration_span=17-52 id_span=23-29 label_span=29-52 generic_span=0-0
+ node 1 id=Car label=Car with *! symbols generic= kind=NORMAL namespace=18446744073709551615 first_span=57-66 declaration_span=57-89 id_span=63-66 label_span=66-89 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label= span=94-108 operator_span=101-104 left_marker_span=94-100 right_marker_span=105-108 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 5] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=1 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Animal Class! label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-38 declaration_span=17-38 id_span=23-38 label_span=0-0 generic_span=0-0
+ node 1 id=Car Class label= generic= kind=NORMAL namespace=18446744073709551615 first_span=43-60 declaration_span=43-60 id_span=49-60 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label= span=65-96 operator_span=81-84 left_marker_span=65-80 right_marker_span=85-96 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 6] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=4 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=BankAccount label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-30 declaration_span=13-30 id_span=19-30 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String owner arguments= return_type= span=45-58 declaration_span=45-58 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+BigDecimal balance arguments= return_type= span=73-92 declaration_span=73-92 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+deposit(amount) arguments=amount return_type= span=107-123 declaration_span=107-123 arguments_span=116-122 return_type_span=0-0
+ member 3 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+withdrawal(amount) arguments=amount return_type= span=138-157 declaration_span=138-157 arguments_span=150-156 return_type_span=0-0
+
+[tests/class.md block 7] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=4 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=BankAccount label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-30 declaration_span=13-120 id_span=19-30 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String owner arguments= return_type= span=36-49 declaration_span=36-49 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+BigDecimal balance arguments= return_type= span=54-73 declaration_span=54-73 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+deposit(amount) arguments=amount return_type= span=78-94 declaration_span=78-94 arguments_span=87-93 return_type_span=0-0
+ member 3 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+withdrawal(amount) arguments=amount return_type= span=99-118 declaration_span=99-118 arguments_span=111-117 return_type_span=0-0
+
+[tests/class.md block 8] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=4 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=BankAccount label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-30 declaration_span=13-129 id_span=19-30 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+String owner arguments= return_type= span=36-49 declaration_span=36-49 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=PUBLIC abstract=0 static=0 declaration=+BigDecimal balance arguments= return_type= span=54-73 declaration_span=54-73 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+deposit(amount) bool arguments=amount return_type=bool span=78-99 declaration_span=78-99 arguments_span=87-93 return_type_span=95-99
+ member 3 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+withdrawal(amount) int arguments=amount return_type=int span=104-127 declaration_span=104-127 arguments_span=116-122 return_type_span=124-127
+
+[tests/class.md block 9] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=8 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Square label= generic=Shape kind=NORMAL namespace=18446744073709551615 first_span=13-32 declaration_span=13-127 id_span=19-25 label_span=0-0 generic_span=25-32
+ member 0 owner=0 kind=FIELD visibility=NONE abstract=0 static=0 declaration=int id arguments= return_type= span=38-44 declaration_span=38-44 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=FIELD visibility=NONE abstract=0 static=0 declaration=List~int~ position arguments= return_type= span=49-67 declaration_span=49-67 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=0 kind=METHOD visibility=NONE abstract=0 static=0 declaration=setPoints(List~int~ points) arguments=List~int~ points return_type= span=72-99 declaration_span=72-99 arguments_span=82-98 return_type_span=0-0
+ member 3 owner=0 kind=METHOD visibility=NONE abstract=0 static=0 declaration=getPoints() List~int~ arguments= return_type=List~int~ span=104-125 declaration_span=104-125 arguments_span=114-114 return_type_span=116-125
+ member 4 owner=0 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-List~string~ messages arguments= return_type= span=138-160 declaration_span=138-160 arguments_span=0-0 return_type_span=0-0
+ member 5 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+setMessages(List~string~ messages) arguments=List~string~ messages return_type= span=170-205 declaration_span=170-205 arguments_span=183-204 return_type_span=0-0
+ member 6 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+getMessages() List~string~ arguments= return_type=List~string~ span=215-242 declaration_span=215-242 arguments_span=228-228 return_type_span=230-242
+ member 7 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+getDistanceMatrix() List~List~int~~ arguments= return_type=List~List~int~~ span=252-288 declaration_span=252-288 arguments_span=271-271 return_type_span=273-288
+
+[tests/class.md block 10] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=16 members=0 relations=8 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=classA label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-19 declaration_span=13-19 id_span=13-19 label_span=0-0 generic_span=0-0
+ node 1 id=classB label= generic= kind=NORMAL namespace=18446744073709551615 first_span=25-31 declaration_span=25-31 id_span=25-31 label_span=0-0 generic_span=0-0
+ node 2 id=classC label= generic= kind=NORMAL namespace=18446744073709551615 first_span=32-38 declaration_span=32-38 id_span=32-38 label_span=0-0 generic_span=0-0
+ node 3 id=classD label= generic= kind=NORMAL namespace=18446744073709551615 first_span=43-49 declaration_span=43-49 id_span=43-49 label_span=0-0 generic_span=0-0
+ node 4 id=classE label= generic= kind=NORMAL namespace=18446744073709551615 first_span=50-56 declaration_span=50-56 id_span=50-56 label_span=0-0 generic_span=0-0
+ node 5 id=classF label= generic= kind=NORMAL namespace=18446744073709551615 first_span=61-67 declaration_span=61-67 id_span=61-67 label_span=0-0 generic_span=0-0
+ node 6 id=classG label= generic= kind=NORMAL namespace=18446744073709551615 first_span=68-74 declaration_span=68-74 id_span=68-74 label_span=0-0 generic_span=0-0
+ node 7 id=classH label= generic= kind=NORMAL namespace=18446744073709551615 first_span=79-85 declaration_span=79-85 id_span=79-85 label_span=0-0 generic_span=0-0
+ node 8 id=classI label= generic= kind=NORMAL namespace=18446744073709551615 first_span=86-92 declaration_span=86-92 id_span=86-92 label_span=0-0 generic_span=0-0
+ node 9 id=classJ label= generic= kind=NORMAL namespace=18446744073709551615 first_span=96-102 declaration_span=96-102 id_span=96-102 label_span=0-0 generic_span=0-0
+ node 10 id=classK label= generic= kind=NORMAL namespace=18446744073709551615 first_span=103-109 declaration_span=103-109 id_span=103-109 label_span=0-0 generic_span=0-0
+ node 11 id=classL label= generic= kind=NORMAL namespace=18446744073709551615 first_span=114-120 declaration_span=114-120 id_span=114-120 label_span=0-0 generic_span=0-0
+ node 12 id=classM label= generic= kind=NORMAL namespace=18446744073709551615 first_span=121-127 declaration_span=121-127 id_span=121-127 label_span=0-0 generic_span=0-0
+ node 13 id=classN label= generic= kind=NORMAL namespace=18446744073709551615 first_span=133-139 declaration_span=133-139 id_span=133-139 label_span=0-0 generic_span=0-0
+ node 14 id=classO label= generic= kind=NORMAL namespace=18446744073709551615 first_span=140-146 declaration_span=140-146 id_span=140-146 label_span=0-0 generic_span=0-0
+ node 15 id=classP label= generic= kind=NORMAL namespace=18446744073709551615 first_span=150-156 declaration_span=150-156 id_span=150-156 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=13-31 operator_span=20-24 left_marker_span=13-19 right_marker_span=25-31 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 1 left=2 right=3 line=SOLID left_marker=COMPOSITION right_marker=NONE left_multiplicity= right_multiplicity= label= span=32-49 operator_span=39-42 left_marker_span=32-38 right_marker_span=43-49 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 2 left=4 right=5 line=SOLID left_marker=AGGREGATION right_marker=NONE left_multiplicity= right_multiplicity= label= span=50-67 operator_span=57-60 left_marker_span=50-56 right_marker_span=61-67 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 3 left=6 right=7 line=SOLID left_marker=ARROW right_marker=NONE left_multiplicity= right_multiplicity= label= span=68-85 operator_span=75-78 left_marker_span=68-74 right_marker_span=79-85 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 4 left=8 right=9 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=86-102 operator_span=93-95 left_marker_span=86-92 right_marker_span=96-102 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 5 left=10 right=11 line=DOTTED left_marker=ARROW right_marker=NONE left_multiplicity= right_multiplicity= label= span=103-120 operator_span=110-113 left_marker_span=103-109 right_marker_span=114-120 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 6 left=12 right=13 line=DOTTED left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label= span=121-139 operator_span=128-132 left_marker_span=121-127 right_marker_span=133-139 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 7 left=14 right=15 line=DOTTED left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=140-156 operator_span=147-149 left_marker_span=140-146 right_marker_span=150-156 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 11] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=16 members=0 relations=8 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=classA label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-19 declaration_span=13-19 id_span=13-19 label_span=0-0 generic_span=0-0
+ node 1 id=classB label= generic= kind=NORMAL namespace=18446744073709551615 first_span=25-31 declaration_span=25-31 id_span=25-31 label_span=0-0 generic_span=0-0
+ node 2 id=classC label= generic= kind=NORMAL namespace=18446744073709551615 first_span=46-52 declaration_span=46-52 id_span=46-52 label_span=0-0 generic_span=0-0
+ node 3 id=classD label= generic= kind=NORMAL namespace=18446744073709551615 first_span=57-63 declaration_span=57-63 id_span=57-63 label_span=0-0 generic_span=0-0
+ node 4 id=classE label= generic= kind=NORMAL namespace=18446744073709551615 first_span=78-84 declaration_span=78-84 id_span=78-84 label_span=0-0 generic_span=0-0
+ node 5 id=classF label= generic= kind=NORMAL namespace=18446744073709551615 first_span=89-95 declaration_span=89-95 id_span=89-95 label_span=0-0 generic_span=0-0
+ node 6 id=classG label= generic= kind=NORMAL namespace=18446744073709551615 first_span=110-116 declaration_span=110-116 id_span=110-116 label_span=0-0 generic_span=0-0
+ node 7 id=classH label= generic= kind=NORMAL namespace=18446744073709551615 first_span=121-127 declaration_span=121-127 id_span=121-127 label_span=0-0 generic_span=0-0
+ node 8 id=classI label= generic= kind=NORMAL namespace=18446744073709551615 first_span=142-148 declaration_span=142-148 id_span=142-148 label_span=0-0 generic_span=0-0
+ node 9 id=classJ label= generic= kind=NORMAL namespace=18446744073709551615 first_span=152-158 declaration_span=152-158 id_span=152-158 label_span=0-0 generic_span=0-0
+ node 10 id=classK label= generic= kind=NORMAL namespace=18446744073709551615 first_span=173-179 declaration_span=173-179 id_span=173-179 label_span=0-0 generic_span=0-0
+ node 11 id=classL label= generic= kind=NORMAL namespace=18446744073709551615 first_span=184-190 declaration_span=184-190 id_span=184-190 label_span=0-0 generic_span=0-0
+ node 12 id=classM label= generic= kind=NORMAL namespace=18446744073709551615 first_span=204-210 declaration_span=204-210 id_span=204-210 label_span=0-0 generic_span=0-0
+ node 13 id=classN label= generic= kind=NORMAL namespace=18446744073709551615 first_span=216-222 declaration_span=216-222 id_span=216-222 label_span=0-0 generic_span=0-0
+ node 14 id=classO label= generic= kind=NORMAL namespace=18446744073709551615 first_span=237-243 declaration_span=237-243 id_span=237-243 label_span=0-0 generic_span=0-0
+ node 15 id=classP label= generic= kind=NORMAL namespace=18446744073709551615 first_span=247-253 declaration_span=247-253 id_span=247-253 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=TRIANGLE left_multiplicity= right_multiplicity= label=Inheritance span=13-45 operator_span=20-24 left_marker_span=13-19 right_marker_span=25-31 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=34-45
+ relation 1 left=2 right=3 line=SOLID left_marker=NONE right_marker=COMPOSITION left_multiplicity= right_multiplicity= label=Composition span=46-77 operator_span=53-56 left_marker_span=46-52 right_marker_span=57-63 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=66-77
+ relation 2 left=4 right=5 line=SOLID left_marker=NONE right_marker=AGGREGATION left_multiplicity= right_multiplicity= label=Aggregation span=78-109 operator_span=85-88 left_marker_span=78-84 right_marker_span=89-95 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=98-109
+ relation 3 left=6 right=7 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=Association span=110-141 operator_span=117-120 left_marker_span=110-116 right_marker_span=121-127 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=130-141
+ relation 4 left=8 right=9 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label=Link(Solid) span=142-172 operator_span=149-151 left_marker_span=142-148 right_marker_span=152-158 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=161-172
+ relation 5 left=10 right=11 line=DOTTED left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=Dependency span=173-203 operator_span=180-183 left_marker_span=173-179 right_marker_span=184-190 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=193-203
+ relation 6 left=12 right=13 line=DOTTED left_marker=NONE right_marker=TRIANGLE left_multiplicity= right_multiplicity= label=Realization span=204-236 operator_span=211-215 left_marker_span=204-210 right_marker_span=216-222 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=225-236
+ relation 7 left=14 right=15 line=DOTTED left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label=Link(Dashed) span=237-268 operator_span=244-246 left_marker_span=237-243 right_marker_span=247-253 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=256-268
+
+[tests/class.md block 12] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=6 members=0 relations=3 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=classA label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-19 declaration_span=13-19 id_span=13-19 label_span=0-0 generic_span=0-0
+ node 1 id=classB label= generic= kind=NORMAL namespace=18446744073709551615 first_span=25-31 declaration_span=25-31 id_span=25-31 label_span=0-0 generic_span=0-0
+ node 2 id=classC label= generic= kind=NORMAL namespace=18446744073709551615 first_span=45-51 declaration_span=45-51 id_span=45-51 label_span=0-0 generic_span=0-0
+ node 3 id=classD label= generic= kind=NORMAL namespace=18446744073709551615 first_span=56-62 declaration_span=56-62 id_span=56-62 label_span=0-0 generic_span=0-0
+ node 4 id=classE label= generic= kind=NORMAL namespace=18446744073709551615 first_span=77-83 declaration_span=77-83 id_span=77-83 label_span=0-0 generic_span=0-0
+ node 5 id=classF label= generic= kind=NORMAL namespace=18446744073709551615 first_span=88-94 declaration_span=88-94 id_span=88-94 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=TRIANGLE right_marker=NONE left_multiplicity= right_multiplicity= label=implements span=13-44 operator_span=20-24 left_marker_span=13-19 right_marker_span=25-31 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=34-44
+ relation 1 left=2 right=3 line=SOLID left_marker=COMPOSITION right_marker=NONE left_multiplicity= right_multiplicity= label=composition span=45-76 operator_span=52-55 left_marker_span=45-51 right_marker_span=56-62 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=65-76
+ relation 2 left=4 right=5 line=SOLID left_marker=AGGREGATION right_marker=NONE left_multiplicity= right_multiplicity= label=aggregation span=77-108 operator_span=84-87 left_marker_span=77-83 right_marker_span=88-94 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=97-108
+
+[tests/class.md block 13] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=1 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-23 declaration_span=17-23 id_span=17-23 label_span=0-0 generic_span=0-0
+ node 1 id=Zebra label= generic= kind=NORMAL namespace=18446744073709551615 first_span=31-36 declaration_span=31-36 id_span=31-36 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=TRIANGLE right_marker=TRIANGLE left_multiplicity= right_multiplicity= label= span=17-36 operator_span=24-30 left_marker_span=17-23 right_marker_span=31-36 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 14] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=1 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=bar label= generic= kind=LOLLIPOP namespace=18446744073709551615 first_span=15-18 declaration_span=15-18 id_span=15-18 label_span=0-0 generic_span=0-0
+ node 1 id=foo label= generic= kind=NORMAL namespace=18446744073709551615 first_span=24-27 declaration_span=24-27 id_span=24-27 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=15-27 operator_span=21-23 left_marker_span=15-18 right_marker_span=24-27 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 15] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=5 members=2 relations=3 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Class01 label= generic= kind=NORMAL namespace=18446744073709551615 first_span=15-28 declaration_span=15-60 id_span=21-28 label_span=0-0 generic_span=0-0
+ node 1 id=bar label= generic= kind=LOLLIPOP namespace=18446744073709551615 first_span=76-79 declaration_span=76-79 id_span=76-79 label_span=0-0 generic_span=0-0
+ node 2 id=Class02 label= generic= kind=NORMAL namespace=18446744073709551615 first_span=82-89 declaration_span=82-89 id_span=82-89 label_span=0-0 generic_span=0-0
+ node 3 id=bar label= generic= kind=LOLLIPOP namespace=18446744073709551615 first_span=95-98 declaration_span=95-98 id_span=95-98 label_span=0-0 generic_span=0-0
+ node 4 id=foo label= generic= kind=LOLLIPOP namespace=18446744073709551615 first_span=102-105 declaration_span=102-105 id_span=102-105 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=NONE abstract=0 static=0 declaration=int amount arguments= return_type= span=35-45 declaration_span=35-45 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=NONE abstract=0 static=0 declaration=draw() arguments= return_type= span=50-56 declaration_span=50-56 arguments_span=55-55 return_type_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=63-79 operator_span=71-73 left_marker_span=63-70 right_marker_span=76-79 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 1 left=2 right=3 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=82-98 operator_span=90-92 left_marker_span=82-89 right_marker_span=95-98 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+ relation 2 left=4 right=0 line=SOLID left_marker=NONE right_marker=NONE left_multiplicity= right_multiplicity= label= span=102-118 operator_span=108-110 left_marker_span=102-105 right_marker_span=111-118 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=0-0
+
+[tests/class.md block 16] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=2 relations=0 namespaces=1 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Triangle label= generic= kind=NORMAL namespace=0 first_span=40-54 declaration_span=40-54 id_span=46-54 label_span=0-0 generic_span=0-0
+ node 1 id=Rectangle label= generic= kind=NORMAL namespace=0 first_span=59-74 declaration_span=59-121 id_span=65-74 label_span=0-0 generic_span=0-0
+ member 0 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=double width arguments= return_type= span=83-95 declaration_span=83-95 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=double height arguments= return_type= span=102-115 declaration_span=102-115 arguments_span=0-0 return_type_span=0-0
+ namespace 0 path=BaseShapes display_name= parent=18446744073709551615 implicit=0 id_span=23-33 label_span=0-0 declaration_span=13-123
+
+[tests/class.md block 17] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=2 relations=0 namespaces=1 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=UserService label= generic= kind=NORMAL namespace=0 first_span=68-85 declaration_span=68-140 id_span=74-85 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+login() arguments= return_type= span=100-108 declaration_span=100-108 arguments_span=107-107 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+logout() arguments= return_type= span=121-130 declaration_span=121-130 arguments_span=129-129 return_type_span=0-0
+ namespace 0 path=Auth display_name=Authentication Service parent=18446744073709551615 implicit=0 id_span=27-31 label_span=32-57 declaration_span=17-146
+
+[tests/class.md block 18] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=3 members=3 relations=2 namespaces=4 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Developer label= generic= kind=NORMAL namespace=2 first_span=65-80 declaration_span=65-117 id_span=71-80 label_span=0-0 generic_span=0-0
+ node 1 id=Designer label= generic= kind=NORMAL namespace=3 first_span=177-191 declaration_span=177-231 id_span=183-191 label_span=0-0 generic_span=0-0
+ node 2 id=TechLead label= generic= kind=NORMAL namespace=1 first_span=282-296 declaration_span=282-334 id_span=288-296 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+writeCode() arguments= return_type= span=95-107 declaration_span=95-107 arguments_span=106-106 return_type_span=0-0
+ member 1 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+createMockup() arguments= return_type= span=206-221 declaration_span=206-221 arguments_span=220-220 return_type_span=0-0
+ member 2 owner=2 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+planSprint() arguments= return_type= span=311-324 declaration_span=311-324 arguments_span=323-323 return_type_span=0-0
+ relation 0 left=2 right=0 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=leads span=345-375 operator_span=354-357 left_marker_span=345-353 right_marker_span=358-367 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=370-375
+ relation 1 left=2 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=leads span=380-409 operator_span=389-392 left_marker_span=380-388 right_marker_span=393-401 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=404-409
+ namespace 0 path=Company display_name= parent=18446744073709551615 implicit=1 id_span=17-17 label_span=0-0 declaration_span=17-55
+ namespace 1 path=Company.Engineering display_name= parent=0 implicit=0 id_span=252-271 label_span=0-0 declaration_span=242-340
+ namespace 2 path=Company.Engineering.Backend display_name= parent=1 implicit=0 id_span=27-54 label_span=0-0 declaration_span=17-123
+ namespace 3 path=Company.Engineering.Frontend display_name= parent=1 implicit=0 id_span=138-166 label_span=0-0 declaration_span=128-237
+
+[tests/class.md block 19] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=3 members=5 relations=2 namespaces=3 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=UserService label= generic= kind=NORMAL namespace=1 first_span=75-92 declaration_span=75-159 id_span=81-92 label_span=0-0 generic_span=0-0
+ node 1 id=Repository label= generic= kind=NORMAL namespace=2 first_span=207-223 declaration_span=207-287 id_span=213-223 label_span=0-0 generic_span=0-0
+ node 2 id=Gateway label= generic= kind=NORMAL namespace=0 first_span=306-319 declaration_span=306-352 id_span=312-319 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+login() arguments= return_type= span=111-119 declaration_span=111-119 arguments_span=118-118 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+logout() arguments= return_type= span=136-145 declaration_span=136-145 arguments_span=144-144 return_type_span=0-0
+ member 2 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+find() arguments= return_type= span=242-249 declaration_span=242-249 arguments_span=248-248 return_type_span=0-0
+ member 3 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+save() arguments= return_type= span=266-273 declaration_span=266-273 arguments_span=272-272 return_type_span=0-0
+ member 4 owner=2 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+route() arguments= return_type= span=334-342 declaration_span=334-342 arguments_span=341-341 return_type_span=0-0
+ relation 0 left=2 right=0 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=delegates span=363-398 operator_span=371-374 left_marker_span=363-370 right_marker_span=375-386 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=389-398
+ relation 1 left=2 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=delegates span=403-437 operator_span=411-414 left_marker_span=403-410 right_marker_span=415-425 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=428-437
+ namespace 0 path=Platform display_name= parent=18446744073709551615 implicit=0 id_span=27-35 label_span=0-0 declaration_span=17-358
+ namespace 1 path=Platform.Auth display_name= parent=0 implicit=0 id_span=56-60 label_span=0-0 declaration_span=46-169
+ namespace 2 path=Platform.Data display_name= parent=0 implicit=0 id_span=188-192 label_span=0-0 declaration_span=178-297
+
+[tests/class.md block 20] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter=---
+config:
+  class:
+    hierarchicalNamespaces: false
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-59 header_span=59-71
+ class direction=0 direction_span=0-0 nodes=3 members=3 relations=2 namespaces=4 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Developer label= generic= kind=NORMAL namespace=2 first_span=124-139 declaration_span=124-176 id_span=130-139 label_span=0-0 generic_span=0-0
+ node 1 id=Designer label= generic= kind=NORMAL namespace=3 first_span=236-250 declaration_span=236-290 id_span=242-250 label_span=0-0 generic_span=0-0
+ node 2 id=CEO label= generic= kind=NORMAL namespace=0 first_span=329-338 declaration_span=329-379 id_span=335-338 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+writeCode() arguments= return_type= span=154-166 declaration_span=154-166 arguments_span=165-165 return_type_span=0-0
+ member 1 owner=1 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+createMockup() arguments= return_type= span=265-280 declaration_span=265-280 arguments_span=279-279 return_type_span=0-0
+ member 2 owner=2 kind=METHOD visibility=PUBLIC abstract=0 static=0 declaration=+makeDecisions() arguments= return_type= span=353-369 declaration_span=353-369 arguments_span=368-368 return_type_span=0-0
+ relation 0 left=2 right=0 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=oversees span=390-418 operator_span=394-397 left_marker_span=390-393 right_marker_span=398-407 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=410-418
+ relation 1 left=2 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity= label=oversees span=423-450 operator_span=427-430 left_marker_span=423-426 right_marker_span=431-439 left_multiplicity_span=0-0 right_multiplicity_span=0-0 label_span=442-450
+ namespace 0 path=Company display_name= parent=18446744073709551615 implicit=0 id_span=311-318 label_span=0-0 declaration_span=301-385
+ namespace 1 path=Company.Engineering display_name= parent=0 implicit=1 id_span=76-76 label_span=0-0 declaration_span=76-114
+ namespace 2 path=Company.Engineering.Backend display_name= parent=1 implicit=0 id_span=86-113 label_span=0-0 declaration_span=76-182
+ namespace 3 path=Company.Engineering.Frontend display_name= parent=1 implicit=0 id_span=197-225 label_span=0-0 declaration_span=187-296
+
+[tests/class.md block 21] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=6 members=0 relations=3 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Customer label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-25 declaration_span=17-25 id_span=17-25 label_span=0-0 generic_span=0-0
+ node 1 id=Ticket label= generic= kind=NORMAL namespace=18446744073709551615 first_span=38-44 declaration_span=38-44 id_span=38-44 label_span=0-0 generic_span=0-0
+ node 2 id=Student label= generic= kind=NORMAL namespace=18446744073709551615 first_span=49-56 declaration_span=49-56 id_span=49-56 label_span=0-0 generic_span=0-0
+ node 3 id=Course label= generic= kind=NORMAL namespace=18446744073709551615 first_span=72-78 declaration_span=72-78 id_span=72-78 label_span=0-0 generic_span=0-0
+ node 4 id=Galaxy label= generic= kind=NORMAL namespace=18446744073709551615 first_span=83-89 declaration_span=83-89 id_span=83-89 label_span=0-0 generic_span=0-0
+ node 5 id=Star label= generic= kind=NORMAL namespace=18446744073709551615 first_span=101-105 declaration_span=101-105 id_span=101-105 label_span=0-0 generic_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity=1 right_multiplicity=* label= span=17-44 operator_span=30-33 left_marker_span=17-25 right_marker_span=38-44 left_multiplicity_span=26-29 right_multiplicity_span=34-37 label_span=0-0
+ relation 1 left=2 right=3 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity=1 right_multiplicity=1..* label= span=49-78 operator_span=61-64 left_marker_span=49-56 right_marker_span=72-78 left_multiplicity_span=57-60 right_multiplicity_span=65-71 label_span=0-0
+ relation 2 left=4 right=5 line=SOLID left_marker=NONE right_marker=ARROW left_multiplicity= right_multiplicity=many label=Contains span=83-116 operator_span=90-93 left_marker_span=83-89 right_marker_span=101-105 left_multiplicity_span=0-0 right_multiplicity_span=94-100 label_span=108-116
+
+[tests/class.md block 22] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=0 relations=0 namespaces=0 annotations=1 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Shape label= generic= kind=NORMAL namespace=18446744073709551615 first_span=15-26 declaration_span=15-40 id_span=21-26 label_span=0-0 generic_span=0-0
+ annotation 0 target=0 text=interface span=27-40 text_span=29-38
+
+[tests/class.md block 23] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=7 relations=0 namespaces=0 annotations=2 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Shape label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-24 declaration_span=13-73 id_span=19-24 label_span=0-0 generic_span=0-0
+ node 1 id=Color label= generic= kind=NORMAL namespace=18446744073709551615 first_span=74-85 declaration_span=74-155 id_span=80-85 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=NONE abstract=0 static=0 declaration=noOfVertices arguments= return_type= span=48-60 declaration_span=48-60 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=NONE abstract=0 static=0 declaration=draw() arguments= return_type= span=65-71 declaration_span=65-71 arguments_span=70-70 return_type_span=0-0
+ member 2 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=RED arguments= return_type= span=111-114 declaration_span=111-114 arguments_span=0-0 return_type_span=0-0
+ member 3 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=BLUE arguments= return_type= span=119-123 declaration_span=119-123 arguments_span=0-0 return_type_span=0-0
+ member 4 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=GREEN arguments= return_type= span=128-133 declaration_span=128-133 arguments_span=0-0 return_type_span=0-0
+ member 5 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=WHITE arguments= return_type= span=138-143 declaration_span=138-143 arguments_span=0-0 return_type_span=0-0
+ member 6 owner=1 kind=FIELD visibility=NONE abstract=0 static=0 declaration=BLACK arguments= return_type= span=148-153 declaration_span=148-153 arguments_span=0-0 return_type_span=0-0
+ annotation 0 target=0 text=interface span=30-43 text_span=32-41
+ annotation 1 target=1 text=enumeration span=91-106 text_span=93-104
+
+[tests/class.md block 24] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=2 relations=0 namespaces=0 annotations=1 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Shape label= generic= kind=NORMAL namespace=18446744073709551615 first_span=13-24 declaration_span=13-24 id_span=19-24 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=NONE abstract=0 static=0 declaration=noOfVertices arguments= return_type= span=53-65 declaration_span=53-65 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=NONE abstract=0 static=0 declaration=draw() arguments= return_type= span=74-80 declaration_span=74-80 arguments_span=79-79 return_type_span=0-0
+ annotation 0 target=0 text=interface span=25-38 text_span=27-36
+
+[tests/class.md block 25] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=3 direction_span=25-27 nodes=3 members=5 relations=2 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Student label= generic= kind=NORMAL namespace=18446744073709551615 first_span=30-43 declaration_span=30-70 id_span=36-43 label_span=0-0 generic_span=0-0
+ node 1 id=IdCard label= generic= kind=NORMAL namespace=18446744073709551615 first_span=73-85 declaration_span=73-123 id_span=79-85 label_span=0-0 generic_span=0-0
+ node 2 id=Bike label= generic= kind=NORMAL namespace=18446744073709551615 first_span=126-136 declaration_span=126-174 id_span=132-136 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-idCard : IdCard arguments= return_type= span=50-66 declaration_span=50-66 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=1 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-id : int arguments= return_type= span=91-100 declaration_span=91-100 arguments_span=0-0 return_type_span=0-0
+ member 2 owner=1 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-name : string arguments= return_type= span=105-119 declaration_span=105-119 arguments_span=0-0 return_type_span=0-0
+ member 3 owner=2 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-id : int arguments= return_type= span=142-151 declaration_span=142-151 arguments_span=0-0 return_type_span=0-0
+ member 4 owner=2 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-name : string arguments= return_type= span=156-170 declaration_span=156-170 arguments_span=0-0 return_type_span=0-0
+ relation 0 left=0 right=1 line=SOLID left_marker=NONE right_marker=AGGREGATION left_multiplicity=1 right_multiplicity=1 label=carries span=177-213 operator_span=189-192 left_marker_span=177-184 right_marker_span=197-203 left_multiplicity_span=185-188 right_multiplicity_span=193-196 label_span=206-213
+ relation 1 left=0 right=2 line=SOLID left_marker=NONE right_marker=AGGREGATION left_multiplicity=1 right_multiplicity=1 label=rides span=216-248 operator_span=228-231 left_marker_span=216-223 right_marker_span=236-240 left_multiplicity_span=224-227 right_multiplicity_span=232-235 label_span=243-248
+
+[tests/class.md block 26] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=1-13
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=0 namespaces=0 annotations=0 notes=0 class_defs=2 style_assignments=2
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=16-28 declaration_span=16-28 id_span=22-28 label_span=0-0 generic_span=0-0
+ node 1 id=Mineral label= generic= kind=NORMAL namespace=18446744073709551615 first_span=31-44 declaration_span=31-44 id_span=37-44 label_span=0-0 generic_span=0-0
+ class_def 0 name=Animal attrs=3 span=47-98
+ class_def attr 0 key=fill value=#f9f kind=NAME quoted=0 span=60-69
+ class_def attr 1 key=stroke value=#333 kind=NAME quoted=0 span=70-81
+ class_def attr 2 key=stroke-width value=4px kind=NAME quoted=0 span=82-98
+ class_def 1 name=Mineral attrs=5 span=101-186
+ class_def attr 0 key=fill value=#bbf kind=NAME quoted=0 span=115-124
+ class_def attr 1 key=stroke value=#f66 kind=NAME quoted=0 span=125-136
+ class_def attr 2 key=stroke-width value=2px kind=NAME quoted=0 span=137-153
+ class_def attr 3 key=color value=#fff kind=NAME quoted=0 span=154-164
+ class_def attr 4 key=stroke-dasharray value=5 5 kind=NAME quoted=0 span=165-186
+ style_assignment 0 class_name=Animal target=Animal target_index=0 class_def_index=0 span=47-98
+ style_assignment 1 class_name=Mineral target=Mineral target_index=1 class_def_index=1 span=101-186
+
+[tests/class.md block 27] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=0 relations=0 namespaces=0 annotations=0 notes=0 class_defs=1 style_assignments=1
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-29 declaration_span=17-41 id_span=23-29 label_span=0-0 generic_span=0-0
+ class_def 0 name=someclass attrs=1 span=46-74
+ class_def attr 0 key=fill value=#f96 kind=NAME quoted=0 span=65-74
+ style_assignment 0 class_name=someclass target=Animal target_index=0 class_def_index=0 span=23-41
+
+[tests/class.md block 28] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=2 relations=0 namespaces=0 annotations=0 notes=0 class_defs=1 style_assignments=1
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-29 declaration_span=17-91 id_span=23-29 label_span=0-0 generic_span=0-0
+ member 0 owner=0 kind=FIELD visibility=PRIVATE abstract=0 static=0 declaration=-int sizeInFeet arguments= return_type= span=52-67 declaration_span=52-67 arguments_span=0-0 return_type_span=0-0
+ member 1 owner=0 kind=METHOD visibility=PRIVATE abstract=0 static=0 declaration=-canEat() arguments= return_type= span=76-85 declaration_span=76-85 arguments_span=84-84 return_type_span=0-0
+ class_def 0 name=someclass attrs=1 span=96-124
+ class_def attr 0 key=fill value=#f96 kind=NAME quoted=0 span=115-124
+ style_assignment 0 class_name=someclass target=Animal target_index=0 class_def_index=0 span=23-41
+
+[tests/class.md block 29] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=2 members=0 relations=0 namespaces=0 annotations=0 notes=0 class_defs=2 style_assignments=1
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=15-27 declaration_span=15-34 id_span=21-27 label_span=0-0 generic_span=0-0
+ node 1 id=Mineral label= generic= kind=NORMAL namespace=18446744073709551615 first_span=37-50 declaration_span=37-50 id_span=43-50 label_span=0-0 generic_span=0-0
+ class_def 0 name=default attrs=2 span=54-90
+ class_def attr 0 key=fill value=#f96 kind=NAME quoted=0 span=71-80
+ class_def attr 1 key=color value=red kind=NAME quoted=0 span=81-90
+ class_def 1 name=pink attrs=1 span=93-117
+ class_def attr 0 key=color value=#f9f kind=NAME quoted=0 span=107-117
+ style_assignment 0 class_name=pink target=Animal target_index=0 class_def_index=1 span=21-34
+
+[tests/class.md block 30] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-12
+ class direction=0 direction_span=0-0 nodes=1 members=0 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=1
+ node 0 id=Animal label= generic= kind=NORMAL namespace=18446744073709551615 first_span=17-29 declaration_span=17-42 id_span=23-29 label_span=0-0 generic_span=0-0
+ style_assignment 0 class_name=styleClass target=Animal target_index=0 class_def_index=18446744073709551615 span=23-42
+
+[tests/class.md block 31] status=OK
+ kind=CLASS
+ meta title= acc_title= acc_descr= frontmatter=---
+  config:
+    class:
+      hideEmptyMembersBox: true
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-61 header_span=61-73
+ class direction=0 direction_span=0-0 nodes=1 members=0 relations=0 namespaces=0 annotations=0 notes=0 class_defs=0 style_assignments=0
+ node 0 id=Duck label= generic= kind=NORMAL namespace=18446744073709551615 first_span=76-86 declaration_span=76-86 id_span=82-86 label_span=0-0 generic_span=0-0
+
+[tests/entityRelationship.md block 1] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter=---
+title: Order example
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-29 header_span=29-38
+ er direction=0 direction_span=0-0 entities=4 attributes=0 relations=3 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=18446744073709551615 first_span=43-51 declaration_span=0-0 id_span=43-51 alias_span=0-0
+ entity 1 id=ORDER display_name= alias= subgraph=18446744073709551615 first_span=59-64 declaration_span=0-0 id_span=59-64 alias_span=0-0
+ entity 2 id=LINE-ITEM display_name= alias= subgraph=18446744073709551615 first_span=91-100 declaration_span=0-0 id_span=91-100 alias_span=0-0
+ entity 3 id=DELIVERY-ADDRESS display_name= alias= subgraph=18446744073709551615 first_span=132-148 declaration_span=0-0 id_span=132-148 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=places span=43-73 operator_span=54-56 left_endpoint_span=43-51 right_endpoint_span=59-64 left_cardinality_span=52-54 right_cardinality_span=56-58 label_span=67-73
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ONE_MANY relation_kind=IDENTIFIED label=contains span=78-111 operator_span=86-88 left_endpoint_span=78-83 right_endpoint_span=91-100 left_cardinality_span=84-86 right_cardinality_span=88-90 label_span=103-111
+ relation 2 left_kind=ENTITY left=0 right_kind=ENTITY right=3 left_cardinality=ONE_MANY right_cardinality=ONE_MANY relation_kind=NON_IDENTIFIED label=uses span=116-155 operator_span=127-129 left_endpoint_span=116-124 right_endpoint_span=132-148 left_cardinality_span=125-127 right_cardinality_span=129-131 label_span=151-155
+
+[tests/entityRelationship.md block 2] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=8 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=18446744073709551615 first_span=14-22 declaration_span=49-133 id_span=14-22 alias_span=0-0
+ entity 1 id=ORDER display_name= alias= subgraph=18446744073709551615 first_span=30-35 declaration_span=176-244 id_span=30-35 alias_span=0-0
+ entity 2 id=LINE-ITEM display_name= alias= subgraph=18446744073709551615 first_span=151-160 declaration_span=249-341 id_span=151-160 alias_span=0-0
+ attribute 0 owner=0 type=string name=name optional=0 key_bits=0 comment= span=68-79 type_span=68-74 name_span=75-79 comment_span=0-0
+ attribute 1 owner=0 type=string name=custNumber optional=0 key_bits=0 comment= span=88-105 type_span=88-94 name_span=95-105 comment_span=0-0
+ attribute 2 owner=0 type=string name=sector optional=0 key_bits=0 comment= span=114-127 type_span=114-120 name_span=121-127 comment_span=0-0
+ attribute 3 owner=1 type=int name=orderNumber optional=0 key_bits=0 comment= span=192-207 type_span=192-195 name_span=196-207 comment_span=0-0
+ attribute 4 owner=1 type=string name=deliveryAddress optional=0 key_bits=0 comment= span=216-238 type_span=216-222 name_span=223-238 comment_span=0-0
+ attribute 5 owner=2 type=string name=productCode optional=0 key_bits=0 comment= span=269-287 type_span=269-275 name_span=276-287 comment_span=0-0
+ attribute 6 owner=2 type=int name=quantity optional=0 key_bits=0 comment= span=296-308 type_span=296-299 name_span=300-308 comment_span=0-0
+ attribute 7 owner=2 type=float name=pricePerUnit optional=0 key_bits=0 comment= span=317-335 type_span=317-322 name_span=323-335 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=places span=14-44 operator_span=25-27 left_endpoint_span=14-22 right_endpoint_span=30-35 left_cardinality_span=23-25 right_cardinality_span=27-29 label_span=38-44
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ONE_MANY relation_kind=IDENTIFIED label=contains span=138-171 operator_span=146-148 left_endpoint_span=138-143 right_endpoint_span=151-160 left_cardinality_span=144-146 right_cardinality_span=148-150 label_span=163-171
+
+[tests/entityRelationship.md block 3] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=0 relations=0 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=This ❤ Unicode display_name= alias= subgraph=18446744073709551615 first_span=14-32 declaration_span=14-32 id_span=14-32 alias_span=0-0
+
+[tests/entityRelationship.md block 4] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=0 relations=0 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=This **is** _Markdown_ display_name= alias= subgraph=18446744073709551615 first_span=14-38 declaration_span=14-38 id_span=14-38 alias_span=0-0
+
+[tests/entityRelationship.md block 5] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=0 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-17 declaration_span=0-0 id_span=14-17 alias_span=0-0
+ entity 1 id=NAMED-DRIVER display_name= alias= subgraph=18446744073709551615 first_span=25-37 declaration_span=0-0 id_span=25-37 alias_span=0-0
+ entity 2 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=51-57 declaration_span=0-0 id_span=51-57 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=allows span=14-46 operator_span=20-22 left_endpoint_span=14-17 right_endpoint_span=25-37 left_cardinality_span=18-20 right_cardinality_span=22-24 label_span=40-46
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=1 left_cardinality=ZERO_MANY right_cardinality=ZERO_MANY relation_kind=NON_IDENTIFIED label=is span=51-82 operator_span=60-62 left_endpoint_span=51-57 right_endpoint_span=65-77 left_cardinality_span=58-60 right_cardinality_span=62-64 label_span=80-82
+
+[tests/entityRelationship.md block 6] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=0 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-17 declaration_span=0-0 id_span=14-17 alias_span=0-0
+ entity 1 id=NAMED-DRIVER display_name= alias= subgraph=18446744073709551615 first_span=36-48 declaration_span=0-0 id_span=36-48 alias_span=0-0
+ entity 2 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=62-68 declaration_span=0-0 id_span=62-68 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=allows span=14-57 operator_span=20-22 left_endpoint_span=14-17 right_endpoint_span=36-48 left_cardinality_span=18-19 right_cardinality_span=23-35 label_span=51-57
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=1 left_cardinality=ZERO_MANY right_cardinality=ZERO_MANY relation_kind=NON_IDENTIFIED label=is span=62-111 operator_span=77-90 left_endpoint_span=62-68 right_endpoint_span=94-106 left_cardinality_span=69-76 right_cardinality_span=91-93 label_span=109-111
+
+[tests/entityRelationship.md block 7] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=6 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-17 declaration_span=51-137 id_span=14-17 alias_span=0-0
+ entity 1 id=NAMED-DRIVER display_name= alias= subgraph=18446744073709551615 first_span=25-37 declaration_span=0-0 id_span=25-37 alias_span=0-0
+ entity 2 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=142-148 declaration_span=178-257 id_span=142-148 alias_span=0-0
+ attribute 0 owner=0 type=string name=registrationNumber optional=0 key_bits=0 comment= span=65-90 type_span=65-71 name_span=72-90 comment_span=0-0
+ attribute 1 owner=0 type=string name=make optional=0 key_bits=0 comment= span=99-110 type_span=99-105 name_span=106-110 comment_span=0-0
+ attribute 2 owner=0 type=string name=model optional=0 key_bits=0 comment= span=119-131 type_span=119-125 name_span=126-131 comment_span=0-0
+ attribute 3 owner=2 type=string name=firstName optional=0 key_bits=0 comment= span=195-211 type_span=195-201 name_span=202-211 comment_span=0-0
+ attribute 4 owner=2 type=string name=lastName optional=0 key_bits=0 comment= span=220-235 type_span=220-226 name_span=227-235 comment_span=0-0
+ attribute 5 owner=2 type=int name=age optional=0 key_bits=0 comment= span=244-251 type_span=244-247 name_span=248-251 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=allows span=14-46 operator_span=20-22 left_endpoint_span=14-17 right_endpoint_span=25-37 left_cardinality_span=18-20 right_cardinality_span=22-24 label_span=40-46
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=is span=142-173 operator_span=151-153 left_endpoint_span=142-148 right_endpoint_span=156-168 left_cardinality_span=149-151 right_cardinality_span=153-155 label_span=171-173
+
+[tests/entityRelationship.md block 8] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=3 relations=0 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=14-21 declaration_span=14-104 id_span=14-20 alias_span=0-0
+ attribute 0 owner=0 type=string name=firstName optional=0 key_bits=0 comment= span=31-47 type_span=31-37 name_span=38-47 comment_span=0-0
+ attribute 1 owner=0 type=string name=middleName optional=1 key_bits=0 comment= span=56-74 type_span=56-63 name_span=64-74 comment_span=0-0
+ attribute 2 owner=0 type=string name=lastName optional=0 key_bits=0 comment= span=83-98 type_span=83-89 name_span=90-98 comment_span=0-0
+
+[tests/entityRelationship.md block 9] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=2 attributes=3 relations=1 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=p display_name= alias=Person subgraph=18446744073709551615 first_span=14-24 declaration_span=14-80 id_span=14-15 alias_span=16-22
+ entity 1 id=a display_name= alias=Customer Account subgraph=18446744073709551615 first_span=85-107 declaration_span=85-135 id_span=85-86 alias_span=87-105
+ attribute 0 owner=0 type=string name=firstName optional=0 key_bits=0 comment= span=34-50 type_span=34-40 name_span=41-50 comment_span=0-0
+ attribute 1 owner=0 type=string name=lastName optional=0 key_bits=0 comment= span=59-74 type_span=59-65 name_span=66-74 comment_span=0-0
+ attribute 2 owner=1 type=string name=email optional=0 key_bits=0 comment= span=117-129 type_span=117-123 name_span=124-129 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_ONE relation_kind=IDENTIFIED label=has span=140-156 operator_span=144-146 left_endpoint_span=140-141 right_endpoint_span=149-150 left_cardinality_span=142-144 right_cardinality_span=146-148 label_span=153-156
+
+[tests/entityRelationship.md block 10] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=4 attributes=11 relations=3 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-17 declaration_span=51-163 id_span=14-17 alias_span=0-0
+ entity 1 id=NAMED-DRIVER display_name= alias= subgraph=18446744073709551615 first_span=25-37 declaration_span=398-498 id_span=25-37 alias_span=0-0
+ entity 2 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=168-174 declaration_span=204-393 id_span=168-174 alias_span=0-0
+ entity 3 id=MANUFACTURER display_name= alias= subgraph=18446744073709551615 first_span=503-515 declaration_span=0-0 id_span=503-515 alias_span=0-0
+ attribute 0 owner=0 type=string name=registrationNumber optional=0 key_bits=1 comment= span=65-93 type_span=65-71 name_span=72-90 comment_span=0-0
+ attribute 1 owner=0 type=string name=make optional=0 key_bits=0 comment= span=102-113 type_span=102-108 name_span=109-113 comment_span=0-0
+ attribute 2 owner=0 type=string name=model optional=0 key_bits=0 comment= span=122-134 type_span=122-128 name_span=129-134 comment_span=0-0
+ attribute 3 owner=0 type=string[] name=parts optional=0 key_bits=0 comment= span=143-157 type_span=143-151 name_span=152-157 comment_span=0-0
+ attribute 4 owner=2 type=string name=driversLicense optional=0 key_bits=1 comment=The license # span=221-261 type_span=221-227 name_span=228-242 comment_span=246-261
+ attribute 5 owner=2 type=string(99) name=firstName optional=0 key_bits=0 comment=Only 99 characters are allowed span=270-323 type_span=270-280 name_span=281-290 comment_span=291-323
+ attribute 6 owner=2 type=string name=lastName optional=0 key_bits=0 comment= span=332-347 type_span=332-338 name_span=339-347 comment_span=0-0
+ attribute 7 owner=2 type=string name=phone optional=0 key_bits=4 comment= span=356-371 type_span=356-362 name_span=363-368 comment_span=0-0
+ attribute 8 owner=2 type=int name=age optional=0 key_bits=0 comment= span=380-387 type_span=380-383 name_span=384-387 comment_span=0-0
+ attribute 9 owner=1 type=string name=carRegistrationNumber optional=0 key_bits=3 comment= span=421-456 type_span=421-427 name_span=428-449 comment_span=0-0
+ attribute 10 owner=1 type=string name=driverLicence optional=0 key_bits=3 comment= span=465-492 type_span=465-471 name_span=472-485 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=allows span=14-46 operator_span=20-22 left_endpoint_span=14-17 right_endpoint_span=25-37 left_cardinality_span=18-20 right_cardinality_span=22-24 label_span=40-46
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=is span=168-199 operator_span=177-179 left_endpoint_span=168-174 right_endpoint_span=182-194 left_cardinality_span=175-177 right_cardinality_span=179-181 label_span=197-199
+ relation 2 left_kind=ENTITY left=3 right_kind=ENTITY right=0 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=makes span=503-552 operator_span=525-527 left_endpoint_span=503-515 right_endpoint_span=541-544 left_cardinality_span=516-524 right_cardinality_span=528-540 label_span=547-552
+
+[tests/entityRelationship.md block 11] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=24-26 entities=3 attributes=8 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=18446744073709551615 first_span=31-39 declaration_span=66-150 id_span=31-39 alias_span=0-0
+ entity 1 id=ORDER display_name= alias= subgraph=18446744073709551615 first_span=47-52 declaration_span=193-261 id_span=47-52 alias_span=0-0
+ entity 2 id=LINE-ITEM display_name= alias= subgraph=18446744073709551615 first_span=168-177 declaration_span=266-358 id_span=168-177 alias_span=0-0
+ attribute 0 owner=0 type=string name=name optional=0 key_bits=0 comment= span=85-96 type_span=85-91 name_span=92-96 comment_span=0-0
+ attribute 1 owner=0 type=string name=custNumber optional=0 key_bits=0 comment= span=105-122 type_span=105-111 name_span=112-122 comment_span=0-0
+ attribute 2 owner=0 type=string name=sector optional=0 key_bits=0 comment= span=131-144 type_span=131-137 name_span=138-144 comment_span=0-0
+ attribute 3 owner=1 type=int name=orderNumber optional=0 key_bits=0 comment= span=209-224 type_span=209-212 name_span=213-224 comment_span=0-0
+ attribute 4 owner=1 type=string name=deliveryAddress optional=0 key_bits=0 comment= span=233-255 type_span=233-239 name_span=240-255 comment_span=0-0
+ attribute 5 owner=2 type=string name=productCode optional=0 key_bits=0 comment= span=286-304 type_span=286-292 name_span=293-304 comment_span=0-0
+ attribute 6 owner=2 type=int name=quantity optional=0 key_bits=0 comment= span=313-325 type_span=313-316 name_span=317-325 comment_span=0-0
+ attribute 7 owner=2 type=float name=pricePerUnit optional=0 key_bits=0 comment= span=334-352 type_span=334-339 name_span=340-352 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=places span=31-61 operator_span=42-44 left_endpoint_span=31-39 right_endpoint_span=47-52 left_cardinality_span=40-42 right_cardinality_span=44-46 label_span=55-61
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ONE_MANY relation_kind=IDENTIFIED label=contains span=155-188 operator_span=163-165 left_endpoint_span=155-160 right_endpoint_span=168-177 left_cardinality_span=161-163 right_cardinality_span=165-167 label_span=180-188
+
+[tests/entityRelationship.md block 12] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=2 direction_span=24-26 entities=3 attributes=8 relations=2 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=18446744073709551615 first_span=31-39 declaration_span=66-150 id_span=31-39 alias_span=0-0
+ entity 1 id=ORDER display_name= alias= subgraph=18446744073709551615 first_span=47-52 declaration_span=193-261 id_span=47-52 alias_span=0-0
+ entity 2 id=LINE-ITEM display_name= alias= subgraph=18446744073709551615 first_span=168-177 declaration_span=266-358 id_span=168-177 alias_span=0-0
+ attribute 0 owner=0 type=string name=name optional=0 key_bits=0 comment= span=85-96 type_span=85-91 name_span=92-96 comment_span=0-0
+ attribute 1 owner=0 type=string name=custNumber optional=0 key_bits=0 comment= span=105-122 type_span=105-111 name_span=112-122 comment_span=0-0
+ attribute 2 owner=0 type=string name=sector optional=0 key_bits=0 comment= span=131-144 type_span=131-137 name_span=138-144 comment_span=0-0
+ attribute 3 owner=1 type=int name=orderNumber optional=0 key_bits=0 comment= span=209-224 type_span=209-212 name_span=213-224 comment_span=0-0
+ attribute 4 owner=1 type=string name=deliveryAddress optional=0 key_bits=0 comment= span=233-255 type_span=233-239 name_span=240-255 comment_span=0-0
+ attribute 5 owner=2 type=string name=productCode optional=0 key_bits=0 comment= span=286-304 type_span=286-292 name_span=293-304 comment_span=0-0
+ attribute 6 owner=2 type=int name=quantity optional=0 key_bits=0 comment= span=313-325 type_span=313-316 name_span=317-325 comment_span=0-0
+ attribute 7 owner=2 type=float name=pricePerUnit optional=0 key_bits=0 comment= span=334-352 type_span=334-339 name_span=340-352 comment_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=places span=31-61 operator_span=42-44 left_endpoint_span=31-39 right_endpoint_span=47-52 left_cardinality_span=40-42 right_cardinality_span=44-46 label_span=55-61
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ONE_MANY relation_kind=IDENTIFIED label=contains span=155-188 operator_span=163-165 left_endpoint_span=155-160 right_endpoint_span=168-177 left_cardinality_span=161-163 right_cardinality_span=165-167 label_span=180-188
+
+[tests/entityRelationship.md block 13] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=4 attributes=6 relations=1 subgraphs=3 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=0 first_span=38-46 declaration_span=55-155 id_span=55-63 alias_span=0-0
+ entity 1 id=CAR display_name= alias= subgraph=1 first_span=192-195 declaration_span=0-0 id_span=192-195 alias_span=0-0
+ entity 2 id=NAMED-DRIVER display_name= alias= subgraph=1 first_span=203-215 declaration_span=0-0 id_span=203-215 alias_span=0-0
+ entity 3 id=PERSON display_name= alias= subgraph=2 first_span=261-267 declaration_span=280-391 id_span=280-286 alias_span=0-0
+ attribute 0 owner=0 type=string name=name optional=0 key_bits=0 comment= span=78-89 type_span=78-84 name_span=85-89 comment_span=0-0
+ attribute 1 owner=0 type=string name=custNumber optional=0 key_bits=0 comment= span=102-119 type_span=102-108 name_span=109-119 comment_span=0-0
+ attribute 2 owner=0 type=string name=sector optional=0 key_bits=0 comment= span=132-145 type_span=132-138 name_span=139-145 comment_span=0-0
+ attribute 3 owner=3 type=string name=firstName optional=0 key_bits=0 comment= span=305-321 type_span=305-311 name_span=312-321 comment_span=0-0
+ attribute 4 owner=3 type=string name=lastName optional=0 key_bits=0 comment= span=338-353 type_span=338-344 name_span=345-353 comment_span=0-0
+ attribute 5 owner=3 type=int name=age optional=0 key_bits=0 comment= span=370-377 type_span=370-373 name_span=374-377 comment_span=0-0
+ relation 0 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=allows span=192-224 operator_span=198-200 left_endpoint_span=192-195 right_endpoint_span=203-215 left_cardinality_span=196-198 right_cardinality_span=200-202 label_span=218-224
+ subgraph 0 id=title1 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=14-163 id_span=23-29 label_span=0-0
+ subgraph 1 id=title2 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=168-411 id_span=177-183 label_span=0-0
+ subgraph 2 id=title3 display_name= parent=1 direction=0 has_direction=0 direction_span=0-0 span=233-403 id_span=242-248 label_span=0-0
+
+[tests/entityRelationship.md block 14] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=0 relations=0 subgraphs=1 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=0 first_span=38-46 declaration_span=38-46 id_span=38-46 alias_span=0-0
+ subgraph 0 id=title1 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=14-54 id_span=23-29 label_span=0-0
+
+[tests/entityRelationship.md block 15] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=0 relations=0 subgraphs=1 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=0 first_span=49-57 declaration_span=49-57 id_span=49-57 alias_span=0-0
+ subgraph 0 id=Customer Domain display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=14-65 id_span=23-40 label_span=0-0
+
+[tests/entityRelationship.md block 16] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=1 attributes=0 relations=0 subgraphs=1 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=0 first_span=45-53 declaration_span=45-53 id_span=45-53 alias_span=0-0
+ subgraph 0 id=id1 display_name=title 1 parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=14-61 id_span=23-26 label_span=28-35
+
+[tests/entityRelationship.md block 17] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=6 attributes=0 relations=6 subgraphs=3 class_defs=0 style_assignments=0
+ entity 0 id=A1 display_name= alias= subgraph=0 first_span=38-40 declaration_span=0-0 id_span=38-40 alias_span=0-0
+ entity 1 id=A2 display_name= alias= subgraph=0 first_span=48-50 declaration_span=0-0 id_span=48-50 alias_span=0-0
+ entity 2 id=B1 display_name= alias= subgraph=1 first_span=96-98 declaration_span=0-0 id_span=96-98 alias_span=0-0
+ entity 3 id=B2 display_name= alias= subgraph=1 first_span=106-108 declaration_span=0-0 id_span=106-108 alias_span=0-0
+ entity 4 id=C1 display_name= alias= subgraph=2 first_span=154-156 declaration_span=0-0 id_span=154-156 alias_span=0-0
+ entity 5 id=C2 display_name= alias= subgraph=2 first_span=164-166 declaration_span=0-0 id_span=164-166 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=38-58 operator_span=43-45 left_endpoint_span=38-40 right_endpoint_span=48-50 left_cardinality_span=41-43 right_cardinality_span=45-47 label_span=53-58
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=3 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=96-116 operator_span=101-103 left_endpoint_span=96-98 right_endpoint_span=106-108 left_cardinality_span=99-101 right_cardinality_span=103-105 label_span=111-116
+ relation 2 left_kind=ENTITY left=4 right_kind=ENTITY right=5 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=154-174 operator_span=159-161 left_endpoint_span=154-156 right_endpoint_span=164-166 left_cardinality_span=157-159 right_cardinality_span=161-163 label_span=169-174
+ relation 3 left_kind=SUBGRAPH left=0 right_kind=SUBGRAPH right=1 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=188-216 operator_span=197-199 left_endpoint_span=188-194 right_endpoint_span=202-208 left_cardinality_span=195-197 right_cardinality_span=199-201 label_span=211-216
+ relation 4 left_kind=SUBGRAPH left=1 right_kind=SUBGRAPH right=2 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=221-249 operator_span=230-232 left_endpoint_span=221-227 right_endpoint_span=235-241 left_cardinality_span=228-230 right_cardinality_span=232-234 label_span=244-249
+ relation 5 left_kind=SUBGRAPH left=1 right_kind=ENTITY right=5 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=254-278 operator_span=263-265 left_endpoint_span=254-260 right_endpoint_span=268-270 left_cardinality_span=261-263 right_cardinality_span=265-267 label_span=273-278
+ subgraph 0 id=title1 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=14-66 id_span=23-29 label_span=0-0
+ subgraph 1 id=title2 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=72-124 id_span=81-87 label_span=0-0
+ subgraph 2 id=title3 display_name= parent=18446744073709551615 direction=0 has_direction=0 direction_span=0-0 span=130-182 id_span=139-145 label_span=0-0
+
+[tests/entityRelationship.md block 18] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=2 direction_span=24-26 entities=6 attributes=0 relations=5 subgraphs=3 class_defs=0 style_assignments=0
+ entity 0 id=I1 display_name= alias= subgraph=1 first_span=122-124 declaration_span=0-0 id_span=122-124 alias_span=0-0
+ entity 1 id=F1 display_name= alias= subgraph=1 first_span=132-134 declaration_span=0-0 id_span=132-134 alias_span=0-0
+ entity 2 id=I2 display_name= alias= subgraph=2 first_span=212-214 declaration_span=0-0 id_span=212-214 alias_span=0-0
+ entity 3 id=F2 display_name= alias= subgraph=2 first_span=222-224 declaration_span=0-0 id_span=222-224 alias_span=0-0
+ entity 4 id=A display_name= alias= subgraph=18446744073709551615 first_span=257-258 declaration_span=0-0 id_span=257-258 alias_span=0-0
+ entity 5 id=B display_name= alias= subgraph=18446744073709551615 first_span=293-294 declaration_span=0-0 id_span=293-294 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=122-142 operator_span=127-129 left_endpoint_span=122-124 right_endpoint_span=132-134 left_cardinality_span=125-127 right_cardinality_span=129-131 label_span=137-142
+ relation 1 left_kind=ENTITY left=2 right_kind=ENTITY right=3 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=212-232 operator_span=217-219 left_endpoint_span=212-214 right_endpoint_span=222-224 left_cardinality_span=215-217 right_cardinality_span=219-221 label_span=227-232
+ relation 2 left_kind=ENTITY left=4 right_kind=SUBGRAPH right=0 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=257-277 operator_span=261-263 left_endpoint_span=257-258 right_endpoint_span=266-269 left_cardinality_span=259-261 right_cardinality_span=263-265 label_span=272-277
+ relation 3 left_kind=SUBGRAPH left=0 right_kind=ENTITY right=5 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=282-302 operator_span=288-290 left_endpoint_span=282-285 right_endpoint_span=293-294 left_cardinality_span=286-288 right_cardinality_span=290-292 label_span=297-302
+ relation 4 left_kind=SUBGRAPH left=1 right_kind=SUBGRAPH right=2 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=links span=307-327 operator_span=312-314 left_endpoint_span=307-309 right_endpoint_span=317-319 left_cardinality_span=310-312 right_cardinality_span=314-316 label_span=322-327
+ subgraph 0 id=TOP display_name= parent=18446744073709551615 direction=0 has_direction=1 direction_span=62-64 span=31-252 id_span=40-43 label_span=0-0
+ subgraph 1 id=B1 display_name= parent=0 direction=3 has_direction=1 direction_span=107-109 span=73-154 id_span=82-84 label_span=0-0
+ subgraph 2 id=B2 display_name= parent=0 direction=1 has_direction=1 direction_span=197-199 span=163-244 id_span=172-174 label_span=0-0
+
+[tests/entityRelationship.md block 19] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=2 attributes=0 relations=1 subgraphs=0 class_defs=2 style_assignments=2
+ entity 0 id=id1 display_name= alias= subgraph=18446744073709551615 first_span=14-17 declaration_span=0-0 id_span=14-17 alias_span=0-0
+ entity 1 id=id2 display_name= alias= subgraph=18446744073709551615 first_span=23-26 declaration_span=0-0 id_span=23-26 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=label span=14-34 operator_span=19-21 left_endpoint_span=14-17 right_endpoint_span=23-26 left_cardinality_span=17-19 right_cardinality_span=21-23 label_span=29-34
+ class_def 0 name=id1 attrs=3 span=39-87
+ class_def attr 0 key=fill value=#f9f kind=NAME quoted=0 span=49-58
+ class_def attr 1 key=stroke value=#333 kind=NAME quoted=0 span=59-70
+ class_def attr 2 key=stroke-width value=4px kind=NAME quoted=0 span=71-87
+ class_def 1 name=id2 attrs=5 span=92-173
+ class_def attr 0 key=fill value=#bbf kind=NAME quoted=0 span=102-111
+ class_def attr 1 key=stroke value=#f66 kind=NAME quoted=0 span=112-123
+ class_def attr 2 key=stroke-width value=2px kind=NAME quoted=0 span=124-140
+ class_def attr 3 key=color value=#fff kind=NAME quoted=0 span=141-151
+ class_def attr 4 key=stroke-dasharray value=5 5 kind=NAME quoted=0 span=152-173
+ style_assignment 0 class_name=id1 target=id1 target_index=0 class_def_index=0 span=39-87
+ style_assignment 1 class_name=id2 target=id2 target_index=1 class_def_index=1 span=92-173
+
+[tests/entityRelationship.md block 20] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=24-26 entities=3 attributes=6 relations=0 subgraphs=0 class_defs=1 style_assignments=3
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=31-46 declaration_span=31-129 id_span=31-34 alias_span=0-0
+ entity 1 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=134-152 declaration_span=134-225 id_span=134-140 alias_span=0-0
+ entity 2 id=HOUSE display_name= alias= subgraph=18446744073709551615 first_span=230-247 declaration_span=230-247 id_span=230-235 alias_span=0-0
+ attribute 0 owner=0 type=string name=registrationNumber optional=0 key_bits=0 comment= span=57-82 type_span=57-63 name_span=64-82 comment_span=0-0
+ attribute 1 owner=0 type=string name=make optional=0 key_bits=0 comment= span=91-102 type_span=91-97 name_span=98-102 comment_span=0-0
+ attribute 2 owner=0 type=string name=model optional=0 key_bits=0 comment= span=111-123 type_span=111-117 name_span=118-123 comment_span=0-0
+ attribute 3 owner=1 type=string name=firstName optional=0 key_bits=0 comment= span=163-179 type_span=163-169 name_span=170-179 comment_span=0-0
+ attribute 4 owner=1 type=string name=lastName optional=0 key_bits=0 comment= span=188-203 type_span=188-194 name_span=195-203 comment_span=0-0
+ attribute 5 owner=1 type=int name=age optional=0 key_bits=0 comment= span=212-219 type_span=212-215 name_span=216-219 comment_span=0-0
+ class_def 0 name=someclass attrs=1 span=253-281
+ class_def attr 0 key=fill value=#f96 kind=NAME quoted=0 span=272-281
+ style_assignment 0 class_name=someclass target=CAR target_index=0 class_def_index=0 span=34-46
+ style_assignment 1 class_name=someclass target=PERSON target_index=1 class_def_index=0 span=140-152
+ style_assignment 2 class_name=someclass target=HOUSE target_index=2 class_def_index=0 span=235-247
+
+[tests/entityRelationship.md block 21] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=6 relations=2 subgraphs=0 class_defs=3 style_assignments=2
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-18 declaration_span=14-100 id_span=14-17 alias_span=0-0
+ entity 1 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=105-112 declaration_span=105-184 id_span=105-111 alias_span=0-0
+ entity 2 id=HOUSE display_name= alias= subgraph=18446744073709551615 first_span=238-249 declaration_span=0-0 id_span=238-243 alias_span=0-0
+ attribute 0 owner=0 type=string name=registrationNumber optional=0 key_bits=0 comment= span=28-53 type_span=28-34 name_span=35-53 comment_span=0-0
+ attribute 1 owner=0 type=string name=make optional=0 key_bits=0 comment= span=62-73 type_span=62-68 name_span=69-73 comment_span=0-0
+ attribute 2 owner=0 type=string name=model optional=0 key_bits=0 comment= span=82-94 type_span=82-88 name_span=89-94 comment_span=0-0
+ attribute 3 owner=1 type=string name=firstName optional=0 key_bits=0 comment= span=122-138 type_span=122-128 name_span=129-138 comment_span=0-0
+ attribute 4 owner=1 type=string name=lastName optional=0 key_bits=0 comment= span=147-162 type_span=147-153 name_span=154-162 comment_span=0-0
+ attribute 5 owner=1 type=int name=age optional=0 key_bits=0 comment= span=171-178 type_span=171-174 name_span=175-178 comment_span=0-0
+ relation 0 left_kind=ENTITY left=1 right_kind=ENTITY right=0 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=owns span=189-219 operator_span=204-206 left_endpoint_span=189-195 right_endpoint_span=209-212 left_cardinality_span=202-204 right_cardinality_span=206-208 label_span=215-219
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ZERO_MANY right_cardinality=ONE relation_kind=IDENTIFIED label=has span=224-255 operator_span=233-235 left_endpoint_span=224-230 right_endpoint_span=238-243 left_cardinality_span=231-233 right_cardinality_span=235-237 label_span=252-255
+ class_def 0 name=foo attrs=1 span=261-285
+ class_def attr 0 key=stroke value=#f00 kind=NAME quoted=0 span=274-285
+ class_def 1 name=bar attrs=1 span=290-314
+ class_def attr 0 key=stroke value=#0f0 kind=NAME quoted=0 span=303-314
+ class_def 2 name=foobar attrs=1 span=319-346
+ class_def attr 0 key=stroke value=#00f kind=NAME quoted=0 span=335-346
+ style_assignment 0 class_name=foo target=PERSON target_index=1 class_def_index=0 span=195-201
+ style_assignment 1 class_name=bar target=HOUSE target_index=2 class_def_index=1 span=243-249
+
+[tests/entityRelationship.md block 22] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter= title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-9
+ er direction=0 direction_span=0-0 entities=3 attributes=6 relations=2 subgraphs=0 class_defs=4 style_assignments=2
+ entity 0 id=CAR display_name= alias= subgraph=18446744073709551615 first_span=14-18 declaration_span=14-100 id_span=14-17 alias_span=0-0
+ entity 1 id=PERSON display_name= alias= subgraph=18446744073709551615 first_span=105-112 declaration_span=105-184 id_span=105-111 alias_span=0-0
+ entity 2 id=HOUSE display_name= alias= subgraph=18446744073709551615 first_span=238-249 declaration_span=0-0 id_span=238-243 alias_span=0-0
+ attribute 0 owner=0 type=string name=registrationNumber optional=0 key_bits=0 comment= span=28-53 type_span=28-34 name_span=35-53 comment_span=0-0
+ attribute 1 owner=0 type=string name=make optional=0 key_bits=0 comment= span=62-73 type_span=62-68 name_span=69-73 comment_span=0-0
+ attribute 2 owner=0 type=string name=model optional=0 key_bits=0 comment= span=82-94 type_span=82-88 name_span=89-94 comment_span=0-0
+ attribute 3 owner=1 type=string name=firstName optional=0 key_bits=0 comment= span=122-138 type_span=122-128 name_span=129-138 comment_span=0-0
+ attribute 4 owner=1 type=string name=lastName optional=0 key_bits=0 comment= span=147-162 type_span=147-153 name_span=154-162 comment_span=0-0
+ attribute 5 owner=1 type=int name=age optional=0 key_bits=0 comment= span=171-178 type_span=171-174 name_span=175-178 comment_span=0-0
+ relation 0 left_kind=ENTITY left=1 right_kind=ENTITY right=0 left_cardinality=ONE right_cardinality=ONE relation_kind=IDENTIFIED label=owns span=189-219 operator_span=204-206 left_endpoint_span=189-195 right_endpoint_span=209-212 left_cardinality_span=202-204 right_cardinality_span=206-208 label_span=215-219
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ZERO_MANY right_cardinality=ONE relation_kind=IDENTIFIED label=has span=224-255 operator_span=233-235 left_endpoint_span=224-230 right_endpoint_span=238-243 left_cardinality_span=231-233 right_cardinality_span=235-237 label_span=252-255
+ class_def 0 name=default attrs=2 span=261-304
+ class_def attr 0 key=fill value=#f9f kind=NAME quoted=0 span=278-287
+ class_def attr 1 key=stroke-width value=4px kind=NAME quoted=0 span=288-304
+ class_def 1 name=foo attrs=1 span=309-333
+ class_def attr 0 key=stroke value=#f00 kind=NAME quoted=0 span=322-333
+ class_def 2 name=bar attrs=1 span=338-362
+ class_def attr 0 key=stroke value=#0f0 kind=NAME quoted=0 span=351-362
+ class_def 3 name=foobar attrs=1 span=367-394
+ class_def attr 0 key=stroke value=#00f kind=NAME quoted=0 span=383-394
+ style_assignment 0 class_name=foo target=PERSON target_index=1 class_def_index=1 span=195-201
+ style_assignment 1 class_name=bar target=HOUSE target_index=2 class_def_index=2 span=243-249
+
+[tests/entityRelationship.md block 23] status=OK
+ kind=ER
+ meta title= acc_title= acc_descr= frontmatter=---
+title: Order example
+config:
+    layout: elk
+---
+ title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-53 header_span=53-62
+ er direction=0 direction_span=0-0 entities=4 attributes=0 relations=3 subgraphs=0 class_defs=0 style_assignments=0
+ entity 0 id=CUSTOMER display_name= alias= subgraph=18446744073709551615 first_span=67-75 declaration_span=0-0 id_span=67-75 alias_span=0-0
+ entity 1 id=ORDER display_name= alias= subgraph=18446744073709551615 first_span=83-88 declaration_span=0-0 id_span=83-88 alias_span=0-0
+ entity 2 id=LINE-ITEM display_name= alias= subgraph=18446744073709551615 first_span=115-124 declaration_span=0-0 id_span=115-124 alias_span=0-0
+ entity 3 id=DELIVERY-ADDRESS display_name= alias= subgraph=18446744073709551615 first_span=156-172 declaration_span=0-0 id_span=156-172 alias_span=0-0
+ relation 0 left_kind=ENTITY left=0 right_kind=ENTITY right=1 left_cardinality=ONE right_cardinality=ZERO_MANY relation_kind=IDENTIFIED label=places span=67-97 operator_span=78-80 left_endpoint_span=67-75 right_endpoint_span=83-88 left_cardinality_span=76-78 right_cardinality_span=80-82 label_span=91-97
+ relation 1 left_kind=ENTITY left=1 right_kind=ENTITY right=2 left_cardinality=ONE right_cardinality=ONE_MANY relation_kind=IDENTIFIED label=contains span=102-135 operator_span=110-112 left_endpoint_span=102-107 right_endpoint_span=115-124 left_cardinality_span=108-110 right_cardinality_span=112-114 label_span=127-135
+ relation 2 left_kind=ENTITY left=0 right_kind=ENTITY right=3 left_cardinality=ONE_MANY right_cardinality=ONE_MANY relation_kind=NON_IDENTIFIED label=uses span=140-179 operator_span=151-153 left_endpoint_span=140-148 right_endpoint_span=156-172 left_cardinality_span=149-151 right_cardinality_span=153-155 label_span=175-179

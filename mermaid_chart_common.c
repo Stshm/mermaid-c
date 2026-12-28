@@ -20,9 +20,18 @@ void mmd_chart_parser_init(MmdChartParser *p, const char *utf8, size_t length, M
 }
 
 MmdStatus mmd_chart_fail(MmdChartParser *p, MmdStatus status, size_t begin, size_t end, const char *message) {
-    if (status == MMD_NO_MEMORY) {
+    int oom_seen = 0;
+    if (p && p->diag && p->diag->message) {
+        const char *m = p->diag->message;
+        if (m[0] == 'o' && m[1] == 'u' && m[2] == 't' && m[3] == ' ' && m[4] == 'o' && m[5] == 'f' && m[6] == ' ' && m[7] == 'm' && m[8] == 'e' && m[9] == 'm' && m[10] == 'o' && m[11] == 'r' && m[12] == 'y' && m[13] == '\0') {
+            oom_seen = 1;
+        }
+    }
+    if (status == MMD_NO_MEMORY || oom_seen) {
         begin = 0;
         end = 0;
+        status = MMD_NO_MEMORY;
+        message = "out of memory";
     }
     if (p && p->diag) {
         p->diag->span.begin = begin;
@@ -119,6 +128,29 @@ char *mmd_chart_copy_range(const MmdChartParser *p, size_t begin, size_t end) {
     return out;
 }
 
+static int mmd_chart_ci_char(char a, char b) {
+    if (a >= 'A' && a <= 'Z') a = (char)(a + 32);
+    if (b >= 'A' && b <= 'Z') b = (char)(b + 32);
+    return a == b;
+}
+
+static int mmd_chart_is_br_tag_at(const char *s, size_t len, size_t i, size_t *out_len) {
+    if (!s || !out_len || i >= len) return 0;
+    if (i + 3 < len && s[i] == '<' && mmd_chart_ci_char(s[i + 1], 'b') && mmd_chart_ci_char(s[i + 2], 'r') && s[i + 3] == '>') {
+        *out_len = 4;
+        return 1;
+    }
+    if (i + 4 < len && s[i] == '<' && mmd_chart_ci_char(s[i + 1], 'b') && mmd_chart_ci_char(s[i + 2], 'r') && s[i + 3] == '/' && s[i + 4] == '>') {
+        *out_len = 5;
+        return 1;
+    }
+    if (i + 5 < len && s[i] == '<' && mmd_chart_ci_char(s[i + 1], 'b') && mmd_chart_ci_char(s[i + 2], 'r') && s[i + 3] == ' ' && s[i + 4] == '/' && s[i + 5] == '>') {
+        *out_len = 6;
+        return 1;
+    }
+    return 0;
+}
+
 char *mmd_chart_copy_unquoted_range(const MmdChartParser *p, size_t begin, size_t end) {
     if (!p || begin > end || end > p->len) return NULL;
     size_t b = begin;
@@ -149,6 +181,101 @@ char *mmd_chart_copy_unquoted_range(const MmdChartParser *p, size_t begin, size_
         out[o++] = c;
     }
     out[o] = 0;
+    return out;
+}
+int mmd_chart_label_is_markdown(const char *s, size_t begin, size_t end) {
+    if (!s || end <= begin) return 0;
+    for (size_t i = begin; i < end; i++) if (s[i] == '`') return 1;
+    return 0; }
+
+MmdStatus mmd_chart_copy_display_checked(const MmdChartParser *p, size_t begin, size_t end, int markdown, char **out) {
+    if (!p || !out) return MMD_INVALID_ARGUMENT;
+    *out = NULL;
+    char *v = mmd_chart_copy_display_range(p, begin, end, markdown);
+    if (!v) return MMD_NO_MEMORY;
+    size_t n = 0;
+    while (v[n] != '\0') n++;
+    if (n > MMD_MAX_LABEL_BYTES) {
+        free(v);
+        return mmd_chart_fail((MmdChartParser *)p, MMD_LIMIT, begin, end, "string too long");
+    }
+    *out = v;
+    return MMD_OK;
+}
+
+char *mmd_chart_copy_display_range(const MmdChartParser *p, size_t begin, size_t end, int markdown) {
+    if (!p || begin > end || end > p->len) return NULL;
+    size_t b = begin, e = end, n, o = 0, w = 0, i = 0;
+    while (b < e && (p->s[b] == ' ' || p->s[b] == 9)) b++;
+    while (e > b && (p->s[e - 1] == ' ' || p->s[e - 1] == 9)) e--;
+    int quoted = 0;
+    if (e - b >= 2 && p->s[b] == 34 && p->s[e - 1] == 34) { b++; e--; quoted = 1; }
+    if (markdown && e - b >= 2 && p->s[b] == '`' && p->s[e - 1] == '`') {
+        int has_inner_backtick = 0;
+        for (size_t k = b + 1; k + 1 < e; k++) {
+            if (p->s[k] == '`') { has_inner_backtick = 1; break; }
+        }
+        if (has_inner_backtick) { b++; e--; }
+    }
+    n = e - b;
+    char *tmp = (char *)malloc(n + 1);
+    if (!tmp) return NULL;
+    for (i = b; i < e; i++) {
+        char c = p->s[i];
+        if (quoted && c == '\\' && i + 1 < e) {
+            char nx = p->s[i + 1];
+            if (nx == '"' || nx == '\\') { tmp[o++] = nx; i++; continue; }
+        }
+        tmp[o++] = c;
+    }
+    tmp[o] = 0;
+
+    char *out = (char *)malloc(o + 1);
+    if (!out) { free(tmp); return NULL; }
+    unsigned char *inside = o ? (unsigned char *)calloc(o, 1) : NULL;
+    if (o && !inside) { free(tmp); free(out); return NULL; }
+
+    i = 0;
+    while (markdown && i < o) {
+        if (tmp[i] != '`') { i++; continue; }
+        size_t start = i, len = 0;
+        while (i < o && tmp[i] == '`') { len++; i++; }
+        size_t j = i, found = 0;
+        while (j < o) {
+            if (tmp[j] != '`') { j++; continue; }
+            size_t run = 0, k = j;
+            while (k < o && tmp[k] == '`') { run++; k++; }
+            if (run == len) {
+                for (size_t m = start + len; m < j; m++) inside[m] = 1;
+                i = k;
+                found = 1;
+                break;
+            }
+            j = k;
+        }
+        if (!found) continue;
+    }
+
+    for (i = 0; i < o; ) {
+        unsigned char c = (unsigned char)tmp[i];
+        if (inside[i]) { out[w++] = (char)c; i++; continue; }
+        if (c == '`') { out[w++] = (char)c; i++; continue; }
+        if (c == '\r') {
+            out[w++] = '\n';
+            i++;
+            if (i < o && tmp[i] == '\n') i++;
+            continue;
+        }
+        if (c == '\n') { out[w++] = '\n'; i++; continue; }
+        size_t br_len = 0;
+        if (mmd_chart_is_br_tag_at(tmp, o, i, &br_len)) { out[w++] = '\n'; i += br_len; continue; }
+        out[w++] = (char)c;
+        i++;
+    }
+
+    out[w] = 0;
+    free(inside);
+    free(tmp);
     return out;
 }
 
@@ -442,6 +569,7 @@ MmdStatus mmd_chart_parse_meta_lines(MmdChartParser *p, MmdChartMeta *meta) {
 
 void mmd_chart_take_frontmatter(MmdChartParser *p, MmdChartMeta *meta) {
     if (!p || !meta) return;
+    if (meta->frontmatter && meta->frontmatter != p->frontmatter) free((void *)meta->frontmatter);
     meta->frontmatter = p->frontmatter;
     meta->frontmatter_span = p->frontmatter_span;
     p->frontmatter = NULL;

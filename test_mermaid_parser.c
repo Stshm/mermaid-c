@@ -3517,6 +3517,1128 @@ setvbuf(stdout, NULL, _IONBF, 0);
         if (dg) { const MmdGantt *gt = mmd_diagram_gantt(dg); CHECK(gt && gt->task_count == 1); if (gt && gt->task_count == 1) { size_t expr_begin = strlen("gantt\n dateFormat YYYY-MM-DD\n section S\n task : 2024-01-01, "); CHECK(gt->tasks[0].end.kind == MMD_GANTT_EXPR_DURATION); CHECK(gt->tasks[0].end.duration_value == 1.0); CHECK(gt->tasks[0].end.duration_unit == MMD_GANTT_DURATION_DAY); CHECK(gt->tasks[0].end.span.begin == expr_begin && gt->tasks[0].end.span.end == expr_begin + 3); } mmd_diagram_free(dg); }
     }
 
+    {
+        const char *s =
+            "erDiagram\n"
+            "    subgraph title1\n"
+            "        A1 ||--|| A2 : links\n"
+            "    end\n"
+            "\n"
+            "    subgraph title2\n"
+            "        B1 ||--|| B2 : links\n"
+            "    end\n"
+            "\n"
+            "    subgraph title3\n"
+            "        C1 ||--|| C2 : links\n"
+            "    end\n"
+            "\n"
+            "    title1 ||--|| title2 : links\n"
+            "    title2 ||--|| title3 : links\n"
+            "    title2 ||--|| C2 : links\n";
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *er = mmd_diagram_er(dg);
+            CHECK(er != NULL);
+            if (er) {
+                CHECK(er->entity_count == 6);
+                CHECK(er->subgraph_count == 3);
+                CHECK(er->relation_count == 6);
+                size_t t1 = (size_t)-1, t2 = (size_t)-1, t3 = (size_t)-1;
+                for (size_t i = 0; i < er->subgraph_count; i++) {
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "title1") == 0) t1 = i;
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "title2") == 0) t2 = i;
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "title3") == 0) t3 = i;
+                }
+                CHECK(t1 != (size_t)-1 && t2 != (size_t)-1 && t3 != (size_t)-1);
+                const char *want_ids[6] = {"A1", "A2", "B1", "B2", "C1", "C2"};
+                for (size_t i = 0; i < 6 && i < er->entity_count; i++) {
+                    CHECK(er->entities[i].id != NULL);
+                    if (er->entities[i].id) CHECK(strcmp(er->entities[i].id, want_ids[i]) == 0);
+                }
+                for (size_t i = 0; i < er->entity_count; i++) {
+                    if (!er->entities[i].id) continue;
+                    if (strcmp(er->entities[i].id, "A1") == 0 || strcmp(er->entities[i].id, "A2") == 0) CHECK(er->entities[i].subgraph == t1);
+                    else if (strcmp(er->entities[i].id, "B1") == 0 || strcmp(er->entities[i].id, "B2") == 0) CHECK(er->entities[i].subgraph == t2);
+                    else if (strcmp(er->entities[i].id, "C1") == 0 || strcmp(er->entities[i].id, "C2") == 0) CHECK(er->entities[i].subgraph == t3);
+                }
+                for (size_t i = 0; i + 1 < er->entity_count; i++) {
+                    CHECK(er->entities[i].first_span.begin < er->entities[i + 1].first_span.begin);
+                }
+                int ent_ent = 0, sub_sub = 0, sub_ent = 0;
+                for (size_t i = 0; i < er->relation_count; i++) {
+                    const MmdErRelation *r = &er->relations[i];
+                    if (r->left_kind == MMD_ER_ENDPOINT_ENTITY && r->right_kind == MMD_ER_ENDPOINT_ENTITY) ent_ent++;
+                    else if (r->left_kind == MMD_ER_ENDPOINT_SUBGRAPH && r->right_kind == MMD_ER_ENDPOINT_SUBGRAPH) sub_sub++;
+                    else if ((r->left_kind == MMD_ER_ENDPOINT_SUBGRAPH && r->right_kind == MMD_ER_ENDPOINT_ENTITY) ||
+                             (r->left_kind == MMD_ER_ENDPOINT_ENTITY && r->right_kind == MMD_ER_ENDPOINT_SUBGRAPH)) sub_ent++;
+                }
+                CHECK(ent_ent == 3);
+                CHECK(sub_sub == 2);
+                CHECK(sub_ent == 1);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st;
+        const char *s = "erDiagram\nendpoint\n";
+        size_t len = strlen(s);
+        st = mmd_parse_diagram(s, len, &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *er = mmd_diagram_er(dg);
+            CHECK(er && er->entity_count == 1);
+            if (er && er->entity_count == 1) {
+                CHECK(er->entities[0].id && strcmp(er->entities[0].id, "endpoint") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+
+    {
+        const char *lf = "erDiagram\nA {\n int id\n}\n";
+        const char *crlf = "erDiagram\r\nA {\r\n int id\r\n}\r\n";
+        const char *cr = "erDiagram\rA {\r int id\r}\r";
+        const char *mixed = "erDiagram\r\nA {\n int id\r}\r\n";
+        const char *inputs[4] = {lf, crlf, cr, mixed};
+        for (size_t vi = 0; vi < 4; vi++) {
+            MmdDiagram *dg = NULL;
+            MmdDiagnostic d = {0};
+            MmdStatus st = mmd_parse_diagram(inputs[vi], strlen(inputs[vi]), &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) {
+                const MmdErDiagram *er = mmd_diagram_er(dg);
+                CHECK(er != NULL);
+                if (er) {
+                    CHECK(er->entity_count == 1);
+                    CHECK(er->attribute_count == 1);
+                    if (er->attribute_count == 1) {
+                        const MmdErAttribute *a = &er->attributes[0];
+                        CHECK(a->type && strcmp(a->type, "int") == 0);
+                        CHECK(a->name && strcmp(a->name, "id") == 0);
+                        const char *tb = strstr(inputs[vi], "int");
+                        const char *nb = strstr(inputs[vi], "id");
+                        CHECK(tb != NULL && nb != NULL);
+                        if (tb && nb) {
+                            CHECK(a->type_span.begin == (size_t)(tb - inputs[vi]));
+                            CHECK(a->type_span.end == (size_t)(tb - inputs[vi]) + 3);
+                            CHECK(a->name_span.begin == (size_t)(nb - inputs[vi]));
+                            CHECK(a->name_span.end == (size_t)(nb - inputs[vi]) + 2);
+                        }
+                    }
+                }
+                mmd_diagram_free(dg);
+            }
+        }
+    }
+
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnote for A \"forward\"\nclass A\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->note_count == 1 && cd->node_count == 1);
+            if (cd && cd->note_count == 1 && cd->node_count == 1) {
+                CHECK(cd->notes[0].target == 0);
+                CHECK(cd->nodes[0].id && strcmp(cd->nodes[0].id, "A") == 0);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A\nnote for A \"back\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->note_count == 1 && cd->node_count == 1);
+            if (cd && cd->note_count == 1 && cd->node_count == 1) CHECK(cd->notes[0].target == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnote for Missing \"x\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == 22 && d.span.end == 29);
+    }
+
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\ndirection LRclass A\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == 23 && d.span.end == 25);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\ndirection LR class A\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == 26 && d.span.end > d.span.begin);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\ndirection LR; class A\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->direction == MMD_LR);
+            CHECK(cd && cd->node_count == 1);
+            if (cd && cd->node_count == 1) CHECK(cd->nodes[0].id && strcmp(cd->nodes[0].id, "A") == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\ndirection LR\n class A\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->direction == MMD_LR);
+            CHECK(cd && cd->node_count == 1);
+            if (cd && cd->node_count == 1) CHECK(cd->nodes[0].id && strcmp(cd->nodes[0].id, "A") == 0);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnote \"plain\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->note_count == 1);
+            if (cd && cd->note_count == 1) CHECK(cd->notes[0].target == (size_t)-1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        size_t cap = (size_t)MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE * 10u + 64u;
+        char *buf = (char *)malloc(cap);
+        CHECK(buf != NULL);
+        if (buf) {
+            size_t n = 0;
+            memcpy(buf + n, "classDiagram\n", 13);
+            n += 13;
+            for (size_t i = 0; i < (size_t)MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE; i++) {
+                memcpy(buf + n, "note \"x\"\n", 9);
+                n += 9;
+            }
+            buf[n] = 0;
+            st = mmd_parse_diagram(buf, n, &dg, &d);
+            CHECK(st == MMD_OK);
+            CHECK(dg != NULL);
+            if (dg) mmd_diagram_free(dg);
+            dg = NULL;
+            size_t ann = n;
+            memcpy(buf + n, "class A <<x>>\n", 14);
+            n += 14;
+            buf[n] = 0;
+            st = mmd_parse_diagram(buf, n, &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(dg == NULL);
+            CHECK(d.span.begin >= ann && d.span.end <= ann + 14 && d.span.end > d.span.begin);
+            free(buf);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnamespace A {\n  namespace A {\n    class B\n  }\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->namespace_count >= 2 && cd->node_count >= 1);
+            if (cd && cd->namespace_count >= 2 && cd->node_count >= 1) {
+                size_t ns = SIZE_MAX;
+                for (size_t i = 0; i < cd->namespace_count; i++) {
+                    if (cd->namespaces[i].path && strcmp(cd->namespaces[i].path, "A.A") == 0) { ns = i; break; }
+                }
+                CHECK(ns != SIZE_MAX);
+                CHECK(cd->nodes[0].namespace_index == ns);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnamespace A {\n  class B\n}\nnamespace C {\n  class B\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nnamespace G {\n  A --> B\n}\nnamespace H {\n  class A\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->namespace_count >= 2 && cd->node_count >= 2);
+            if (cd && cd->namespace_count >= 2 && cd->node_count >= 2) {
+                size_t g = SIZE_MAX, h = SIZE_MAX;
+                for (size_t i = 0; i < cd->namespace_count; i++) {
+                    if (cd->namespaces[i].path && strcmp(cd->namespaces[i].path, "G") == 0) g = i;
+                    if (cd->namespaces[i].path && strcmp(cd->namespaces[i].path, "H") == 0) h = i;
+                }
+                CHECK(g != SIZE_MAX && h != SIZE_MAX);
+                if (g != SIZE_MAX && h != SIZE_MAX) {
+                    CHECK(cd->nodes[0].id && strcmp(cd->nodes[0].id, "A") == 0);
+                    CHECK(cd->nodes[1].id && strcmp(cd->nodes[1].id, "B") == 0);
+                    CHECK(cd->nodes[0].namespace_index == h);
+                    CHECK(cd->nodes[1].namespace_index == g);
+                    CHECK(cd->nodes[0].id_span.begin == 61 && cd->nodes[0].id_span.end == 62);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "classDiagram\nA --> B\nclass B\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->node_count == 2);
+            if (cd && cd->node_count == 2) {
+                CHECK(cd->nodes[1].id && strcmp(cd->nodes[1].id, "B") == 0);
+                CHECK(cd->nodes[1].first_span.begin == 19 && cd->nodes[1].first_span.end == 20);
+                CHECK(cd->nodes[1].id_span.begin == 27 && cd->nodes[1].id_span.end == 28);
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nA --> B\nnamespace H {\n  class A\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->namespace_count >= 1 && cd->node_count >= 2);
+            if (cd && cd->namespace_count >= 1 && cd->node_count >= 2) {
+                size_t h = SIZE_MAX;
+                for (size_t i = 0; i < cd->namespace_count; i++) {
+                    if (cd->namespaces[i].path && strcmp(cd->namespaces[i].path, "H") == 0) { h = i; break; }
+                }
+                CHECK(h != SIZE_MAX);
+                if (h != SIZE_MAX) {
+                    CHECK(cd->nodes[0].id && strcmp(cd->nodes[0].id, "A") == 0);
+                    CHECK(cd->nodes[0].namespace_index == h);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A\nnamespace H {\n  class A\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nsubgraph parent\n  subgraph child\n  end\n  direction RL\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *er = mmd_diagram_er(dg);
+            CHECK(er && er->subgraph_count >= 2);
+            if (er && er->subgraph_count >= 2) {
+                size_t child = SIZE_MAX;
+                for (size_t i = 0; i < er->subgraph_count; i++) {
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "child") == 0) { child = i; break; }
+                }
+                CHECK(child != SIZE_MAX);
+                if (child != SIZE_MAX) {
+                    CHECK(er->subgraphs[child].direction == MMD_RL);
+                    CHECK(er->subgraphs[child].has_direction == 0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nS ||--|| C : ref\nsubgraph S\nA ||--|| B : owns\nend\nsubgraph T\nA {\n int id\n}\nB {\n string name\n}\nend\nC {\n int id\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *er = mmd_diagram_er(dg);
+            CHECK(er && er->entity_count == 3 && er->subgraph_count >= 2 && er->relation_count == 2 && er->attribute_count == 3);
+            if (er && er->entity_count == 3 && er->subgraph_count >= 2 && er->relation_count == 2 && er->attribute_count == 3) {
+                size_t sg = SIZE_MAX, tg = SIZE_MAX;
+                for (size_t i = 0; i < er->subgraph_count; i++) {
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "S") == 0) sg = i;
+                    if (er->subgraphs[i].id && strcmp(er->subgraphs[i].id, "T") == 0) tg = i;
+                }
+                CHECK(sg != SIZE_MAX && tg != SIZE_MAX);
+                if (sg != SIZE_MAX && tg != SIZE_MAX) {
+                    CHECK(er->entities[0].id && strcmp(er->entities[0].id, "C") == 0);
+                    CHECK(er->entities[1].id && strcmp(er->entities[1].id, "A") == 0);
+                    CHECK(er->entities[2].id && strcmp(er->entities[2].id, "B") == 0);
+                    CHECK(er->entities[0].subgraph == SIZE_MAX);
+                    CHECK(er->entities[1].subgraph == tg);
+                    CHECK(er->entities[2].subgraph == tg);
+                    CHECK(er->entities[1].first_span.begin < er->entities[1].declaration_span.begin);
+                    CHECK(er->entities[1].id_span.begin < er->entities[1].declaration_span.begin);
+                    CHECK(er->relations[0].left_kind == MMD_ER_ENDPOINT_SUBGRAPH && er->relations[0].left == sg);
+                    CHECK(er->relations[0].right_kind == MMD_ER_ENDPOINT_ENTITY && er->relations[0].right == 0);
+                    CHECK(er->relations[1].left_kind == MMD_ER_ENDPOINT_ENTITY && er->relations[1].left == 1);
+                    CHECK(er->relations[1].right_kind == MMD_ER_ENDPOINT_ENTITY && er->relations[1].right == 2);
+                    CHECK(er->attributes[0].owner == 1);
+                    CHECK(er->attributes[1].owner == 2);
+                    CHECK(er->attributes[2].owner == 0);
+                }
+            }
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nA : x; A : y\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->member_count == 2);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A { int x }\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->member_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A { \"x;y\" }\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->member_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nA : name)\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A[\"missing bracket\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A~B,C~\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_UNSUPPORTED);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == 20 && d.span.end == 25);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclass A~B,C\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+        CHECK(d.span.begin == 20 && d.span.end == 20);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nA B\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nA {\n  int id PK,\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_SYNTAX);
+        CHECK(dg == NULL);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\n`A` :::hot\nclassDef hot fill:red\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd != NULL);
+        if (cd) {
+            CHECK(cd->style_assignment_count == 1);
+            if (cd->style_assignment_count == 1) {
+                CHECK(cd->style_assignments[0].target_index != (size_t)-1);
+                CHECK(cd->style_assignments[0].class_def_index == 0);
+                CHECK(cd->style_assignments[0].target != NULL);
+                if (cd->style_assignments[0].target) {
+                    CHECK(cd->style_assignments[0].target[0] == 'A');
+                    CHECK(cd->style_assignments[0].target[1] == '\0');
+                }
+            }
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclassDef hot fill:\"a;b\"; A:::hot\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->class_def_count == 1 && cd->style_assignment_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nclassDef hot fill:red; A:::hot\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdClassDiagram *cd = mmd_diagram_class(dg);
+            CHECK(cd && cd->class_def_count == 1 && cd->style_assignment_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nclassDef hot fill:\"a;b\"; A ||--o{ B : has\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *ed = mmd_diagram_er(dg);
+            CHECK(ed && ed->class_def_count == 1 && ed->relation_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nclassDef hot fill:red; A ||--o{ B : has\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        if (dg) {
+            const MmdErDiagram *ed = mmd_diagram_er(dg);
+            CHECK(ed && ed->class_def_count == 1 && ed->relation_count == 1);
+            mmd_diagram_free(dg);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nclassDef first fill:red\nclassDef last fill:blue\nA :::first ||--o{ B :::last : has\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed != NULL);
+        if (ed) {
+            CHECK(ed->style_assignment_count == 2);
+            if (ed->style_assignment_count == 2) {
+                CHECK(ed->style_assignments[0].class_name != NULL);
+                CHECK(ed->style_assignments[0].target != NULL);
+                CHECK(ed->style_assignments[0].target_index != (size_t)-1);
+                CHECK(ed->style_assignments[0].class_def_index == 0);
+                if (ed->style_assignments[0].class_name) CHECK(ed->style_assignments[0].class_name[0] == 'f');
+                if (ed->style_assignments[0].target) {
+                    CHECK(ed->style_assignments[0].target[0] == 'A');
+                    CHECK(ed->style_assignments[0].target[1] == '\0');
+                }
+                CHECK(ed->style_assignments[1].class_name != NULL);
+                CHECK(ed->style_assignments[1].target != NULL);
+                CHECK(ed->style_assignments[1].target_index != (size_t)-1);
+                CHECK(ed->style_assignments[1].class_def_index == 1);
+                if (ed->style_assignments[1].class_name) CHECK(ed->style_assignments[1].class_name[0] == 'l');
+                if (ed->style_assignments[1].target) {
+                    CHECK(ed->style_assignments[1].target[0] == 'B');
+                    CHECK(ed->style_assignments[1].target[1] == '\0');
+                }
+            }
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "classDiagram\nA :::undefined\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd != NULL);
+        if (cd) {
+            CHECK(cd->style_assignment_count == 1);
+            if (cd->style_assignment_count == 1) {
+                CHECK(cd->style_assignments[0].target_index != (size_t)-1);
+                CHECK(cd->style_assignments[0].class_def_index == (size_t)-1);
+            }
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const char *s = "erDiagram\nA :::undefined\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed != NULL);
+        if (ed) {
+            CHECK(ed->style_assignment_count == 1);
+            if (ed->style_assignment_count == 1) {
+                CHECK(ed->style_assignments[0].target_index != (size_t)-1);
+                CHECK(ed->style_assignments[0].class_def_index == (size_t)-1);
+            }
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    int check_diagram_file(const char *path, int expected_total, int expected_class, int expected_er);
+    check_diagram_file("tests/class.md", 31, 31, 0);
+    check_diagram_file("tests/entityRelationship.md", 23, 0, 23);
+
     printf(failures ? "FAIL\n" : "OK\n");
     return failures ? 1 : 0;
+}
+
+static char *read_file_all(const char *path, size_t *len) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    char *b = (char *)malloc(sz > 0 ? (size_t)sz : 1);
+    if (!b) { fclose(f); return NULL; }
+    *len = fread(b, 1, sz > 0 ? (size_t)sz : 0, f);
+    fclose(f);
+    return b;
+}
+
+static int is_fence_line(const char *s, size_t n) {
+    size_t i = 0;
+    while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+    if (n - i < 3 || memcmp(s + i, "```", 3) != 0) return 0;
+    i += 3;
+    if (i == n) return 1;
+    return s[i] == ' ' || s[i] == '\t' || s[i] == '\r';
+}
+
+static int is_mermaid_fence(const char *s, size_t n) {
+    size_t i = 0;
+    while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+    if (n - i < 3 || memcmp(s + i, "```", 3) != 0) return 0;
+    i += 3;
+    while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+    if (n - i < 7 || memcmp(s + i, "mermaid", 7) != 0) return 0;
+    i += 7;
+    if (i == n) return 1;
+    return s[i] == ' ' || s[i] == '\t' || s[i] == '\r';
+}
+
+int check_diagram_file(const char *path, int expected_total, int expected_class, int expected_er) {
+    size_t len = 0;
+    char *buf = read_file_all(path, &len);
+    if (!buf) { CHECK(0); return 1; }
+    size_t pos = 0, total = 0, ok = 0, cls = 0, er = 0;
+    char *block = NULL;
+    size_t blen = 0, bcap = 0;
+    int in = 0;
+    while (pos < len) {
+        size_t e = pos;
+        while (e < len && buf[e] != '\n') e++;
+        size_t ll = e - pos;
+        if (!in) {
+            if (is_mermaid_fence(buf + pos, ll)) { in = 1; blen = 0; }
+        } else {
+            if (is_fence_line(buf + pos, ll)) {
+                total++;
+                MmdDiagram *dg = NULL;
+                MmdDiagnostic d = {0};
+                MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+                printf("file %s block %zu st=%d kind=%d msg=%s\n", path, total, (int)st, dg ? (int)mmd_diagram_kind(dg) : -1, d.message ? d.message : "");
+                if (st == MMD_OK && dg) {
+                    ok++;
+                    MmdDiagramKind k = mmd_diagram_kind(dg);
+                    if (k == MMD_DIAGRAM_CLASS) cls++;
+                    else if (k == MMD_DIAGRAM_ER) er++;
+                }
+                if (dg) mmd_diagram_free(dg);
+                in = 0;
+            } else {
+                size_t add = ll;
+                if (add && buf[pos + add - 1] == '\r') add--;
+                if (blen + add + 1 > bcap) {
+                    size_t nc = bcap ? bcap * 2 : 1024;
+                    while (nc < blen + add + 1) nc *= 2;
+                    char *nb = (char *)realloc(block, nc);
+                    if (!nb) { free(buf); CHECK(0); return 1; }
+                    block = nb;
+                    bcap = nc;
+                }
+                memcpy(block + blen, buf + pos, add);
+                block[blen + add] = '\n';
+                blen += add + 1;
+            }
+        }
+        pos = e + (e < len ? 1 : 0);
+    }
+    if (in) {
+        total++;
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+        if (st == MMD_OK && dg) {
+            ok++;
+            MmdDiagramKind k = mmd_diagram_kind(dg);
+            if (k == MMD_DIAGRAM_CLASS) cls++;
+            else if (k == MMD_DIAGRAM_ER) er++;
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    free(block);
+    free(buf);
+    CHECK(total == (size_t)expected_total);
+    CHECK(ok == (size_t)expected_total);
+    CHECK(cls == (size_t)expected_class);
+    CHECK(er == (size_t)expected_er);
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        char id[65];
+        char *src = (char *)malloc(128);
+        CHECK(src != NULL);
+        if (src) {
+            memset(id, 'a', 63); id[63] = 0;
+            snprintf(src, 128, "classDiagram\nclass %s\n", id);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            dg = NULL;
+            memset(id, 'a', 64); id[64] = 0;
+            snprintf(src, 128, "classDiagram\nclass %s\n", id);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(d.span.end > d.span.begin);
+            if (dg) mmd_diagram_free(dg);
+            dg = NULL;
+            memset(id, 'a', 63); id[63] = 0;
+            snprintf(src, 128, "erDiagram\n%s {\n}\n", id);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            dg = NULL;
+            memset(id, 'a', 64); id[64] = 0;
+            snprintf(src, 128, "erDiagram\n%s {\n}\n", id);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(d.span.end > d.span.begin);
+            if (dg) mmd_diagram_free(dg);
+            free(src);
+        }
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        char *src = (char *)malloc(4200);
+        char *body = (char *)malloc(4098);
+        CHECK(src != NULL && body != NULL);
+        if (src && body) {
+            memset(body, 'a', 4096); body[4096] = 0;
+            snprintf(src, 4200, "classDiagram\nclass A\nnote for A \"%s\"\n", body);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_OK);
+            if (dg) mmd_diagram_free(dg);
+            dg = NULL;
+            body[4096] = 'a'; body[4097] = 0;
+            snprintf(src, 4200, "classDiagram\nclass A\nnote for A \"%s\"\n", body);
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+            CHECK(st == MMD_LIMIT);
+            CHECK(d.span.end > d.span.begin);
+            if (dg) mmd_diagram_free(dg);
+        }
+        free(src);
+        free(body);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d;
+        MmdStatus st;
+        const MmdClassDiagram *cd = NULL;
+        const MmdErDiagram *ed = NULL;
+        const char *s = "classDiagram\nclass A[\"x<br>y\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1 && cd->nodes[0].label && strcmp(cd->nodes[0].label, "x\ny") == 0);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "classDiagram\nclass A[\"`x<br>y`\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1 && cd->nodes[0].label && strstr(cd->nodes[0].label, "<br>") != NULL);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "erDiagram\nA ||--|| B : \"x<br>y\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->relation_count == 1 && ed->relations[0].label && strcmp(ed->relations[0].label, "x\ny") == 0);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "erDiagram\nA {\n int id \"x<br>y\"\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->attribute_count == 1 && ed->attributes[0].comment && strcmp(ed->attributes[0].comment, "x\ny") == 0);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "erDiagram\n\"A<br>B\" {\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->entity_count == 1 && ed->entities[0].id && strcmp(ed->entities[0].id, "A<br>B") == 0);
+        if (dg) mmd_diagram_free(dg);
+    }
+
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "classDiagram\nclass A[\"`x<br>``code<br>``y`\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1);
+        if (cd && cd->node_count == 1) {
+            CHECK(cd->nodes[0].label && strstr(cd->nodes[0].label, "x\n") != NULL);
+            CHECK(cd->nodes[0].label && strstr(cd->nodes[0].label, "x<br>") == NULL);
+            CHECK(cd->nodes[0].label && strstr(cd->nodes[0].label, "code<br>") != NULL);
+            CHECK(cd->nodes[0].label_span.begin < cd->nodes[0].label_span.end);
+            CHECK(cd->nodes[0].label_span.end <= strlen(s));
+            const char *found_out = strstr(s + cd->nodes[0].label_span.begin, "x<br>");
+            CHECK(found_out != NULL && found_out < s + cd->nodes[0].label_span.end);
+            const char *found_in = strstr(s + cd->nodes[0].label_span.begin, "code<br>");
+            CHECK(found_in != NULL && found_in < s + cd->nodes[0].label_span.end);
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "classDiagram\nnamespace NS {\nclass A\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->namespace_count == 1);
+        if (cd && cd->namespace_count == 1) {
+            const char *close = strstr(s, "}");
+            CHECK(close != NULL);
+            if (close) CHECK(cd->namespaces[0].declaration_span.end == (size_t)(close - s + 1));
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "erDiagram\nsubgraph S\nA\nend\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->subgraph_count == 1);
+        if (ed && ed->subgraph_count == 1) {
+            const char *close = strstr(s, "end");
+            CHECK(close != NULL);
+            if (close) CHECK(ed->subgraphs[0].span.end == (size_t)(close - s + 3));
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        char id[65]; memset(id, 'a', 64); id[64] = 0;
+        char src[128];
+        id[63] = 0;
+        snprintf(src, sizeof(src), "classDiagram\nclass %s\n", id);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1 && cd->nodes[0].id && strlen(cd->nodes[0].id) == 63);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        id[63] = 'a'; id[64] = 0;
+        snprintf(src, sizeof(src), "classDiagram\nclass %s\n", id);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(d.span.end > d.span.begin);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        char id[65]; memset(id, 'a', 64); id[64] = 0;
+        char src[128];
+        id[63] = 0;
+        snprintf(src, sizeof(src), "erDiagram\n%s {\n}\n", id);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->entity_count == 1 && ed->entities[0].id && strlen(ed->entities[0].id) == 63);
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        id[63] = 'a'; id[64] = 0;
+        snprintf(src, sizeof(src), "erDiagram\n%s {\n}\n", id);
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d);
+        CHECK(st == MMD_LIMIT);
+        CHECK(d.span.end > d.span.begin);
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "classDiagram\nclass A[\"x<br>y\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdClassDiagram *cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1);
+        if (cd && cd->node_count == 1) {
+            CHECK(cd->nodes[0].label && strcmp(cd->nodes[0].label, "x\ny") == 0);
+            CHECK(cd->nodes[0].label_span.begin < cd->nodes[0].label_span.end);
+            CHECK(cd->nodes[0].label_span.end <= strlen(s));
+            const char *found = strstr(s + cd->nodes[0].label_span.begin, "<br>");
+            CHECK(found != NULL && found < s + cd->nodes[0].label_span.end);
+        }
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "classDiagram\nclass A[\"`x<br>y`\"]\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        cd = dg ? mmd_diagram_class(dg) : NULL;
+        CHECK(cd && cd->node_count == 1);
+        if (cd && cd->node_count == 1) {
+            CHECK(cd->nodes[0].label && strstr(cd->nodes[0].label, "<br>") != NULL);
+            CHECK(cd->nodes[0].label_span.begin < cd->nodes[0].label_span.end);
+            CHECK(cd->nodes[0].label_span.end <= strlen(s));
+            const char *found = strstr(s + cd->nodes[0].label_span.begin, "<br>");
+            CHECK(found != NULL && found < s + cd->nodes[0].label_span.end);
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL; MmdDiagnostic d = {0}; MmdStatus st;
+        const char *s = "erDiagram\nA ||--|| B : \"x<br>y\"\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->relation_count == 1);
+        if (ed && ed->relation_count == 1) {
+            CHECK(ed->relations[0].label && strcmp(ed->relations[0].label, "x\ny") == 0);
+            CHECK(ed->relations[0].label_span.begin < ed->relations[0].label_span.end);
+            CHECK(ed->relations[0].label_span.end <= strlen(s));
+            const char *found = strstr(s + ed->relations[0].label_span.begin, "<br>");
+            CHECK(found != NULL && found < s + ed->relations[0].label_span.end);
+        }
+        if (dg) mmd_diagram_free(dg);
+        dg = NULL;
+        s = "erDiagram\nA {\n int id \"`x<br>y`\"\n}\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed && ed->attribute_count == 1);
+        if (ed && ed->attribute_count == 1) {
+            CHECK(ed->attributes[0].comment && strstr(ed->attributes[0].comment, "<br>") != NULL);
+            CHECK(ed->attributes[0].comment_span.begin < ed->attributes[0].comment_span.end);
+            CHECK(ed->attributes[0].comment_span.end <= strlen(s));
+            const char *found = strstr(s + ed->attributes[0].comment_span.begin, "<br>");
+            CHECK(found != NULL && found < s + ed->attributes[0].comment_span.end);
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    {
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st;
+        const char *s = "erDiagram\n    subgraph title1\n        A1 ||--|| A2 : links\n    end\n\n    subgraph title2\n        B1 ||--|| B2 : links\n    end\n\n    subgraph title3\n        C1 ||--|| C2 : links\n    end\n\n    title1 ||--|| title2 : links\n    title2 ||--|| title3 : links\n    title2 ||--|| C2 : links\n";
+        st = mmd_parse_diagram(s, strlen(s), &dg, &d);
+        CHECK(st == MMD_OK);
+        const MmdErDiagram *ed = dg ? mmd_diagram_er(dg) : NULL;
+        CHECK(ed != NULL);
+        if (ed) {
+            CHECK(ed->entity_count == 6);
+            CHECK(ed->subgraph_count == 3);
+            CHECK(ed->relation_count == 6);
+            size_t t1 = (size_t)-1, t2 = (size_t)-1, t3 = (size_t)-1;
+            for (size_t i = 0; i < ed->subgraph_count; i++) {
+                if (ed->subgraphs[i].id && strcmp(ed->subgraphs[i].id, "title1") == 0) t1 = i;
+                if (ed->subgraphs[i].id && strcmp(ed->subgraphs[i].id, "title2") == 0) t2 = i;
+                if (ed->subgraphs[i].id && strcmp(ed->subgraphs[i].id, "title3") == 0) t3 = i;
+            }
+            CHECK(t1 != (size_t)-1 && t2 != (size_t)-1 && t3 != (size_t)-1);
+            const char *want_ids[6] = {"A1", "A2", "B1", "B2", "C1", "C2"};
+            for (size_t i = 0; i < 6 && i < ed->entity_count; i++) {
+                CHECK(ed->entities[i].id != NULL);
+                if (ed->entities[i].id) CHECK(strcmp(ed->entities[i].id, want_ids[i]) == 0);
+            }
+            for (size_t i = 0; i < ed->entity_count; i++) {
+                if (!ed->entities[i].id) continue;
+                if (strcmp(ed->entities[i].id, "A1") == 0 || strcmp(ed->entities[i].id, "A2") == 0) CHECK(ed->entities[i].subgraph == t1);
+                else if (strcmp(ed->entities[i].id, "B1") == 0 || strcmp(ed->entities[i].id, "B2") == 0) CHECK(ed->entities[i].subgraph == t2);
+                else if (strcmp(ed->entities[i].id, "C1") == 0 || strcmp(ed->entities[i].id, "C2") == 0) CHECK(ed->entities[i].subgraph == t3);
+            }
+            if (ed->relation_count >= 6) {
+                CHECK(ed->relations[0].left_kind == MMD_ER_ENDPOINT_ENTITY && ed->relations[0].right_kind == MMD_ER_ENDPOINT_ENTITY);
+                CHECK(ed->relations[1].left_kind == MMD_ER_ENDPOINT_ENTITY && ed->relations[1].right_kind == MMD_ER_ENDPOINT_ENTITY);
+                CHECK(ed->relations[2].left_kind == MMD_ER_ENDPOINT_ENTITY && ed->relations[2].right_kind == MMD_ER_ENDPOINT_ENTITY);
+                CHECK(ed->relations[3].left_kind == MMD_ER_ENDPOINT_SUBGRAPH && ed->relations[3].right_kind == MMD_ER_ENDPOINT_SUBGRAPH);
+                CHECK(ed->relations[3].left == t1 && ed->relations[3].right == t2);
+                CHECK(ed->relations[4].left_kind == MMD_ER_ENDPOINT_SUBGRAPH && ed->relations[4].right_kind == MMD_ER_ENDPOINT_SUBGRAPH);
+                CHECK(ed->relations[4].left == t2 && ed->relations[4].right == t3);
+                CHECK(ed->relations[5].left_kind == MMD_ER_ENDPOINT_SUBGRAPH && ed->relations[5].right_kind == MMD_ER_ENDPOINT_ENTITY);
+                CHECK(ed->relations[5].left == t2);
+                size_t c2 = (size_t)-1;
+                for (size_t i = 0; i < ed->entity_count; i++) if (ed->entities[i].id && strcmp(ed->entities[i].id, "C2") == 0) c2 = i;
+                CHECK(c2 != (size_t)-1 && ed->relations[5].right == c2);
+            }
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    { MmdDiagram *dg2 = NULL; MmdDiagnostic d2; d2.span.begin = 0; d2.span.end = 0; d2.message = NULL; const char *src2 = "erDiagram\nA ||--|| B : owns\nsubgraph S\nB\nend\n"; MmdStatus st2 = mmd_parse_diagram(src2, strlen(src2), &dg2, &d2); CHECK(st2 == MMD_OK); if (st2 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg2); if (ed) { size_t i = 0; for (; i < ed->entity_count; i++) { if (ed->entities[i].id && strcmp(ed->entities[i].id, "B") == 0) break; } CHECK(i < ed->entity_count); if (i < ed->entity_count) { CHECK(ed->entities[i].first_span.begin < ed->entities[i].declaration_span.begin); CHECK(ed->entities[i].id_span.begin < ed->entities[i].declaration_span.begin); CHECK(ed->subgraph_count > 0 && ed->entities[i].subgraph < ed->subgraph_count); CHECK(ed->entities[i].declaration_span.begin > 0); } } } if (dg2) mmd_diagram_free(dg2); }
+    { MmdDiagram *dg3 = NULL; MmdDiagnostic d3; d3.span.begin = 0; d3.span.end = 0; d3.message = NULL; const char *src3 = "classDiagram\nnamespace NS {\nA --> B\n}\n"; MmdStatus st3 = mmd_parse_diagram(src3, strlen(src3), &dg3, &d3); CHECK(st3 == MMD_OK); if (st3 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg3); if (cd) { size_t a = (size_t)-1; size_t b = (size_t)-1; for (size_t i = 0; i < cd->node_count; i++) { if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "A") == 0) a = i; if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "B") == 0) b = i; } CHECK(a != (size_t)-1 && b != (size_t)-1); if (a != (size_t)-1 && b != (size_t)-1) { CHECK(cd->namespace_count > 0); CHECK(cd->nodes[a].namespace_index < cd->namespace_count); CHECK(cd->nodes[b].namespace_index < cd->namespace_count); CHECK(cd->nodes[a].namespace_index == cd->nodes[b].namespace_index); if (cd->nodes[a].namespace_index < cd->namespace_count) { CHECK(cd->namespaces[cd->nodes[a].namespace_index].path != NULL); if (cd->namespaces[cd->nodes[a].namespace_index].path) CHECK(strcmp(cd->namespaces[cd->nodes[a].namespace_index].path, "NS") == 0); } } } } if (dg3) mmd_diagram_free(dg3); }
+    { MmdDiagram *dg4 = NULL; MmdDiagnostic d4; d4.span.begin = 0; d4.span.end = 0; d4.message = NULL; const char *src4 = "classDiagram\nA --> B : uses; class C\n"; MmdStatus st4 = mmd_parse_diagram(src4, strlen(src4), &dg4, &d4); CHECK(st4 == MMD_OK); if (st4 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg4); if (cd) { size_t c = (size_t)-1; for (size_t i = 0; i < cd->node_count; i++) if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "C") == 0) c = i; CHECK(c != (size_t)-1); CHECK(cd->relation_count >= 1); if (cd->relation_count >= 1 && cd->relations[0].label) CHECK(strcmp(cd->relations[0].label, "uses") == 0); } } if (dg4) mmd_diagram_free(dg4); }
+    { MmdDiagram *dg5 = NULL; MmdDiagnostic d5; d5.span.begin = 0; d5.span.end = 0; d5.message = NULL; const char *src5 = "erDiagram\nA ||--|| B : \"owns\"; C\n"; MmdStatus st5 = mmd_parse_diagram(src5, strlen(src5), &dg5, &d5); CHECK(st5 == MMD_OK); if (st5 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg5); if (ed) { size_t c = (size_t)-1; for (size_t i = 0; i < ed->entity_count; i++) if (ed->entities[i].id && strcmp(ed->entities[i].id, "C") == 0) c = i; CHECK(c != (size_t)-1); CHECK(ed->relation_count >= 1); if (ed->relation_count >= 1 && ed->relations[0].label) CHECK(strcmp(ed->relations[0].label, "owns") == 0); } } if (dg5) mmd_diagram_free(dg5); }
+    { MmdDiagram *dg6 = NULL; MmdDiagnostic d6; d6.span.begin = 0; d6.span.end = 0; d6.message = NULL; const char *src6 = "classDiagram\nA : List~T,U~ values\n"; MmdStatus st6 = mmd_parse_diagram(src6, strlen(src6), &dg6, &d6); CHECK(st6 == MMD_UNSUPPORTED); if (dg6) mmd_diagram_free(dg6); }
+    { MmdDiagram *dg7 = NULL; MmdDiagnostic d7; d7.span.begin = 0; d7.span.end = 0; d7.message = NULL; const char *src7 = "classDiagram\nclass A[\"x\"] class B\n"; MmdStatus st7 = mmd_parse_diagram(src7, strlen(src7), &dg7, &d7); CHECK(st7 == MMD_SYNTAX); if (dg7) mmd_diagram_free(dg7); }
+    { MmdDiagram *dg8 = NULL; MmdDiagnostic d8; d8.span.begin = 0; d8.span.end = 0; d8.message = NULL; const char *src8 = "erDiagram\nG:::hot ||--|| E : owns\nsubgraph G\nend\n"; MmdStatus st8 = mmd_parse_diagram(src8, strlen(src8), &dg8, &d8); CHECK(st8 == MMD_OK); if (st8 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg8); if (ed) { CHECK(ed->style_assignment_count >= 1); if (ed->style_assignment_count >= 1) { CHECK(ed->style_assignments[0].target_kind == MMD_ER_ENDPOINT_SUBGRAPH); CHECK(ed->style_assignments[0].target_index < ed->subgraph_count); if (ed->style_assignments[0].target) CHECK(strcmp(ed->style_assignments[0].target, "G") == 0); } } } if (dg8) mmd_diagram_free(dg8); }
+    { MmdDiagram *dg9 = NULL; MmdDiagnostic d9; d9.span.begin = 0; d9.span.end = 0; d9.message = NULL; const char *src9 = "erDiagram\nsubgraph G\nend\nG:::hot ||--|| E:::hot : owns\nclass E hot\nclassDef hot fill:red\n"; MmdStatus st9 = mmd_parse_diagram(src9, strlen(src9), &dg9, &d9); CHECK(st9 == MMD_OK); if (st9 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg9); if (ed) { CHECK(ed->style_assignment_count >= 3); if (ed->style_assignment_count >= 3) { CHECK(ed->style_assignments[0].target_kind == MMD_ER_ENDPOINT_SUBGRAPH); CHECK(ed->style_assignments[1].target_kind == MMD_ER_ENDPOINT_ENTITY); CHECK(ed->style_assignments[2].target_kind == MMD_ER_ENDPOINT_ENTITY); CHECK(ed->style_assignments[0].target_index == ed->style_assignments[1].target_index); CHECK(ed->style_assignments[0].target_index < ed->subgraph_count); CHECK(ed->style_assignments[1].target_index < ed->entity_count); CHECK(ed->style_assignments[2].target_index < ed->entity_count); CHECK(ed->style_assignments[0].class_def_index == 0); CHECK(ed->style_assignments[1].class_def_index == 0); CHECK(ed->style_assignments[2].class_def_index == 0); if (ed->style_assignments[0].target) CHECK(strcmp(ed->style_assignments[0].target, "G") == 0); if (ed->style_assignments[1].target) CHECK(strcmp(ed->style_assignments[1].target, "E") == 0); if (ed->style_assignments[2].target) CHECK(strcmp(ed->style_assignments[2].target, "E") == 0); } } } if (dg9) mmd_diagram_free(dg9); }
+    { MmdDiagram *dg9 = NULL; MmdDiagnostic d9; d9.span.begin = 0; d9.span.end = 0; d9.message = NULL; const char *src9 = "classDiagram\nnamespace NS {\nclass A\n}\n"; MmdStatus st9 = mmd_parse_diagram(src9, strlen(src9), &dg9, &d9); CHECK(st9 == MMD_OK); if (st9 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg9); if (cd) { CHECK(cd->namespace_count > 0); if (cd->namespace_count > 0) CHECK(cd->namespaces[0].declaration_span.end == strlen(src9) - 1); } } if (dg9) mmd_diagram_free(dg9); }
+    { MmdDiagram *dg10 = NULL; MmdDiagnostic d10; d10.span.begin = 0; d10.span.end = 0; d10.message = NULL; const char *src10 = "classDiagram\nnamespace NS {\nclass A\nend\n"; MmdStatus st10 = mmd_parse_diagram(src10, strlen(src10), &dg10, &d10); CHECK(st10 == MMD_OK); if (st10 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg10); if (cd) { CHECK(cd->namespace_count > 0); if (cd->namespace_count > 0) CHECK(cd->namespaces[0].declaration_span.end == strlen(src10) - 1); } } if (dg10) mmd_diagram_free(dg10); }
+    { MmdDiagram *dg11 = NULL; MmdDiagnostic d11; d11.span.begin = 0; d11.span.end = 0; d11.message = NULL; const char *src11 = "erDiagram\nsubgraph S\nA\nend\n"; MmdStatus st11 = mmd_parse_diagram(src11, strlen(src11), &dg11, &d11); CHECK(st11 == MMD_OK); if (st11 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg11); if (ed) { CHECK(ed->subgraph_count > 0); if (ed->subgraph_count > 0) CHECK(ed->subgraphs[0].span.end == strlen(src11) - 1); } } if (dg11) mmd_diagram_free(dg11); }
+    { MmdDiagram *dg12 = NULL; MmdDiagnostic d12; d12.span.begin = 0; d12.span.end = 0; d12.message = NULL; const char *src12 = "erDiagram\nsubgraph S\nA\n}\n"; MmdStatus st12 = mmd_parse_diagram(src12, strlen(src12), &dg12, &d12); CHECK(st12 == MMD_OK); if (st12 == MMD_OK) { const MmdErDiagram *ed = mmd_diagram_er(dg12); if (ed) { CHECK(ed->subgraph_count > 0); if (ed->subgraph_count > 0) CHECK(ed->subgraphs[0].span.end == strlen(src12) - 1); } } if (dg12) mmd_diagram_free(dg12); }
+    { static char big1[4098]; static char src1[4120]; memset(big1, 'x', 4097); big1[4097] = 0; strcpy(src1, "classDiagram\nA : "); strcat(src1, big1); strcat(src1, "\n"); MmdDiagram *dg13 = NULL; MmdDiagnostic d13; d13.span.begin = 0; d13.span.end = 0; d13.message = NULL; MmdStatus st13 = mmd_parse_diagram(src1, strlen(src1), &dg13, &d13); CHECK(st13 == MMD_LIMIT); if (dg13) mmd_diagram_free(dg13); }
+    { static char big2[4098]; static char src2[4120]; memset(big2, 'y', 4097); big2[4097] = 0; strcpy(src2, "erDiagram\nA {\n"); strcat(src2, big2); strcat(src2, " name\n}\n"); MmdDiagram *dg14 = NULL; MmdDiagnostic d14; d14.span.begin = 0; d14.span.end = 0; d14.message = NULL; MmdStatus st14 = mmd_parse_diagram(src2, strlen(src2), &dg14, &d14); CHECK(st14 == MMD_LIMIT); if (dg14) mmd_diagram_free(dg14); }
+    { MmdDiagram *dg15 = NULL; MmdDiagnostic d15; d15.span.begin = 0; d15.span.end = 0; d15.message = NULL; const char *src15 = "classDiagram\nclass A[`x<br>y`<br>z]\n"; MmdStatus st15 = mmd_parse_diagram(src15, strlen(src15), &dg15, &d15); CHECK(st15 == MMD_OK); if (st15 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg15); if (cd) { size_t i = 0; for (; i < cd->node_count; i++) if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "A") == 0) break; CHECK(i < cd->node_count); if (i < cd->node_count && cd->nodes[i].label) CHECK(strcmp(cd->nodes[i].label, "`x<br>y`\nz") == 0); } } if (dg15) mmd_diagram_free(dg15); }
+    { MmdDiagram *dg16 = NULL; MmdDiagnostic d16; d16.span.begin = 0; d16.span.end = 0; d16.message = NULL; const char *src16 = "classDiagram\nclass A[`a<br>b`]\n"; MmdStatus st16 = mmd_parse_diagram(src16, strlen(src16), &dg16, &d16); CHECK(st16 == MMD_OK); if (st16 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg16); if (cd) { size_t i = 0; for (; i < cd->node_count; i++) if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "A") == 0) break; CHECK(i < cd->node_count); if (i < cd->node_count && cd->nodes[i].label) CHECK(strcmp(cd->nodes[i].label, "`a<br>b`") == 0); } } if (dg16) mmd_diagram_free(dg16); }
+    { MmdDiagram *dg17 = NULL; MmdDiagnostic d17; d17.span.begin = 0; d17.span.end = 0; d17.message = NULL; const char *src17 = "classDiagram\nclass A[a<br>`b<br>c`]\n"; MmdStatus st17 = mmd_parse_diagram(src17, strlen(src17), &dg17, &d17); CHECK(st17 == MMD_OK); if (st17 == MMD_OK) { const MmdClassDiagram *cd = mmd_diagram_class(dg17); if (cd) { size_t i = 0; for (; i < cd->node_count; i++) if (cd->nodes[i].id && strcmp(cd->nodes[i].id, "A") == 0) break; CHECK(i < cd->node_count); if (i < cd->node_count && cd->nodes[i].label) CHECK(strcmp(cd->nodes[i].label, "a\n`b<br>c`") == 0); } } if (dg17) mmd_diagram_free(dg17); }
+    return 0;
+}
+int compare_viewer_output(const char *actual, const char *expected)
+{
+    FILE *fa = fopen(actual, "rb");
+    FILE *fe = fopen(expected, "rb");
+    int ca, ce;
+    if (!fa || !fe) {
+        if (fa) fclose(fa);
+        if (fe) fclose(fe);
+        return 1;
+    }
+    while ((ca = fgetc(fa)) != EOF) {
+        if (ca == '\r') {
+            int peek = fgetc(fa);
+            if (peek != EOF && peek != '\n') ungetc(peek, fa);
+            ca = '\n';
+        }
+        ce = fgetc(fe);
+        if (ce == '\r') {
+            int peek = fgetc(fe);
+            if (peek != EOF && peek != '\n') ungetc(peek, fe);
+            ce = '\n';
+        }
+        if (ca != ce) {
+            fclose(fa);
+            fclose(fe);
+            return 1;
+        }
+    }
+    ce = fgetc(fe);
+    fclose(fa);
+    fclose(fe);
+    return ce == EOF ? 0 : 1;
 }
