@@ -1,3 +1,5 @@
+/* uc_review_fix_part11 */
+/* uc_review_fix_part10c */
 #include "mermaid_parser.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -4189,6 +4191,17 @@ setvbuf(stdout, NULL, _IONBF, 0);
     int check_diagram_file(const char *path, int expected_total, int expected_class, int expected_er);
     check_diagram_file("tests/class.md", 31, 31, 0);
     check_diagram_file("tests/entityRelationship.md", 23, 0, 23);
+    int check_usecase_file(const char *path, int expected_total, int expected_usecase);
+    check_usecase_file("tests/usecase.md", 22, 22);
+
+    void check_usecase_model(void);
+    check_usecase_model();
+
+    void check_usecase_operator(void);
+    check_usecase_operator();
+
+    void check_usecase_review(void);
+    check_usecase_review();
 
     printf(failures ? "FAIL\n" : "OK\n");
     return failures ? 1 : 0;
@@ -4641,4 +4654,135 @@ int compare_viewer_output(const char *actual, const char *expected)
     fclose(fa);
     fclose(fe);
     return ce == EOF ? 0 : 1;
+}
+
+int check_usecase_file(const char *path, int expected_total, int expected_usecase) {
+    size_t len = 0;
+    char *buf = read_file_all(path, &len);
+    if (!buf) { CHECK(0); return 1; }
+    size_t pos = 0, total = 0, ok = 0, uc = 0;
+    char *block = NULL;
+    size_t blen = 0, bcap = 0;
+    int in = 0;
+    while (pos < len) {
+        size_t e = pos;
+        while (e < len && buf[e] != '\n') e++;
+        size_t ll = e - pos;
+        if (!in) {
+            if (is_mermaid_fence(buf + pos, ll)) { in = 1; blen = 0; }
+        } else {
+            if (is_fence_line(buf + pos, ll)) {
+                total++;
+                MmdDiagram *dg = NULL;
+                MmdDiagnostic d = {0};
+                MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+                printf("usecase file %s block %zu st=%d kind=%d msg=%s\n", path, total, (int)st, dg ? (int)mmd_diagram_kind(dg) : -1, d.message ? d.message : "");
+                if (st == MMD_OK && dg) {
+                    ok++;
+                    if (mmd_diagram_kind(dg) == MMD_DIAGRAM_USECASE) uc++;
+                }
+                if (dg) mmd_diagram_free(dg);
+                in = 0;
+            } else {
+                size_t add = ll;
+                if (add && buf[pos + add - 1] == '\r') add--;
+                if (blen + add + 1 > bcap) {
+                    size_t nc = bcap ? bcap * 2 : 1024;
+                    while (nc < blen + add + 1) nc *= 2;
+                    char *nb = (char *)realloc(block, nc);
+                    if (!nb) { free(buf); CHECK(0); return 1; }
+                    block = nb;
+                    bcap = nc;
+                }
+                memcpy(block + blen, buf + pos, add);
+                block[blen + add] = '\n';
+                blen += add + 1;
+            }
+        }
+        pos = e + (e < len ? 1 : 0);
+    }
+    if (in) {
+        total++;
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+                printf("usecase file %s block %zu st=%d kind=%d msg=%s\n", path, total, (int)st, dg ? (int)mmd_diagram_kind(dg) : -1, d.message ? d.message : "");
+        if (st == MMD_OK && dg) {
+            ok++;
+            if (mmd_diagram_kind(dg) == MMD_DIAGRAM_USECASE) uc++;
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    free(block);
+    free(buf);
+    CHECK(total == (size_t)expected_total);
+    CHECK(ok == (size_t)expected_total);
+    CHECK(uc == (size_t)expected_usecase);
+    return 0;
+}
+
+
+/* uc_review_fix_part7 */
+static MmdStatus uc_parse_review(const char *src, MmdDiagram **dg, const MmdUsecaseDiagram **uc, MmdDiagnostic *d) { *dg=NULL; *uc=NULL; d->span.begin=0; d->span.end=0; d->message=NULL; MmdStatus st=mmd_parse_diagram(src, strlen(src), dg, d); if (st==MMD_OK && *dg && mmd_diagram_kind(*dg)==MMD_DIAGRAM_USECASE) *uc=mmd_diagram_usecase(*dg); return st; }
+void check_usecase_model(void) {
+    MmdDiagram *dg; const MmdUsecaseDiagram *uc; MmdDiagnostic d; MmdStatus st; const char *src; int found_direct=0, found_class=0;
+    src="usecase\nactor A\nA -- files R&D report --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->label&&strcmp(r->label,"files R&D report")==0); CHECK(r->label_format==MMD_LABEL_PLAIN); CHECK(r->label_span.begin<r->label_span.end); CHECK(r->left_span.begin<r->left_span.end); CHECK(r->right_span.begin<r->right_span.end);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nactor A\nnote for A `line1\nline2`\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->note_count==1); if(uc->note_count==1){CHECK(uc->notes[0].label_format==MMD_LABEL_MARKDOWN); CHECK(uc->notes[0].label&&strstr(uc->notes[0].label,"line1")!=NULL&&strstr(uc->notes[0].label,"line2")!=NULL); CHECK(uc->notes[0].target_span.begin<uc->notes[0].target_span.end);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- `line1\nline2` --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){CHECK(uc->relations[0].label_format==MMD_LABEL_MARKDOWN); CHECK(uc->relations[0].label&&strstr(uc->relations[0].label,"line1")!=NULL&&strstr(uc->relations[0].label,"line2")!=NULL);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA\nclass A hot\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->style_count==1); if(uc->style_count==1){CHECK(uc->styles[0].kind==MMD_USECASE_STYLE_CLASS_ASSIGNMENT); CHECK(uc->styles[0].target_kind==MMD_USECASE_TARGET_NODE); CHECK(uc->styles[0].target_index==0); CHECK(uc->styles[0].target_span.begin<uc->styles[0].target_span.end); CHECK(uc->styles[0].class_name_span.begin<uc->styles[0].class_name_span.end);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nclass Missing hot\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); CHECK(d.span.begin<d.span.end); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA[bad --> label]\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA[`first` `second`]\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA\nstyle A stroke:red %% ignored\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA\nstyle A\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nactor A@{ icon: awesome }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->node_count==1); if(uc->node_count==1){CHECK(uc->nodes[0].actor_kind==MMD_USECASE_ACTOR_ICON); CHECK(uc->nodes[0].icon&&strcmp(uc->nodes[0].icon,"awesome")==0); CHECK(uc->nodes[0].icon_span.begin<uc->nodes[0].icon_span.end);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA edge@--> B\nstyle edge stroke:red\nclass edge hot\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1)CHECK(uc->relations[0].id&&strcmp(uc->relations[0].id,"edge")==0); found_direct=0; found_class=0; for(size_t i=0;i<uc->style_count;++i){if(uc->styles[i].kind==MMD_USECASE_STYLE_DIRECT&&uc->styles[i].target_kind==MMD_USECASE_TARGET_RELATION&&uc->styles[i].target_index==0)found_direct=1; if(uc->styles[i].kind==MMD_USECASE_STYLE_CLASS_ASSIGNMENT&&uc->styles[i].target_kind==MMD_USECASE_TARGET_RELATION&&uc->styles[i].target_index==0)found_class=1;} CHECK(found_direct&&found_class);} if(dg)mmd_diagram_free(dg);
+    src="usecase\nsystemBoundary B\nA --> B\nend\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nsystemBoundary B\ndirection RL\nend\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->meta.header_span.begin==0&&uc->meta.header_span.end==7); CHECK(uc->node_count==2); CHECK(uc->relation_count==1); if(uc->relation_count==1)CHECK(uc->relations[0].span.begin==8&&uc->relations[0].span.end<=strlen(src));} if(dg)mmd_diagram_free(dg);
+    src="usecase\nsystemBoundary B\nA\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_UNCLOSED_BLOCK); CHECK(d.span.begin==8&&d.span.end==22); if(dg)mmd_diagram_free(dg);
+    src="usecase\nsystemBoundary B\nA\nend\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->boundary_count==1); CHECK(uc->node_count==1); if(uc->node_count==1)CHECK(uc->nodes[0].boundary==0);} if(dg)mmd_diagram_free(dg);
+    src="usecase\naccTitle: T\naccDescr { D\nE }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->meta.acc_title_span.begin<uc->meta.acc_title_span.end); CHECK(uc->meta.acc_descr_span.begin<uc->meta.acc_descr_span.end);} if(dg)mmd_diagram_free(dg);
+    src="usecase\njson J@{}\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->node_count==1); if(uc->node_count==1){CHECK(uc->nodes[0].kind==MMD_USECASE_NODE_JSON); CHECK(uc->nodes[0].json!=NULL); CHECK(uc->nodes[0].json_span.begin<uc->nodes[0].json_span.end);}} if(dg)mmd_diagram_free(dg);
+}
+
+/* uc_review_fix_part13b */
+void check_usecase_operator(void) {
+    MmdDiagram *dg; const MmdUsecaseDiagram *uc; MmdDiagnostic d; MmdStatus st; const char *src;
+    src="usecase\nA ---> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->kind==MMD_USECASE_RELATION_ASSOCIATION); CHECK(r->left_marker==MMD_USECASE_MARKER_NONE); CHECK(r->right_marker==MMD_USECASE_MARKER_ARROW); CHECK(r->minlen==2);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA <--- B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->kind==MMD_USECASE_RELATION_ASSOCIATION); CHECK(r->left_marker==MMD_USECASE_MARKER_ARROW); CHECK(r->right_marker==MMD_USECASE_MARKER_NONE); CHECK(r->minlen==2);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- \"label\" --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->label_format==MMD_LABEL_QUOTED); CHECK(r->minlen==1); CHECK(r->label&&strcmp(r->label,"label")==0);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- \"label\" -> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- \"label\" -- B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- \"label\"\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- `line1\nline2` --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->label_format==MMD_LABEL_MARKDOWN); CHECK(r->minlen==1); CHECK(r->label&&strstr(r->label,"line1")!=NULL&&strstr(r->label,"line2")!=NULL);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- `line1\nline2`\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+    src="usecase\nactor Customer\nCheckout\nCustomer opens@-- \"starts checkout\" ---> Checkout\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->id&&strcmp(r->id,"opens")==0); CHECK(r->minlen==2); CHECK(r->label&&strcmp(r->label,"starts checkout")==0); CHECK(r->label_format==MMD_LABEL_QUOTED);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nReviewer -- \"`opens **form**`\" --> Formatted\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->label_format==MMD_LABEL_MARKDOWN); CHECK(r->minlen==1); CHECK(r->label&&strcmp(r->label,"opens **form**")==0);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA -- \"include account details\" --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->label_format==MMD_LABEL_QUOTED); CHECK(r->minlen==1); CHECK(r->label&&strcmp(r->label,"include account details")==0);}} if(dg)mmd_diagram_free(dg);
+    src="usecase\nA starts@-- \"places order\" ---> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->relation_count==1); if(uc->relation_count==1){const MmdUsecaseRelation*r=&uc->relations[0]; CHECK(r->id&&strcmp(r->id,"starts")==0); CHECK(r->minlen==2); CHECK(r->label&&strcmp(r->label,"places order")==0);}} if(dg)mmd_diagram_free(dg);
+}
+
+void check_usecase_review(void) { MmdDiagram *dg; const MmdUsecaseDiagram *uc; MmdDiagnostic d; MmdStatus st; const char *src; int found_direct=0, found_class=0;
+src="usecase\nactor A\nA edge@--> B\nstyle edge stroke:red\nclass edge hot\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){for(size_t i=0;i<uc->style_count;++i){if(uc->styles[i].kind==MMD_USECASE_STYLE_DIRECT&&uc->styles[i].target_kind==MMD_USECASE_TARGET_RELATION&&uc->styles[i].target_index==0)found_direct=1; if(uc->styles[i].kind==MMD_USECASE_STYLE_CLASS_ASSIGNMENT&&uc->styles[i].target_kind==MMD_USECASE_TARGET_RELATION&&uc->styles[i].target_index==0)found_class=1;} CHECK(found_direct); CHECK(found_class);} if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A\nstyle Missing stroke:red\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase-mistyped\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A %% ignored\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nA --> B; C\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nA --> B --> C\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nsystemBoundary B\nA --> B\nend\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nsystemBoundary B\ndirection RL\nend\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A\nA ..> : include B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A\nA --|> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\njson J@{}\nA --o J\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\njson J@{}\nnote for J \"x\"\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nactor E\nA E@--> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nA --> B\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->meta.header_span.begin==0&&uc->meta.header_span.end==7); CHECK(uc->relation_count>=1); if(uc->relation_count>=1)CHECK(uc->relations[0].span.begin==8&&uc->relations[0].span.end<=strlen(src));} if(dg)mmd_diagram_free(dg);
+src="usecase\nsystemBoundary B\nA\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_UNCLOSED_BLOCK); CHECK(d.span.begin==8&&d.span.end==22); if(dg)mmd_diagram_free(dg);
+src="usecase\nA[\nB]\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+{static char big[4098]; static char srcbuf[4110]; int rc; memset(big,'a',4097); big[4097]=0; rc=snprintf(srcbuf,sizeof srcbuf,"usecase\nA[%s]\n",big); CHECK(rc>0&&rc<(int)sizeof srcbuf); st=uc_parse_review(srcbuf,&dg,&uc,&d); CHECK(st==MMD_LIMIT); if(dg)mmd_diagram_free(dg);}
+src="usecase\nactor A@{ type: awesome,\n business: false }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->node_count>=1); if(uc->node_count>=1)CHECK(uc->nodes[0].actor_kind==MMD_USECASE_ACTOR_AWESOME&&uc->nodes[0].business==0);} if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A@{ type: awesome,\n business: true }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_SYNTAX); if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A@{ type: awesome, business: true }\nA@{ business: false }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->node_count>=1); if(uc->node_count>=1)CHECK(uc->nodes[0].actor_kind==MMD_USECASE_ACTOR_AWESOME&&uc->nodes[0].business==0);} if(dg)mmd_diagram_free(dg);
+src="usecase\nactor A@{ icon: awesome }\n"; st=uc_parse_review(src,&dg,&uc,&d); CHECK(st==MMD_OK); if(st==MMD_OK&&uc){CHECK(uc->node_count>=1); if(uc->node_count>=1)CHECK(uc->nodes[0].actor_kind==MMD_USECASE_ACTOR_ICON&&uc->nodes[0].icon&&strcmp(uc->nodes[0].icon,"awesome")==0);} if(dg)mmd_diagram_free(dg);
 }

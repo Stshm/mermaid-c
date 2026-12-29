@@ -1,0 +1,33 @@
+/* uc_review_fix_part10b */
+#include "mermaid_parser.h"
+#include <stdio.h>
+#include <string.h>
+
+#define STR(name,type,...) static const char *name(type v){static const char*a[]={__VA_ARGS__};return (unsigned)v<sizeof(a)/sizeof(a[0])?a[v]:"?";}
+STR(dir,MmdDirection,"TB","BT","LR","RL")
+STR(lf,MmdLabelFormat,"PLAIN","QUOTED","MARKDOWN")
+STR(ak,MmdAttributeKind,"STRING","NUMBER","NAME","BOOL")
+STR(uk,MmdUsecaseNodeKind,"ACTOR","USECASE","JSON")
+STR(us,MmdUsecaseShape,"ELLIPSE","RECT")
+STR(ua,MmdUsecaseActorKind,"NORMAL","HOLLOW","AWESOME")
+STR(ub,MmdUsecaseBoundaryKind,"RECT","PACKAGE")
+STR(ur,MmdUsecaseRelationKind,"ASSOCIATION","INCLUDE","EXTEND","GENERALIZATION")
+STR(um,MmdUsecaseMarker,"NONE","ARROW","CIRCLE","CROSS","GENERALIZATION")
+STR(uan,MmdUsecaseAnimationSpeed,"NONE","FAST","SLOW")
+STR(ut,MmdUsecaseTargetKind,"NODE","BOUNDARY","RELATION")
+STR(usl,MmdUsecaseStyleKind,"CLASS_DEF","CLASS_ASSIGNMENT","DIRECT")
+STR(usm,MmdUsecaseStatementKind,"BLANK","COMMENT","DIRECTION","ACC_TITLE","ACC_DESCR","ACTOR","USECASE","BOUNDARY_START","BOUNDARY_END","RELATION","NOTE","JSON","CLASS_DEF","CLASS_ASSIGNMENT","STYLE","METADATA")
+
+static void esc(const char *v){ if(!v){printf("(none)");return;} for(const unsigned char*p=(const unsigned char*)v;*p;++p){ if(*p=='\n')printf("\\n"); else if(*p=='\r')printf("\\r"); else if(*p=='\t')printf("\\t"); else if(*p<32)printf("\\x%02x",*p); else putchar(*p); } }
+static void pa_uc(const MmdAttribute*a,size_t n,const char*t){for(size_t i=0;i<n;i++){printf(" %s attr %zu key=",t,i); esc(a[i].key); printf(" value="); esc(a[i].value); printf(" kind=%s quoted=%d span=%zu-%zu\n",ak(a[i].kind),a[i].quoted,a[i].span.begin,a[i].span.end);}}
+static void pm_uc(const MmdChartMeta*m){printf(" meta title="); esc(m->title); printf(" acc_title="); esc(m->acc_title); printf(" acc_descr="); esc(m->acc_descr); printf(" frontmatter="); esc(m->frontmatter); printf(" title_span=%zu-%zu acc_title_span=%zu-%zu acc_descr_span=%zu-%zu frontmatter_span=%zu-%zu header_span=%zu-%zu\n",m->title_span.begin,m->title_span.end,m->acc_title_span.begin,m->acc_title_span.end,m->acc_descr_span.begin,m->acc_descr_span.end,m->frontmatter_span.begin,m->frontmatter_span.end,m->header_span.begin,m->header_span.end);}
+
+void show_usecase(const MmdUsecaseDiagram *u){ if(!u)return; pm_uc(&u->meta); printf(" usecase direction=%s direction_span=%zu-%zu nodes=%zu boundaries=%zu relations=%zu notes=%zu styles=%zu metadata=%zu statements=%zu\n",dir(u->direction),u->direction_span.begin,u->direction_span.end,u->node_count,u->boundary_count,u->relation_count,u->note_count,u->style_count,u->metadata_count,u->statement_count);
+    for(size_t i=0;i<u->node_count;i++){const MmdUsecaseNode*x=&u->nodes[i];printf(" node %zu id=",i);esc(x->id);printf(" label=");esc(x->label);printf(" kind=%s shape=%s actor=%s label_format=%s boundary=%zu explicit=%d business=%d icon=",uk(x->kind),us(x->shape),(x->actor_kind == MMD_USECASE_ACTOR_ICON ? "icon" : ua(x->actor_kind)),lf(x->label_format),x->boundary,x->is_explicit,x->business);esc(x->icon);printf(" stereotype=");esc(x->stereotype);printf(" json=");esc(x->json);printf(" id_span=%zu-%zu label_span=%zu-%zu type_span=%zu-%zu icon_span=%zu-%zu business_span=%zu-%zu stereotype_span=%zu-%zu json_span=%zu-%zu first_span=%zu-%zu span=%zu-%zu\n",x->id_span.begin,x->id_span.end,x->label_span.begin,x->label_span.end,x->type_span.begin,x->type_span.end,x->icon_span.begin,x->icon_span.end,x->business_span.begin,x->business_span.end,x->stereotype_span.begin,x->stereotype_span.end,x->json_span.begin,x->json_span.end,x->first_span.begin,x->first_span.end,x->span.begin,x->span.end);}
+    for(size_t i=0;i<u->boundary_count;i++){const MmdUsecaseBoundary*x=&u->boundaries[i];printf(" boundary %zu id=",i);esc(x->id);printf(" title=");esc(x->title);printf(" kind=%s title_format=%s members=%zu id_span=%zu-%zu title_span=%zu-%zu type_span=%zu-%zu span=%zu-%zu\n",ub(x->kind),lf(x->title_format),x->member_count,x->id_span.begin,x->id_span.end,x->title_span.begin,x->title_span.end,x->type_span.begin,x->type_span.end,x->span.begin,x->span.end);for(size_t j=0;j<x->member_count;j++)printf(" member %zu=%zu\n",j,x->members[j]);}
+    for(size_t i=0;i<u->relation_count;i++){const MmdUsecaseRelation*x=&u->relations[i];printf(" relation %zu left=%zu right=%zu id=",i,x->left,x->right);esc(x->id);printf(" kind=%s left_marker=%s right_marker=%s minlen=%zu label_format=%s label=",ur(x->kind),um(x->left_marker),um(x->right_marker),x->minlen,lf(x->label_format));esc(x->label);printf(" animation_enabled=%d animation_speed=%s left_span=%zu-%zu right_span=%zu-%zu id_span=%zu-%zu left_marker_span=%zu-%zu right_marker_span=%zu-%zu operator_span=%zu-%zu label_span=%zu-%zu animation_span=%zu-%zu span=%zu-%zu\n",x->animation_enabled,uan(x->animation_speed),x->left_span.begin,x->left_span.end,x->right_span.begin,x->right_span.end,x->id_span.begin,x->id_span.end,x->left_marker_span.begin,x->left_marker_span.end,x->right_marker_span.begin,x->right_marker_span.end,x->operator_span.begin,x->operator_span.end,x->label_span.begin,x->label_span.end,x->animation_span.begin,x->animation_span.end,x->span.begin,x->span.end);}
+    for(size_t i=0;i<u->note_count;i++){const MmdUsecaseNote*x=&u->notes[i];printf(" note %zu target=%zu label_format=%s label=",i,x->target,lf(x->label_format));esc(x->label);printf(" target_span=%zu-%zu label_span=%zu-%zu span=%zu-%zu\n",x->target_span.begin,x->target_span.end,x->label_span.begin,x->label_span.end,x->span.begin,x->span.end);}
+    for(size_t i=0;i<u->style_count;i++){const MmdUsecaseStyleRecord*x=&u->styles[i];printf(" style %zu kind=%s target_kind=%s target_index=%zu target_name=",i,usl(x->kind),ut(x->target_kind),x->target_index);esc(x->target_name);printf(" class_name=");esc(x->class_name);printf(" properties=%zu target_span=%zu-%zu class_name_span=%zu-%zu span=%zu-%zu\n",x->property_count,x->target_span.begin,x->target_span.end,x->class_name_span.begin,x->class_name_span.end,x->span.begin,x->span.end);pa_uc(x->properties,x->property_count,"style");}
+    for(size_t i=0;i<u->metadata_count;i++){const MmdUsecaseMetadataRecord*x=&u->metadata[i];printf(" metadata %zu target_kind=%s target_index=%zu target_name=",i,ut(x->target_kind),x->target_index);esc(x->target_name);printf(" attributes=%zu target_span=%zu-%zu span=%zu-%zu\n",x->attribute_count,x->target_span.begin,x->target_span.end,x->span.begin,x->span.end);pa_uc(x->attributes,x->attribute_count,"metadata");}
+    for(size_t i=0;i<u->statement_count;i++){const MmdUsecaseStatement*x=&u->statements[i];printf(" statement %zu kind=%s span=%zu-%zu record_index=%zu record_count=%zu\n",i,usm(x->kind),x->span.begin,x->span.end,x->record_index,x->record_count);}
+}

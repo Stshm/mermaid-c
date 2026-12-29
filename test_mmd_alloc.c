@@ -208,6 +208,32 @@ static void run_input(const char *name, const char *src, MmdStatus expected) {
     }
 }
 
+static char *make_usecase_nodes(size_t n) {
+    const char *head = "usecase\n";
+    size_t hl = strlen(head);
+    size_t cap = hl + 1;
+    for (size_t i = 0; i < n; ++i) {
+        char tmp[32];
+        int len = snprintf(tmp, sizeof tmp, "A%zu\n", i);
+        if (len < 0 || len >= (int)sizeof tmp) return NULL;
+        cap += (size_t)len;
+    }
+    char *buf = (char *)malloc(cap);
+    if (!buf) return NULL;
+    char *p = buf;
+    memcpy(p, head, hl);
+    p += hl;
+    for (size_t i = 0; i < n; ++i) {
+        char tmp[32];
+        int len = snprintf(tmp, sizeof tmp, "A%zu\n", i);
+        if (len < 0 || len >= (int)sizeof tmp) { free(buf); return NULL; }
+        memcpy(p, tmp, (size_t)len);
+        p += len;
+    }
+    *p = 0;
+    return buf;
+}
+
 static char *make_class_annotations(size_t n) {
     const char *head = "classDiagram\n";
     const char *line = "class A <<x>>\n";
@@ -245,6 +271,49 @@ int main(void) {
     run_input("er_complex", er_complex, MMD_OK);
     run_input("cls_meta", cls_meta, MMD_OK);
     run_input("er_meta", er_meta, MMD_OK);
+    const char *uc = "usecase\nactor User\nLogin\nUser --> Login\n";
+    const char *uc_fm = "---\ntitle: x\n---\nusecase\nactor User\njson Payload@{ \"a\": 1 }:::data\nUser --> Payload\nclassDef data stroke:#000\nstyle Payload stroke-width:2px\n";
+    const char *uc_syntax = "usecase\nactor User\nUser -->\n";
+    /* uc_alloc_fix_part13b */
+    const char *uc_label_no_op = "usecase\nA -- \"label\"\n";
+    const char *uc_markdown_label_no_op = "usecase\nA -- `line1\nline2`\n";
+    const char *uc_label_arrow_bad = "usecase\nA -- \"label\" -> B\n";
+    const char *uc_label_dash_bad = "usecase\nA -- \"label\" -- B\n";
+    const char *uc_label_arrow_ok = "usecase\nA -- \"label\" --> B\n";
+    const char *uc_markdown_label_arrow_ok = "usecase\nA -- `line1\nline2` --> B\n";
+    const char *uc_note_markdown_ok = "usecase\nactor A\nnote for A `note1\nnote2`\n";
+    const char *uc_relation_note_markdown_ok = "usecase\nactor A\nA -- `line1\nline2` --> B\nnote for A `note1\nnote2`\n";
+
+    run_input("uc", uc, MMD_OK);
+    run_input("uc_fm", uc_fm, MMD_OK);
+    run_input("uc_syntax", uc_syntax, MMD_SYNTAX);
+    run_input("uc_label_no_op", uc_label_no_op, MMD_SYNTAX);
+    run_input("uc_markdown_label_no_op", uc_markdown_label_no_op, MMD_SYNTAX);
+    run_input("uc_label_arrow_bad", uc_label_arrow_bad, MMD_SYNTAX);
+    run_input("uc_label_dash_bad", uc_label_dash_bad, MMD_SYNTAX);
+    run_input("uc_label_arrow_ok", uc_label_arrow_ok, MMD_OK);
+    run_input("uc_markdown_label_arrow_ok", uc_markdown_label_arrow_ok, MMD_OK);
+    run_input("uc_note_markdown_ok", uc_note_markdown_ok, MMD_OK);
+    run_input("uc_relation_note_markdown_ok", uc_relation_note_markdown_ok, MMD_OK);
+
+    char *uc_nodes_ok = make_usecase_nodes(MMD_MAX_USECASE_NODES);
+    if (uc_nodes_ok) {
+        run_input("uc_nodes_ok", uc_nodes_ok, MMD_OK);
+        free(uc_nodes_ok);
+    } else {
+        printf("MAKE_FAIL uc_nodes_ok\n");
+        failures++;
+    }
+
+    char *uc_nodes_over = make_usecase_nodes(MMD_MAX_USECASE_NODES + 1);
+    if (uc_nodes_over) {
+        run_input("uc_nodes_over", uc_nodes_over, MMD_LIMIT);
+        free(uc_nodes_over);
+    } else {
+        printf("MAKE_FAIL uc_nodes_over\n");
+        failures++;
+    }
+
     run_input("syntax", syntax, MMD_SYNTAX);
 
     char *ann_ok = make_class_annotations(MMD_MAX_CLASS_ANNOTATION_NOTES_STYLE);

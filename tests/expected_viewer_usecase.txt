@@ -1,0 +1,509 @@
+
+[tests\usecase.md block 1] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=LR direction_span=18-20 nodes=2 boundaries=1 relations=1 notes=0 styles=0 metadata=0 statements=6
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=27-35 label_span=37-45 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=27-35 span=21-47
+ node 1 id=Checkout label=Place order kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=80-88 label_span=90-101 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=80-88 span=80-103
+ boundary 0 id=Order_system title=Order system kind=RECT title_format=QUOTED members=1 id_span=0-0 title_span=64-76 type_span=0-0 span=48-77
+ member 0=1
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=108-116 right_span=121-129 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=117-120 label_span=0-0 animation_span=0-0 span=108-129
+ statement 0 kind=DIRECTION span=8-20 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACTOR span=21-47 record_index=0 record_count=1
+ statement 2 kind=BOUNDARY_START span=48-77 record_index=0 record_count=1
+ statement 3 kind=USECASE span=80-103 record_index=1 record_count=1
+ statement 4 kind=BOUNDARY_END span=104-107 record_index=0 record_count=1
+ statement 5 kind=RELATION span=108-129 record_index=0 record_count=1
+
+[tests\usecase.md block 2] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=5 boundaries=0 relations=2 notes=0 styles=0 metadata=0 statements=7
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=33-41 label_span=33-41 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=33-41 span=27-41
+ node 1 id=Admin label=Main administrator kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=48-53 label_span=55-73 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=48-53 span=42-75
+ node 2 id=Login label=Sign in kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=76-81 label_span=83-90 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=76-81 span=76-92
+ node 3 id=Report label=Generate report kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=93-99 label_span=100-115 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=93-99 span=93-116
+ node 4 id=Reset_password label=Reset password kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=117-133 label_span=118-132 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=117-133 span=117-133
+ relation 0 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=8-16 right_span=21-26 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=17-20 label_span=0-0 animation_span=0-0 span=8-26
+ relation 1 left=1 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=134-139 right_span=144-150 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=140-143 label_span=0-0 animation_span=0-0 span=134-150
+ statement 0 kind=RELATION span=8-26 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=27-41 record_index=0 record_count=1
+ statement 2 kind=ACTOR span=42-75 record_index=1 record_count=1
+ statement 3 kind=USECASE span=76-92 record_index=2 record_count=1
+ statement 4 kind=USECASE span=93-116 record_index=3 record_count=1
+ statement 5 kind=USECASE span=117-133 record_index=4 record_count=1
+ statement 6 kind=RELATION span=134-150 record_index=1 record_count=1
+
+[tests\usecase.md block 3] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=6 boundaries=0 relations=5 notes=0 styles=0 metadata=0 statements=10
+ node 0 id=Normal label=Normal actor kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-20 label_span=22-34 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-20 span=8-36
+ node 1 id=Hollow label=Hollow actor kind=ACTOR shape=ELLIPSE actor=HOLLOW label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=43-49 label_span=51-63 type_span=68-80 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=43-49 span=37-82
+ node 2 id=Awesome label=Awesome actor kind=ACTOR shape=ELLIPSE actor=AWESOME label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=89-96 label_span=98-111 type_span=116-129 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=89-96 span=83-131
+ node 3 id=Icon label=Registered icon kind=ACTOR shape=ELLIPSE actor=icon label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=fa:user stereotype=(none) json=(none) id_span=138-142 label_span=144-159 type_span=0-0 icon_span=164-178 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=138-142 span=132-181
+ node 4 id=Fallback label=Missing icon fallback kind=ACTOR shape=ELLIPSE actor=icon label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=not-registered:user stereotype=(none) json=(none) id_span=188-196 label_span=198-219 type_span=0-0 icon_span=224-250 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=188-196 span=182-253
+ node 5 id=Manage label=Manage kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=0 business=0 icon=(none) stereotype=(none) json=(none) id_span=265-271 label_span=265-271 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=265-271 span=265-271
+ relation 0 left=0 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=254-260 right_span=265-271 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=261-264 label_span=0-0 animation_span=0-0 span=254-271
+ relation 1 left=1 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=272-278 right_span=283-289 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=279-282 label_span=0-0 animation_span=0-0 span=272-289
+ relation 2 left=2 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=290-297 right_span=302-308 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=298-301 label_span=0-0 animation_span=0-0 span=290-308
+ relation 3 left=3 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=309-313 right_span=318-324 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=314-317 label_span=0-0 animation_span=0-0 span=309-324
+ relation 4 left=4 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=325-333 right_span=338-344 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=334-337 label_span=0-0 animation_span=0-0 span=325-344
+ statement 0 kind=ACTOR span=8-36 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=37-82 record_index=1 record_count=1
+ statement 2 kind=ACTOR span=83-131 record_index=2 record_count=1
+ statement 3 kind=ACTOR span=132-181 record_index=3 record_count=1
+ statement 4 kind=ACTOR span=182-253 record_index=4 record_count=1
+ statement 5 kind=RELATION span=254-271 record_index=0 record_count=1
+ statement 6 kind=RELATION span=272-289 record_index=1 record_count=1
+ statement 7 kind=RELATION span=290-308 record_index=2 record_count=1
+ statement 8 kind=RELATION span=309-324 record_index=3 record_count=1
+ statement 9 kind=RELATION span=325-344 record_index=4 record_count=1
+
+[tests\usecase.md block 4] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=4 boundaries=0 relations=3 notes=0 styles=0 metadata=0 statements=7
+ node 0 id=SalesAgent label=Sales agent kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=1 icon=(none) stereotype=Employee json=(none) id_span=14-24 label_span=26-37 type_span=0-0 icon_span=0-0 business_span=42-56 stereotype_span=61-69 json_span=0-0 first_span=14-24 span=8-71
+ node 1 id=Broker label=Broker kind=ACTOR shape=ELLIPSE actor=HOLLOW label_format=PLAIN boundary=18446744073709551615 explicit=1 business=1 icon=(none) stereotype=(none) json=(none) id_span=78-84 label_span=78-84 type_span=87-99 icon_span=0-0 business_span=101-115 stereotype_span=0-0 json_span=0-0 first_span=78-84 span=72-117
+ node 2 id=Quote label=Prepare quote kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=1 icon=(none) stereotype=Core json=(none) id_span=118-123 label_span=125-138 type_span=0-0 icon_span=0-0 business_span=143-157 stereotype_span=162-166 json_span=0-0 first_span=118-123 span=118-168
+ node 3 id=Archive label=Archive quote kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=Record json=(none) id_span=169-176 label_span=177-190 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=194-200 json_span=0-0 first_span=169-176 span=169-202
+ relation 0 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=203-213 right_span=218-223 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=214-217 label_span=0-0 animation_span=0-0 span=203-223
+ relation 1 left=1 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=224-230 right_span=235-240 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=231-234 label_span=0-0 animation_span=0-0 span=224-240
+ relation 2 left=2 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=241-246 right_span=251-258 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=247-250 label_span=0-0 animation_span=0-0 span=241-258
+ statement 0 kind=ACTOR span=8-71 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=72-117 record_index=1 record_count=1
+ statement 2 kind=USECASE span=118-168 record_index=2 record_count=1
+ statement 3 kind=USECASE span=169-202 record_index=3 record_count=1
+ statement 4 kind=RELATION span=203-223 record_index=0 record_count=1
+ statement 5 kind=RELATION span=224-240 record_index=1 record_count=1
+ statement 6 kind=RELATION span=241-258 record_index=2 record_count=1
+
+[tests\usecase.md block 5] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=0 relations=2 notes=0 styles=0 metadata=0 statements=5
+ node 0 id=Analyst label=*Analyst* kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-21 label_span=22-31 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-21 span=8-32
+ node 1 id=Literal label=**Literal markers** kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=33-40 label_span=41-60 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=33-40 span=33-61
+ node 2 id=Priced label=Costs 19.95 EUR — VAT included! kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=62-68 label_span=69-102 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=62-68 span=62-103
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=files R&D report animation_enabled=-1 animation_speed=NONE left_span=104-111 right_span=136-143 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=132-135 label_span=115-131 animation_span=0-0 span=104-143
+ relation 1 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=144-151 right_span=156-162 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=152-155 label_span=0-0 animation_span=0-0 span=144-162
+ statement 0 kind=ACTOR span=8-32 record_index=0 record_count=1
+ statement 1 kind=USECASE span=33-61 record_index=1 record_count=1
+ statement 2 kind=USECASE span=62-103 record_index=2 record_count=1
+ statement 3 kind=RELATION span=104-143 record_index=0 record_count=1
+ statement 4 kind=RELATION span=144-162 record_index=1 record_count=1
+
+[tests\usecase.md block 6] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=4 boundaries=0 relations=3 notes=0 styles=0 metadata=0 statements=7
+ node 0 id=Reviewer label=*Reviewer* kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=MARKDOWN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-22 label_span=25-35 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-22 span=8-38
+ node 1 id=Literal label=**Literal markers** kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=39-46 label_span=48-67 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=39-46 span=39-69
+ node 2 id=Formatted label=**Formatted label**\nwith a physical line break kind=USECASE shape=ELLIPSE actor=NORMAL label_format=MARKDOWN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=70-79 label_span=82-128 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=70-79 span=70-131
+ node 3 id=Quoted label=Show "quoted" text kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=132-138 label_span=140-168 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=132-138 span=132-170
+ relation 0 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=MARKDOWN label=opens **form** animation_enabled=-1 animation_speed=NONE left_span=171-179 right_span=206-215 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=202-205 label_span=185-199 animation_span=0-0 span=171-215
+ relation 1 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=216-224 right_span=229-236 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=225-228 label_span=0-0 animation_span=0-0 span=216-236
+ relation 2 left=0 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=237-245 right_span=250-256 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=246-249 label_span=0-0 animation_span=0-0 span=237-256
+ statement 0 kind=ACTOR span=8-38 record_index=0 record_count=1
+ statement 1 kind=USECASE span=39-69 record_index=1 record_count=1
+ statement 2 kind=USECASE span=70-131 record_index=2 record_count=1
+ statement 3 kind=USECASE span=132-170 record_index=3 record_count=1
+ statement 4 kind=RELATION span=171-215 record_index=0 record_count=1
+ statement 5 kind=RELATION span=216-236 record_index=1 record_count=1
+ statement 6 kind=RELATION span=237-256 record_index=2 record_count=1
+
+[tests\usecase.md block 7] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=0 relations=2 notes=0 styles=0 metadata=0 statements=6
+ node 0 id=User label=User kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=49-53 label_span=49-53 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=49-53 span=43-53
+ node 1 id=Login label=Login kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=0 business=0 icon=(none) stereotype=(none) json=(none) id_span=110-115 label_span=110-115 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=110-115 span=110-115
+ node 2 id=Dashboard label=Dashboard kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=0 business=0 icon=(none) stereotype=(none) json=(none) id_span=126-135 label_span=126-135 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=126-135 span=126-135
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=101-105 right_span=110-115 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=106-109 label_span=0-0 animation_span=0-0 span=101-115
+ relation 1 left=1 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=116-121 right_span=126-135 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=122-125 label_span=0-0 animation_span=0-0 span=116-135
+ statement 0 kind=COMMENT span=8-42 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACTOR span=43-53 record_index=0 record_count=1
+ statement 2 kind=BLANK span=54-54 record_index=18446744073709551615 record_count=0
+ statement 3 kind=COMMENT span=55-100 record_index=18446744073709551615 record_count=0
+ statement 4 kind=RELATION span=101-115 record_index=0 record_count=1
+ statement 5 kind=RELATION span=116-135 record_index=1 record_count=1
+
+[tests\usecase.md block 8] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=1 relations=2 notes=0 styles=2 metadata=0 statements=9
+ node 0 id=Clerk label=Payment clerk kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=81-86 label_span=88-101 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=81-86 span=75-103
+ node 1 id=Authorize label=Authorize payment kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=106-115 label_span=117-134 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=106-115 span=106-136
+ node 2 id=Receipt label=Create receipt kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=139-146 label_span=147-161 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=139-146 span=139-162
+ boundary 0 id=sb1 title=Payment service kind=PACKAGE title_format=QUOTED members=3 id_span=23-26 title_span=28-43 type_span=48-61 span=8-72
+ member 0=0
+ member 1=1
+ member 2=2
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=167-172 right_span=177-186 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=173-176 label_span=0-0 animation_span=0-0 span=167-186
+ relation 1 left=1 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=187-196 right_span=201-208 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=197-200 label_span=0-0 animation_span=0-0 span=187-208
+ style 0 kind=CLASS_ASSIGNMENT target_kind=BOUNDARY target_index=0 target_name=sb1 class_name=system properties=0 target_span=23-26 class_name_span=66-72 span=8-72
+ style 1 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=system class_name=system properties=1 target_span=218-224 class_name_span=218-224 span=209-239
+ style attr 0 key=stroke value=#4b4b7a kind=STRING quoted=0 span=225-239
+ statement 0 kind=CLASS_ASSIGNMENT span=8-72 record_index=0 record_count=1
+ statement 1 kind=BOUNDARY_START span=8-72 record_index=0 record_count=1
+ statement 2 kind=ACTOR span=75-103 record_index=0 record_count=1
+ statement 3 kind=USECASE span=106-136 record_index=1 record_count=1
+ statement 4 kind=USECASE span=139-162 record_index=2 record_count=1
+ statement 5 kind=BOUNDARY_END span=163-166 record_index=0 record_count=1
+ statement 6 kind=RELATION span=167-186 record_index=0 record_count=1
+ statement 7 kind=RELATION span=187-208 record_index=1 record_count=1
+ statement 8 kind=CLASS_DEF span=209-239 record_index=1 record_count=1
+
+[tests\usecase.md block 9] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=2 boundaries=1 relations=1 notes=0 styles=0 metadata=1 statements=6
+ node 0 id=Clerk label=Payment clerk kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=49-54 label_span=56-69 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=49-54 span=43-71
+ node 1 id=Authorize label=Authorize payment kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=74-83 label_span=85-102 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=74-83 span=74-104
+ boundary 0 id=Payment_service title=Payment service kind=PACKAGE title_format=QUOTED members=2 id_span=0-0 title_span=24-39 type_span=127-140 span=8-40
+ member 0=0
+ member 1=1
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=143-148 right_span=153-162 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=149-152 label_span=0-0 animation_span=0-0 span=143-162
+ metadata 0 target_kind=BOUNDARY target_index=0 target_name=Payment_service attributes=1 target_span=109-124 span=109-142
+ metadata attr 0 key=type value=package kind=NAME quoted=0 span=127-140
+ statement 0 kind=BOUNDARY_START span=8-40 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=43-71 record_index=0 record_count=1
+ statement 2 kind=USECASE span=74-104 record_index=1 record_count=1
+ statement 3 kind=BOUNDARY_END span=105-108 record_index=0 record_count=1
+ statement 4 kind=METADATA span=109-142 record_index=0 record_count=1
+ statement 5 kind=RELATION span=143-162 record_index=0 record_count=1
+
+[tests\usecase.md block 10] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=4 boundaries=0 relations=7 notes=0 styles=0 metadata=0 statements=11
+ node 0 id=User label=User kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-18 label_span=14-18 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-18 span=8-18
+ node 1 id=Support label=Support kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=25-32 label_span=25-32 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=25-32 span=19-32
+ node 2 id=Start label=Start kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=33-38 label_span=33-38 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=33-38 span=33-38
+ node 3 id=Finish label=Finish kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=39-45 label_span=39-45 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=39-45 span=39-45
+ relation 0 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=46-50 right_span=55-60 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=51-54 label_span=0-0 animation_span=0-0 span=46-60
+ relation 1 left=2 right=1 id=(none) kind=ASSOCIATION left_marker=ARROW right_marker=NONE minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=61-66 right_span=71-78 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=67-70 label_span=0-0 animation_span=0-0 span=61-78
+ relation 2 left=2 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=NONE minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=79-84 right_span=88-94 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=85-87 label_span=0-0 animation_span=0-0 span=79-94
+ relation 3 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=CIRCLE minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=95-99 right_span=104-109 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=100-103 label_span=0-0 animation_span=0-0 span=95-109
+ relation 4 left=2 right=1 id=(none) kind=ASSOCIATION left_marker=CIRCLE right_marker=NONE minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=110-115 right_span=120-127 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=116-119 label_span=0-0 animation_span=0-0 span=110-127
+ relation 5 left=0 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=CROSS minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=128-132 right_span=137-143 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=133-136 label_span=0-0 animation_span=0-0 span=128-143
+ relation 6 left=3 right=1 id=(none) kind=ASSOCIATION left_marker=CROSS right_marker=NONE minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=144-150 right_span=155-162 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=151-154 label_span=0-0 animation_span=0-0 span=144-162
+ statement 0 kind=ACTOR span=8-18 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=19-32 record_index=1 record_count=1
+ statement 2 kind=USECASE span=33-38 record_index=2 record_count=1
+ statement 3 kind=USECASE span=39-45 record_index=3 record_count=1
+ statement 4 kind=RELATION span=46-60 record_index=0 record_count=1
+ statement 5 kind=RELATION span=61-78 record_index=1 record_count=1
+ statement 6 kind=RELATION span=79-94 record_index=2 record_count=1
+ statement 7 kind=RELATION span=95-109 record_index=3 record_count=1
+ statement 8 kind=RELATION span=110-127 record_index=4 record_count=1
+ statement 9 kind=RELATION span=128-143 record_index=5 record_count=1
+ statement 10 kind=RELATION span=144-162 record_index=6 record_count=1
+
+[tests\usecase.md block 11] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=2 boundaries=0 relations=1 notes=0 styles=0 metadata=0 statements=3
+ node 0 id=User label=User kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-18 label_span=14-18 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-18 span=8-18
+ node 1 id=Login label=Login kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=19-24 label_span=19-24 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=19-24 span=19-24
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=QUOTED label=include account details animation_enabled=-1 animation_speed=NONE left_span=25-29 right_span=63-68 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=59-62 label_span=34-57 animation_span=0-0 span=25-68
+ statement 0 kind=ACTOR span=8-18 record_index=0 record_count=1
+ statement 1 kind=USECASE span=19-24 record_index=1 record_count=1
+ statement 2 kind=RELATION span=25-68 record_index=0 record_count=1
+
+[tests\usecase.md block 12] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=5 boundaries=0 relations=4 notes=0 styles=0 metadata=0 statements=9
+ node 0 id=Admin label=Admin kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-19 label_span=14-19 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-19 span=8-19
+ node 1 id=Person label=Person kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=26-32 label_span=26-32 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=26-32 span=20-32
+ node 2 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=33-41 label_span=33-41 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=33-41 span=33-41
+ node 3 id=Payment label=Payment kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=42-49 label_span=42-49 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=42-49 span=42-49
+ node 4 id=ApplyCoupon label=ApplyCoupon kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=50-61 label_span=50-61 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=50-61 span=50-61
+ relation 0 left=0 right=1 id=(none) kind=GENERALIZATION left_marker=NONE right_marker=GENERALIZATION minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=62-67 right_span=73-79 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=68-72 label_span=0-0 animation_span=0-0 span=62-79
+ relation 1 left=2 right=3 id=(none) kind=INCLUDE left_marker=NONE right_marker=ARROW minlen=0 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=80-88 right_span=103-110 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=89-102 label_span=0-0 animation_span=0-0 span=80-110
+ relation 2 left=4 right=2 id=(none) kind=EXTEND left_marker=NONE right_marker=ARROW minlen=0 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=111-122 right_span=136-144 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=123-135 label_span=0-0 animation_span=0-0 span=111-144
+ relation 3 left=4 right=2 id=(none) kind=GENERALIZATION left_marker=NONE right_marker=GENERALIZATION minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=145-156 right_span=162-170 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=157-161 label_span=0-0 animation_span=0-0 span=145-170
+ statement 0 kind=ACTOR span=8-19 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=20-32 record_index=1 record_count=1
+ statement 2 kind=USECASE span=33-41 record_index=2 record_count=1
+ statement 3 kind=USECASE span=42-49 record_index=3 record_count=1
+ statement 4 kind=USECASE span=50-61 record_index=4 record_count=1
+ statement 5 kind=RELATION span=62-79 record_index=0 record_count=1
+ statement 6 kind=RELATION span=80-110 record_index=1 record_count=1
+ statement 7 kind=RELATION span=111-144 record_index=2 record_count=1
+ statement 8 kind=RELATION span=145-170 record_index=3 record_count=1
+
+[tests\usecase.md block 13] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=0 relations=2 notes=0 styles=4 metadata=2 statements=10
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-22 label_span=14-22 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-22 span=8-22
+ node 1 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=23-31 label_span=23-31 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=23-31 span=23-31
+ node 2 id=Payment label=Payment kind=USECASE shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=32-39 label_span=32-39 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=32-39 span=32-39
+ relation 0 left=0 right=1 id=opens kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=2 label_format=QUOTED label=starts checkout animation_enabled=1 animation_speed=FAST left_span=40-48 right_span=81-89 id_span=49-54 left_marker_span=0-0 right_marker_span=0-0 operator_span=76-80 label_span=59-74 animation_span=258-273 span=40-89
+ relation 1 left=1 right=2 id=payment kind=INCLUDE left_marker=NONE right_marker=ARROW minlen=0 label_format=PLAIN label=(none) animation_enabled=0 animation_speed=NONE left_span=90-98 right_span=121-128 id_span=99-106 left_marker_span=0-0 right_marker_span=0-0 operator_span=107-120 label_span=0-0 animation_span=286-300 span=90-128
+ style 0 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=emphasized class_name=emphasized properties=2 target_span=138-148 class_name_span=138-148 span=129-177
+ style attr 0 key=stroke value=#d33 kind=STRING quoted=0 span=149-160
+ style attr 1 key=stroke-width value=3px kind=STRING quoted=0 span=161-177
+ style 1 kind=CLASS_ASSIGNMENT target_kind=RELATION target_index=0 target_name=opens class_name=emphasized properties=0 target_span=184-189 class_name_span=198-208 span=178-208
+ style 2 kind=CLASS_ASSIGNMENT target_kind=RELATION target_index=1 target_name=payment class_name=emphasized properties=0 target_span=190-197 class_name_span=198-208 span=178-208
+ style 3 kind=DIRECT target_kind=RELATION target_index=0 target_name=opens class_name=(none) properties=2 target_span=215-220 class_name_span=0-0 span=209-249
+ style attr 0 key=stroke value=#06c kind=STRING quoted=0 span=221-232
+ style attr 1 key=stroke-width value=4px kind=STRING quoted=0 span=233-249
+ metadata 0 target_kind=RELATION target_index=0 target_name=opens attributes=1 target_span=250-255 span=250-275
+ metadata attr 0 key=animation value=fast kind=NAME quoted=0 span=258-273
+ metadata 1 target_kind=RELATION target_index=1 target_name=payment attributes=1 target_span=276-283 span=276-302
+ metadata attr 0 key=animate value=false kind=BOOL quoted=0 span=286-300
+ statement 0 kind=ACTOR span=8-22 record_index=0 record_count=1
+ statement 1 kind=USECASE span=23-31 record_index=1 record_count=1
+ statement 2 kind=USECASE span=32-39 record_index=2 record_count=1
+ statement 3 kind=RELATION span=40-89 record_index=0 record_count=1
+ statement 4 kind=RELATION span=90-128 record_index=1 record_count=1
+ statement 5 kind=CLASS_DEF span=129-177 record_index=0 record_count=1
+ statement 6 kind=CLASS_ASSIGNMENT span=178-208 record_index=1 record_count=2
+ statement 7 kind=STYLE span=209-249 record_index=3 record_count=1
+ statement 8 kind=METADATA span=250-275 record_index=0 record_count=1
+ statement 9 kind=METADATA span=276-302 record_index=1 record_count=1
+
+[tests\usecase.md block 14] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=2 boundaries=0 relations=1 notes=2 styles=0 metadata=0 statements=5
+ node 0 id=User label=User kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=100-104 label_span=100-104 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=100-104 span=94-104
+ node 1 id=Login label=Sign in kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=105-110 label_span=112-119 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=105-110 span=105-121
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=122-126 right_span=131-136 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=127-130 label_span=0-0 animation_span=0-0 span=122-136
+ note 0 target=1 label_format=MARKDOWN label=Requires an **active session** target_span=17-22 label_span=25-55 span=8-57
+ note 1 target=0 label_format=QUOTED label=Starts the workflow target_span=67-71 label_span=73-92 span=58-93
+ statement 0 kind=NOTE span=8-57 record_index=0 record_count=1
+ statement 1 kind=NOTE span=58-93 record_index=1 record_count=1
+ statement 2 kind=ACTOR span=94-104 record_index=0 record_count=1
+ statement 3 kind=USECASE span=105-121 record_index=1 record_count=1
+ statement 4 kind=RELATION span=122-136 record_index=0 record_count=1
+
+[tests\usecase.md block 15] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=2 boundaries=0 relations=1 notes=0 styles=3 metadata=0 statements=6
+ node 0 id=Inspect label=Inspect payload kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=8-15 label_span=17-32 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=8-15 span=8-34
+ node 1 id=Payload label=Payload kind=JSON shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json={\n  "2": "second in source",\n  "1": "first after 2",\n  "enabled": true,\n  "count": 3,\n  "missing": null,\n  "colors": ["Red", "Green"],\n  "address": { "city": "Oslo" },\n  "items": [{ "name": "Book" }],\n  "emptyObject": {},\n  "emptyArray": []\n} id_span=40-47 label_span=40-47 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=48-290 first_span=40-290 span=35-297
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=298-305 right_span=310-317 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=306-309 label_span=0-0 animation_span=0-0 span=298-317
+ style 0 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=1 target_name=Payload class_name=data properties=0 target_span=40-47 class_name_span=293-297 span=35-297
+ style 1 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=data class_name=data properties=1 target_span=327-331 class_name_span=327-331 span=318-346
+ style attr 0 key=stroke value=#3572a5 kind=STRING quoted=0 span=332-346
+ style 2 kind=DIRECT target_kind=NODE target_index=1 target_name=Payload class_name=(none) properties=1 target_span=353-360 class_name_span=0-0 span=347-377
+ style attr 0 key=stroke-width value=2px kind=STRING quoted=0 span=361-377
+ statement 0 kind=USECASE span=8-34 record_index=0 record_count=1
+ statement 1 kind=CLASS_ASSIGNMENT span=35-297 record_index=0 record_count=1
+ statement 2 kind=JSON span=35-297 record_index=1 record_count=1
+ statement 3 kind=RELATION span=298-317 record_index=0 record_count=1
+ statement 4 kind=CLASS_DEF span=318-346 record_index=1 record_count=1
+ statement 5 kind=STYLE span=347-377 record_index=2 record_count=1
+
+[tests\usecase.md block 16] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=4 boundaries=1 relations=3 notes=0 styles=14 metadata=0 statements=18
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-22 label_span=14-22 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-22 span=8-33
+ node 1 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=34-42 label_span=44-52 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=34-42 span=34-65
+ node 2 id=Profile label=Edit profile kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=91-98 label_span=99-111 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=91-98 span=91-112
+ node 3 id=Session label=Session kind=JSON shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json={ "active": true } id_span=122-129 label_span=122-129 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=130-148 first_span=122-148 span=117-155
+ boundary 0 id=Account title=Account kind=RECT title_format=PLAIN members=1 id_span=81-88 title_span=81-88 type_span=0-0 span=66-88
+ member 0=2
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=156-164 right_span=169-177 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=165-168 label_span=0-0 animation_span=0-0 span=156-177
+ relation 1 left=1 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=178-186 right_span=191-198 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=187-190 label_span=0-0 animation_span=0-0 span=178-198
+ relation 2 left=2 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=199-206 right_span=211-218 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=207-210 label_span=0-0 animation_span=0-0 span=199-218
+ style 0 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=0 target_name=Customer class_name=external properties=0 target_span=14-22 class_name_span=25-33 span=8-33
+ style 1 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=1 target_name=Checkout class_name=critical properties=0 target_span=34-42 class_name_span=57-65 span=34-65
+ style 2 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=3 target_name=Session class_name=data properties=0 target_span=122-129 class_name_span=151-155 span=117-155
+ style 3 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=default class_name=default properties=1 target_span=228-235 class_name_span=228-235 span=219-250
+ style attr 0 key=stroke value=#7f8ea3 kind=STRING quoted=0 span=236-250
+ style 4 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=external class_name=external properties=1 target_span=260-268 class_name_span=260-268 span=251-294
+ style attr 0 key=stroke-width value=3px kind=STRING quoted=0 span=278-294
+ style 5 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=critical class_name=critical properties=1 target_span=269-277 class_name_span=269-277 span=251-294
+ style attr 0 key=stroke-width value=3px kind=STRING quoted=0 span=278-294
+ style 6 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=0 target_name=Customer class_name=external properties=0 target_span=301-309 class_name_span=319-327 span=295-336
+ style 7 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=0 target_name=Customer class_name=critical properties=0 target_span=301-309 class_name_span=328-336 span=295-336
+ style 8 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=1 target_name=Checkout class_name=external properties=0 target_span=310-318 class_name_span=319-327 span=295-336
+ style 9 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=1 target_name=Checkout class_name=critical properties=0 target_span=310-318 class_name_span=328-336 span=295-336
+ style 10 kind=CLASS_ASSIGNMENT target_kind=BOUNDARY target_index=0 target_name=Account class_name=data properties=0 target_span=343-350 class_name_span=359-363 span=337-363
+ style 11 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=3 target_name=Session class_name=data properties=0 target_span=351-358 class_name_span=359-363 span=337-363
+ style 12 kind=DIRECT target_kind=NODE target_index=1 target_name=Checkout class_name=(none) properties=2 target_span=370-378 class_name_span=0-0 span=364-407
+ style attr 0 key=stroke value=#c33 kind=STRING quoted=0 span=379-390
+ style attr 1 key=stroke-width value=4px kind=STRING quoted=0 span=391-407
+ style 13 kind=DIRECT target_kind=BOUNDARY target_index=0 target_name=Account class_name=(none) properties=1 target_span=414-421 class_name_span=0-0 span=408-436
+ style attr 0 key=stroke value=#536878 kind=STRING quoted=0 span=422-436
+ statement 0 kind=CLASS_ASSIGNMENT span=8-33 record_index=0 record_count=1
+ statement 1 kind=ACTOR span=8-33 record_index=0 record_count=1
+ statement 2 kind=CLASS_ASSIGNMENT span=34-65 record_index=1 record_count=1
+ statement 3 kind=USECASE span=34-65 record_index=1 record_count=1
+ statement 4 kind=BOUNDARY_START span=66-88 record_index=0 record_count=1
+ statement 5 kind=USECASE span=91-112 record_index=2 record_count=1
+ statement 6 kind=BOUNDARY_END span=113-116 record_index=0 record_count=1
+ statement 7 kind=CLASS_ASSIGNMENT span=117-155 record_index=2 record_count=1
+ statement 8 kind=JSON span=117-155 record_index=3 record_count=1
+ statement 9 kind=RELATION span=156-177 record_index=0 record_count=1
+ statement 10 kind=RELATION span=178-198 record_index=1 record_count=1
+ statement 11 kind=RELATION span=199-218 record_index=2 record_count=1
+ statement 12 kind=CLASS_DEF span=219-250 record_index=3 record_count=1
+ statement 13 kind=CLASS_DEF span=251-294 record_index=4 record_count=2
+ statement 14 kind=CLASS_ASSIGNMENT span=295-336 record_index=6 record_count=4
+ statement 15 kind=CLASS_ASSIGNMENT span=337-363 record_index=10 record_count=2
+ statement 16 kind=STYLE span=364-407 record_index=12 record_count=1
+ statement 17 kind=STYLE span=408-436 record_index=13 record_count=1
+
+[tests\usecase.md block 17] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=---\nconfig:\n  theme: redux-color\n---\n title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-37 header_span=37-44
+ usecase direction=LR direction_span=55-57 nodes=3 boundaries=2 relations=3 notes=0 styles=0 metadata=0 statements=11
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=64-72 label_span=64-72 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=64-72 span=58-72
+ node 1 id=Browse label=Browse catalogue kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=100-106 label_span=108-124 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=100-106 span=100-126
+ node 2 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=1 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=156-164 label_span=166-174 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=156-164 span=156-176
+ boundary 0 id=Catalogue title=Catalogue kind=RECT title_format=PLAIN members=1 id_span=88-97 title_span=88-97 type_span=0-0 span=73-97
+ member 0=1
+ boundary 1 id=Payment title=Payment kind=RECT title_format=PLAIN members=1 id_span=146-153 title_span=146-153 type_span=0-0 span=131-153
+ member 0=2
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=181-189 right_span=194-200 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=190-193 label_span=0-0 animation_span=0-0 span=181-200
+ relation 1 left=1 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=201-207 right_span=212-220 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=208-211 label_span=0-0 animation_span=0-0 span=201-220
+ relation 2 left=2 right=1 id=(none) kind=INCLUDE left_marker=NONE right_marker=ARROW minlen=0 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=221-229 right_span=244-250 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=230-243 label_span=0-0 animation_span=0-0 span=221-250
+ statement 0 kind=DIRECTION span=45-57 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACTOR span=58-72 record_index=0 record_count=1
+ statement 2 kind=BOUNDARY_START span=73-97 record_index=0 record_count=1
+ statement 3 kind=USECASE span=100-126 record_index=1 record_count=1
+ statement 4 kind=BOUNDARY_END span=127-130 record_index=0 record_count=1
+ statement 5 kind=BOUNDARY_START span=131-153 record_index=1 record_count=1
+ statement 6 kind=USECASE span=156-176 record_index=2 record_count=1
+ statement 7 kind=BOUNDARY_END span=177-180 record_index=1 record_count=1
+ statement 8 kind=RELATION span=181-200 record_index=0 record_count=1
+ statement 9 kind=RELATION span=201-220 record_index=1 record_count=1
+ statement 10 kind=RELATION span=221-250 record_index=2 record_count=1
+
+[tests\usecase.md block 18] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=---\nconfig:\n  theme: redux-color\n  usecase:\n    colorScheme: rotate\n---\n title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-72 header_span=72-79
+ usecase direction=LR direction_span=90-92 nodes=4 boundaries=0 relations=3 notes=0 styles=0 metadata=0 statements=8
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=99-107 label_span=99-107 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=99-107 span=93-107
+ node 1 id=Auditor label=Auditor kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=114-121 label_span=114-121 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=114-121 span=108-121
+ node 2 id=Browse label=Browse catalogue kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=122-128 label_span=130-146 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=122-128 span=122-148
+ node 3 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=149-157 label_span=159-167 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=149-157 span=149-169
+ relation 0 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=170-178 right_span=183-189 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=179-182 label_span=0-0 animation_span=0-0 span=170-189
+ relation 1 left=2 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=190-196 right_span=201-209 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=197-200 label_span=0-0 animation_span=0-0 span=190-209
+ relation 2 left=1 right=3 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=210-217 right_span=222-230 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=218-221 label_span=0-0 animation_span=0-0 span=210-230
+ statement 0 kind=DIRECTION span=80-92 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACTOR span=93-107 record_index=0 record_count=1
+ statement 2 kind=ACTOR span=108-121 record_index=1 record_count=1
+ statement 3 kind=USECASE span=122-148 record_index=2 record_count=1
+ statement 4 kind=USECASE span=149-169 record_index=3 record_count=1
+ statement 5 kind=RELATION span=170-189 record_index=0 record_count=1
+ statement 6 kind=RELATION span=190-209 record_index=1 record_count=1
+ statement 7 kind=RELATION span=210-230 record_index=2 record_count=1
+
+[tests\usecase.md block 19] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=---\nconfig:\n  usecase:\n    actorFontSize: 16\n    actorFontFamily: Arial\n    actorFontWeight: bold\n    usecaseFontSize: 14\n    usecaseFontFamily: Georgia\n    usecaseFontWeight: normal\n    nodeSpacing: 60\n    rankSpacing: 70\n    diagramPadding: 24\n    colorScheme: role\n    useMaxWidth: false\n---\n title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-295 header_span=295-302
+ usecase direction=LR direction_span=313-315 nodes=2 boundaries=0 relations=1 notes=0 styles=0 metadata=0 statements=4
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=322-330 label_span=322-330 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=322-330 span=316-330
+ node 1 id=Browse label=Browse catalog kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=331-337 label_span=339-353 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=331-337 span=331-355
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=356-364 right_span=369-375 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=365-368 label_span=0-0 animation_span=0-0 span=356-375
+ statement 0 kind=DIRECTION span=303-315 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACTOR span=316-330 record_index=0 record_count=1
+ statement 2 kind=USECASE span=331-355 record_index=1 record_count=1
+ statement 3 kind=RELATION span=356-375 record_index=0 record_count=1
+
+[tests\usecase.md block 20] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=Account access use cases acc_descr=\n  A customer signs in and can reset a password.\n  The diagram names the actor, use cases, and associations.\n frontmatter=(none) title_span=0-0 acc_title_span=18-42 acc_descr_span=53-162 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=0 relations=2 notes=0 styles=0 metadata=0 statements=7
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=170-178 label_span=170-178 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=170-178 span=164-178
+ node 1 id=SignIn label=Sign in kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=179-185 label_span=187-194 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=179-185 span=179-196
+ node 2 id=Reset label=Reset password kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=197-202 label_span=204-218 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=197-202 span=197-220
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=221-229 right_span=234-240 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=230-233 label_span=0-0 animation_span=0-0 span=221-240
+ relation 1 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=241-249 right_span=254-259 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=250-253 label_span=0-0 animation_span=0-0 span=241-259
+ statement 0 kind=ACC_TITLE span=8-42 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACC_DESCR span=43-163 record_index=18446744073709551615 record_count=0
+ statement 2 kind=ACTOR span=164-178 record_index=0 record_count=1
+ statement 3 kind=USECASE span=179-196 record_index=1 record_count=1
+ statement 4 kind=USECASE span=197-220 record_index=2 record_count=1
+ statement 5 kind=RELATION span=221-240 record_index=0 record_count=1
+ statement 6 kind=RELATION span=241-259 record_index=1 record_count=1
+
+[tests\usecase.md block 21] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=Online ordering use cases acc_descr=\n  A customer places an order through the storefront.\n  Staff review the order and inspect its data.\n frontmatter=(none) title_span=0-0 acc_title_span=31-56 acc_descr_span=67-168 frontmatter_span=0-0 header_span=0-7
+ usecase direction=LR direction_span=18-20 nodes=7 boundaries=1 relations=5 notes=1 styles=7 metadata=1 statements=26
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=176-184 label_span=186-194 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=176-184 span=170-196
+ node 1 id=Staff label=Order staff kind=ACTOR shape=ELLIPSE actor=HOLLOW label_format=QUOTED boundary=18446744073709551615 explicit=1 business=1 icon=(none) stereotype=Employee json=(none) id_span=203-208 label_span=210-221 type_span=226-238 icon_span=0-0 business_span=240-254 stereotype_span=259-267 json_span=0-0 first_span=203-208 span=197-269
+ node 2 id=Browse label=Browse products kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=342-348 label_span=350-365 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=342-348 span=342-367
+ node 3 id=Checkout label=Checkout kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=Core json=(none) id_span=370-378 label_span=380-388 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=393-397 json_span=0-0 first_span=370-378 span=370-410
+ node 4 id=Payment label=Process payment kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=413-420 label_span=422-437 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=413-420 span=413-439
+ node 5 id=Review label=Review order kind=USECASE shape=RECT actor=NORMAL label_format=PLAIN boundary=0 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=442-448 label_span=449-461 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=442-448 span=442-462
+ node 6 id=OrderData label=OrderData kind=JSON shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json={\n  "status": "pending",\n  "items": [{ "name": "Book", "quantity": 1 }],\n  "total": 29.95\n} id_span=472-481 label_span=472-481 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=482-573 first_span=472-573 span=467-580
+ boundary 0 id=ordering title=Ordering System kind=PACKAGE title_format=QUOTED members=4 id_span=285-293 title_span=295-310 type_span=315-328 span=270-339
+ member 0=2
+ member 1=3
+ member 2=4
+ member 3=5
+ relation 0 left=0 right=3 id=starts kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=2 label_format=QUOTED label=places order animation_enabled=1 animation_speed=FAST left_span=641-649 right_span=680-688 id_span=650-656 left_marker_span=0-0 right_marker_span=0-0 operator_span=675-679 label_span=661-673 animation_span=916-931 span=641-688
+ relation 1 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=689-697 right_span=702-708 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=698-701 label_span=0-0 animation_span=0-0 span=689-708
+ relation 2 left=3 right=4 id=pays kind=INCLUDE left_marker=NONE right_marker=ARROW minlen=0 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=709-717 right_span=737-744 id_span=718-722 left_marker_span=0-0 right_marker_span=0-0 operator_span=723-736 label_span=0-0 animation_span=0-0 span=709-744
+ relation 3 left=1 right=5 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=745-750 right_span=755-761 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=751-754 label_span=0-0 animation_span=0-0 span=745-761
+ relation 4 left=5 right=6 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=762-768 right_span=773-782 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=769-772 label_span=0-0 animation_span=0-0 span=762-782
+ note 0 target=3 label_format=MARKDOWN label=Validates the **cart** before payment target_span=590-598 label_span=601-638 span=581-640
+ style 0 kind=CLASS_ASSIGNMENT target_kind=BOUNDARY target_index=0 target_name=ordering class_name=system properties=0 target_span=285-293 class_name_span=333-339 span=270-339
+ style 1 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=3 target_name=Checkout class_name=critical properties=0 target_span=370-378 class_name_span=402-410 span=370-410
+ style 2 kind=CLASS_ASSIGNMENT target_kind=NODE target_index=6 target_name=OrderData class_name=data properties=0 target_span=472-481 class_name_span=576-580 span=467-580
+ style 3 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=system class_name=system properties=2 target_span=792-798 class_name_span=792-798 span=783-830
+ style attr 0 key=stroke value=#c8a02a kind=STRING quoted=0 span=799-813
+ style attr 1 key=stroke-width value=2px kind=STRING quoted=0 span=814-830
+ style 4 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=critical class_name=critical properties=2 target_span=840-848 class_name_span=840-848 span=831-877
+ style attr 0 key=stroke value=#c33 kind=STRING quoted=0 span=849-860
+ style attr 1 key=stroke-width value=3px kind=STRING quoted=0 span=861-877
+ style 5 kind=CLASS_DEF target_kind=NODE target_index=18446744073709551615 target_name=data class_name=data properties=1 target_span=887-891 class_name_span=887-891 span=878-906
+ style attr 0 key=stroke value=#3572a5 kind=STRING quoted=0 span=892-906
+ style 6 kind=DIRECT target_kind=RELATION target_index=2 target_name=pays class_name=(none) properties=2 target_span=940-944 class_name_span=0-0 span=934-976
+ style attr 0 key=stroke value=#6b46c1 kind=STRING quoted=0 span=945-959
+ style attr 1 key=stroke-width value=2px kind=STRING quoted=0 span=960-976
+ metadata 0 target_kind=RELATION target_index=0 target_name=starts attributes=1 target_span=907-913 span=907-933
+ metadata attr 0 key=animation value=fast kind=NAME quoted=0 span=916-931
+ statement 0 kind=DIRECTION span=8-20 record_index=18446744073709551615 record_count=0
+ statement 1 kind=ACC_TITLE span=21-56 record_index=18446744073709551615 record_count=0
+ statement 2 kind=ACC_DESCR span=57-169 record_index=18446744073709551615 record_count=0
+ statement 3 kind=ACTOR span=170-196 record_index=0 record_count=1
+ statement 4 kind=ACTOR span=197-269 record_index=1 record_count=1
+ statement 5 kind=CLASS_ASSIGNMENT span=270-339 record_index=0 record_count=1
+ statement 6 kind=BOUNDARY_START span=270-339 record_index=0 record_count=1
+ statement 7 kind=USECASE span=342-367 record_index=2 record_count=1
+ statement 8 kind=CLASS_ASSIGNMENT span=370-410 record_index=1 record_count=1
+ statement 9 kind=USECASE span=370-410 record_index=3 record_count=1
+ statement 10 kind=USECASE span=413-439 record_index=4 record_count=1
+ statement 11 kind=USECASE span=442-462 record_index=5 record_count=1
+ statement 12 kind=BOUNDARY_END span=463-466 record_index=0 record_count=1
+ statement 13 kind=CLASS_ASSIGNMENT span=467-580 record_index=2 record_count=1
+ statement 14 kind=JSON span=467-580 record_index=6 record_count=1
+ statement 15 kind=NOTE span=581-640 record_index=0 record_count=1
+ statement 16 kind=RELATION span=641-688 record_index=0 record_count=1
+ statement 17 kind=RELATION span=689-708 record_index=1 record_count=1
+ statement 18 kind=RELATION span=709-744 record_index=2 record_count=1
+ statement 19 kind=RELATION span=745-761 record_index=3 record_count=1
+ statement 20 kind=RELATION span=762-782 record_index=4 record_count=1
+ statement 21 kind=CLASS_DEF span=783-830 record_index=3 record_count=1
+ statement 22 kind=CLASS_DEF span=831-877 record_index=4 record_count=1
+ statement 23 kind=CLASS_DEF span=878-906 record_index=5 record_count=1
+ statement 24 kind=METADATA span=907-933 record_index=0 record_count=1
+ statement 25 kind=STYLE span=934-976 record_index=6 record_count=1
+
+[tests\usecase.md block 22] status=OK
+ kind=USECASE
+ meta title=(none) acc_title=(none) acc_descr=(none) frontmatter=(none) title_span=0-0 acc_title_span=0-0 acc_descr_span=0-0 frontmatter_span=0-0 header_span=0-7
+ usecase direction=TB direction_span=0-0 nodes=3 boundaries=0 relations=2 notes=0 styles=0 metadata=0 statements=5
+ node 0 id=Customer label=Customer kind=ACTOR shape=ELLIPSE actor=NORMAL label_format=PLAIN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=14-22 label_span=14-22 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=14-22 span=8-22
+ node 1 id=Reset label=Reset\npassword kind=USECASE shape=ELLIPSE actor=NORMAL label_format=MARKDOWN boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=23-28 label_span=31-45 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=23-28 span=23-48
+ node 2 id=Refund label=Refund #40;partial#41; kind=USECASE shape=ELLIPSE actor=NORMAL label_format=QUOTED boundary=18446744073709551615 explicit=1 business=0 icon=(none) stereotype=(none) json=(none) id_span=49-55 label_span=57-79 type_span=0-0 icon_span=0-0 business_span=0-0 stereotype_span=0-0 json_span=0-0 first_span=49-55 span=49-81
+ relation 0 left=0 right=1 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=82-90 right_span=95-100 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=91-94 label_span=0-0 animation_span=0-0 span=82-100
+ relation 1 left=0 right=2 id=(none) kind=ASSOCIATION left_marker=NONE right_marker=ARROW minlen=1 label_format=PLAIN label=(none) animation_enabled=-1 animation_speed=NONE left_span=101-109 right_span=114-120 id_span=0-0 left_marker_span=0-0 right_marker_span=0-0 operator_span=110-113 label_span=0-0 animation_span=0-0 span=101-120
+ statement 0 kind=ACTOR span=8-22 record_index=0 record_count=1
+ statement 1 kind=USECASE span=23-48 record_index=1 record_count=1
+ statement 2 kind=USECASE span=49-81 record_index=2 record_count=1
+ statement 3 kind=RELATION span=82-100 record_index=0 record_count=1
+ statement 4 kind=RELATION span=101-120 record_index=1 record_count=1

@@ -1,3 +1,4 @@
+/* uc_review_fix_part10b */
 #ifndef MERMAID_PARSER_H
 #define MERMAID_PARSER_H
 
@@ -205,7 +206,8 @@ typedef enum {
     MMD_DIAGRAM_PIE,
     MMD_DIAGRAM_TREEMAP,
     MMD_DIAGRAM_CLASS,
-    MMD_DIAGRAM_ER
+    MMD_DIAGRAM_ER,
+    MMD_DIAGRAM_USECASE
 } MmdDiagramKind;
 
 typedef enum {
@@ -881,6 +883,209 @@ typedef struct {
 
 const MmdErDiagram *mmd_diagram_er(const MmdDiagram *diagram);
 
+#define MMD_MAX_USECASE_NODES 512u
+#define MMD_MAX_USECASE_BOUNDARIES 512u
+#define MMD_MAX_USECASE_RELATIONS 2048u
+#define MMD_MAX_USECASE_NOTES 2048u
+#define MMD_MAX_USECASE_STYLE_RECORDS 2048u
+#define MMD_MAX_USECASE_METADATA 2048u
+#define MMD_MAX_USECASE_STATEMENTS MMD_MAX_INPUT_BYTES
+
+typedef enum {
+    MMD_USECASE_NODE_ACTOR,
+    MMD_USECASE_NODE_USECASE,
+    MMD_USECASE_NODE_JSON
+} MmdUsecaseNodeKind;
+
+typedef enum {
+    MMD_USECASE_SHAPE_ELLIPSE,
+    MMD_USECASE_SHAPE_RECT
+} MmdUsecaseShape;
+
+typedef enum {
+    MMD_USECASE_ACTOR_NORMAL,
+    MMD_USECASE_ACTOR_HOLLOW,
+    MMD_USECASE_ACTOR_AWESOME,
+    MMD_USECASE_ACTOR_ICON
+} MmdUsecaseActorKind;
+
+typedef enum {
+    MMD_USECASE_BOUNDARY_RECT,
+    MMD_USECASE_BOUNDARY_PACKAGE
+} MmdUsecaseBoundaryKind;
+
+typedef enum {
+    MMD_USECASE_RELATION_ASSOCIATION,
+    MMD_USECASE_RELATION_INCLUDE,
+    MMD_USECASE_RELATION_EXTEND,
+    MMD_USECASE_RELATION_GENERALIZATION
+} MmdUsecaseRelationKind;
+
+typedef enum {
+    MMD_USECASE_MARKER_NONE,
+    MMD_USECASE_MARKER_ARROW,
+    MMD_USECASE_MARKER_CIRCLE,
+    MMD_USECASE_MARKER_CROSS,
+    MMD_USECASE_MARKER_GENERALIZATION
+} MmdUsecaseMarker;
+
+typedef enum {
+    MMD_USECASE_ANIMATION_NONE,
+    MMD_USECASE_ANIMATION_FAST,
+    MMD_USECASE_ANIMATION_SLOW
+} MmdUsecaseAnimationSpeed;
+
+typedef enum {
+    MMD_USECASE_TARGET_NODE,
+    MMD_USECASE_TARGET_BOUNDARY,
+    MMD_USECASE_TARGET_RELATION
+} MmdUsecaseTargetKind;
+
+typedef enum {
+    MMD_USECASE_STYLE_CLASS_DEF,
+    MMD_USECASE_STYLE_CLASS_ASSIGNMENT,
+    MMD_USECASE_STYLE_DIRECT
+} MmdUsecaseStyleKind;
+
+typedef enum {
+    MMD_USECASE_STATEMENT_BLANK,
+    MMD_USECASE_STATEMENT_COMMENT,
+    MMD_USECASE_STATEMENT_DIRECTION,
+    MMD_USECASE_STATEMENT_ACC_TITLE,
+    MMD_USECASE_STATEMENT_ACC_DESCR,
+    MMD_USECASE_STATEMENT_ACTOR,
+    MMD_USECASE_STATEMENT_USECASE,
+    MMD_USECASE_STATEMENT_BOUNDARY_START,
+    MMD_USECASE_STATEMENT_BOUNDARY_END,
+    MMD_USECASE_STATEMENT_RELATION,
+    MMD_USECASE_STATEMENT_NOTE,
+    MMD_USECASE_STATEMENT_JSON,
+    MMD_USECASE_STATEMENT_CLASS_DEF,
+    MMD_USECASE_STATEMENT_CLASS_ASSIGNMENT,
+    MMD_USECASE_STATEMENT_STYLE,
+    MMD_USECASE_STATEMENT_METADATA
+} MmdUsecaseStatementKind;
+
+typedef struct {
+    const char *id;
+    MmdSpan id_span;
+    const char *label;
+    MmdLabelFormat label_format;
+    MmdSpan label_span;
+    MmdUsecaseNodeKind kind;
+    MmdUsecaseShape shape;
+    MmdUsecaseActorKind actor_kind;
+    MmdSpan type_span;
+    const char *icon;
+    MmdSpan icon_span;
+    int business;
+    MmdSpan business_span;
+    const char *stereotype;
+    MmdSpan stereotype_span;
+    size_t boundary;
+    int is_explicit;
+    const char *json;
+    MmdSpan json_span;
+    MmdSpan first_span;
+    MmdSpan span;
+} MmdUsecaseNode;
+
+typedef struct {
+    const char *id;
+    MmdSpan id_span;
+    const char *title;
+    MmdLabelFormat title_format;
+    MmdSpan title_span;
+    MmdUsecaseBoundaryKind kind;
+    MmdSpan type_span;
+    const size_t *members;
+    size_t member_count;
+    MmdSpan span;
+} MmdUsecaseBoundary;
+
+typedef struct {
+    size_t left;
+    size_t right;
+    MmdSpan left_span;
+    MmdSpan right_span;
+    const char *id;
+    MmdSpan id_span;
+    MmdUsecaseRelationKind kind;
+    MmdUsecaseMarker left_marker;
+    MmdUsecaseMarker right_marker;
+    MmdSpan left_marker_span;
+    MmdSpan right_marker_span;
+    size_t minlen;
+    MmdSpan operator_span;
+    const char *label;
+    MmdLabelFormat label_format;
+    MmdSpan label_span;
+    int animation_enabled;
+    MmdUsecaseAnimationSpeed animation_speed;
+    MmdSpan animation_span;
+    MmdSpan span;
+} MmdUsecaseRelation;
+
+typedef struct {
+    size_t target;
+    MmdSpan target_span;
+    const char *label;
+    MmdLabelFormat label_format;
+    MmdSpan label_span;
+    MmdSpan span;
+} MmdUsecaseNote;
+
+typedef struct {
+    MmdUsecaseStyleKind kind;
+    MmdUsecaseTargetKind target_kind;
+    size_t target_index;
+    const char *target_name;
+    MmdSpan target_span;
+    const char *class_name;
+    MmdSpan class_name_span;
+    const MmdAttribute *properties;
+    size_t property_count;
+    MmdSpan span;
+} MmdUsecaseStyleRecord;
+
+typedef struct {
+    const char *target_name;
+    MmdSpan target_span;
+    MmdUsecaseTargetKind target_kind;
+    size_t target_index;
+    const MmdAttribute *attributes;
+    size_t attribute_count;
+    MmdSpan span;
+} MmdUsecaseMetadataRecord;
+
+typedef struct {
+    MmdUsecaseStatementKind kind;
+    MmdSpan span;
+    size_t record_index;
+    size_t record_count;
+} MmdUsecaseStatement;
+
+typedef struct {
+    MmdChartMeta meta;
+    MmdDirection direction;
+    MmdSpan direction_span;
+    const MmdUsecaseNode *nodes;
+    size_t node_count;
+    const MmdUsecaseBoundary *boundaries;
+    size_t boundary_count;
+    const MmdUsecaseRelation *relations;
+    size_t relation_count;
+    const MmdUsecaseNote *notes;
+    size_t note_count;
+    const MmdUsecaseStyleRecord *styles;
+    size_t style_count;
+    const MmdUsecaseMetadataRecord *metadata;
+    size_t metadata_count;
+    const MmdUsecaseStatement *statements;
+    size_t statement_count;
+} MmdUsecaseDiagram;
+
+const MmdUsecaseDiagram *mmd_diagram_usecase(const MmdDiagram *diagram);
 MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnostic *diagnostic);
 void mmd_graph_free(MmdGraph *graph);
 

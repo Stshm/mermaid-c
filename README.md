@@ -8,15 +8,15 @@ Run from the repository root with GCC or a compatible C compiler. On Windows wit
 
 ```sh
 mkdir -p build
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c test_mermaid_parser.c -lm -o build/test_mermaid_parser
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c mermaid_usecase.c test_mermaid_parser.c -lm -o build/test_mermaid_parser
 ./build/test_mermaid_parser
 ```
 
 To print the parsed contents of Mermaid code blocks in Markdown fixtures:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c viewer.c viewer_state.c viewer_charts.c viewer_class_er.c -lm -o build/viewer
-./build/viewer tests/flowchart*.md tests/sequence*.md tests/stateDiagram.md tests/gantt.md tests/pie_and_xy_chart.md tests/class.md tests/entityRelationship.md
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c mermaid_usecase.c viewer.c viewer_state.c viewer_charts.c viewer_class_er.c viewer_usecase.c -lm -o build/viewer
+./build/viewer tests/flowchart*.md tests/sequence*.md tests/stateDiagram.md tests/gantt.md tests/pie_and_xy_chart.md tests/class.md tests/entityRelationship.md tests/usecase.md
 ```
 
 ## Verification commands
@@ -24,14 +24,14 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c
 Run the public API regression tests:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c test_mermaid_parser.c -lm -o build/test_mermaid_parser
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c mermaid_usecase.c test_mermaid_parser.c -lm -o build/test_mermaid_parser
 ./build/test_mermaid_parser
 ```
 
 Run allocation-failure injection tests:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c test_mmd_alloc.c -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free,--wrap=strdup -lm -o build/test_mmd_alloc
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c mermaid_usecase.c test_mmd_alloc.c -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free,--wrap=strdup -lm -o build/test_mmd_alloc
 ./build/test_mmd_alloc
 ```
 
@@ -46,7 +46,7 @@ On Windows, use `build\viewer.exe` and `node.exe` from the configured tools dire
 For sanitizer runs on Linux:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c test_mermaid_parser.c -lm -o build/test_mermaid_parser_sanitized
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer mermaid_parser.c mermaid_sequence.c mermaid_state.c mermaid_chart_common.c mermaid_gantt.c mermaid_pie.c mermaid_xy.c mermaid_class.c mermaid_er.c mermaid_usecase.c test_mermaid_parser.c -lm -o build/test_mermaid_parser_sanitized
 ./build/test_mermaid_parser_sanitized
 ```
 

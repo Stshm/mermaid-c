@@ -3108,6 +3108,7 @@ struct MmdDiagram {
     MmdXYChart *xy;
     MmdClassDiagram *class_diagram;
     MmdErDiagram *er_diagram;
+    MmdUsecaseDiagram *usecase;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
@@ -3123,6 +3124,9 @@ void mmd_class_free(MmdClassDiagram *class_diagram);
 MmdStatus mmd_er_parse(const char *utf8, size_t length, size_t header_pos,
                        MmdErDiagram **out, MmdDiagnostic *diag);
 void mmd_er_free(MmdErDiagram *er_diagram);
+MmdStatus mmd_usecase_parse(const char *utf8, size_t length, size_t header_pos,
+                            MmdUsecaseDiagram **out, MmdDiagnostic *diag);
+void mmd_usecase_free(MmdUsecaseDiagram *usecase);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
 
     if (out) *out = NULL;
@@ -3170,6 +3174,7 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     if (known_diagram_header_at(&p, p.pos, "classDiagram-v2")) { if (diag) { diag->span.begin = p.pos; diag->span.end = line_end_at(&p, p.pos); diag->message = "unsupported diagram type"; } free_parser(&p); return MMD_UNSUPPORTED; }
     if (known_diagram_header_at(&p, p.pos, "classDiagram")) { MmdClassDiagram *class_diagram = NULL; st = mmd_class_parse(utf8, length, p.pos, &class_diagram, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (class_diagram->meta.frontmatter) free((void *)class_diagram->meta.frontmatter); class_diagram->meta.frontmatter = p.frontmatter; class_diagram->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_class_free(class_diagram); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_CLASS; d->class_diagram = class_diagram; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "erDiagram")) { MmdErDiagram *er_diagram = NULL; st = mmd_er_parse(utf8, length, p.pos, &er_diagram, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (er_diagram->meta.frontmatter) free((void *)er_diagram->meta.frontmatter); er_diagram->meta.frontmatter = p.frontmatter; er_diagram->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_er_free(er_diagram); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_ER; d->er_diagram = er_diagram; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "usecase-beta") || known_diagram_header_at(&p, p.pos, "usecase")) { MmdUsecaseDiagram *usecase = NULL; st = mmd_usecase_parse(utf8, length, p.pos, &usecase, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (usecase->meta.frontmatter) free((void *)usecase->meta.frontmatter); usecase->meta.frontmatter = p.frontmatter; usecase->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_usecase_free(usecase); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_USECASE; d->usecase = usecase; *out = d; return MMD_OK; }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) { MmdSequence *seq = NULL; st = mmd_sequence_parse(utf8, length, p.pos, &seq, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_sequence_free(seq); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_SEQUENCE; d->sequence = seq; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "stateDiagram")) { MmdStateDiagram *state = NULL; st = mmd_state_parse(utf8, length, p.pos, &state, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_state_free(state); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_STATE; d->state = state; *out = d; return MMD_OK; }
@@ -3224,6 +3229,11 @@ const MmdErDiagram *mmd_diagram_er(const MmdDiagram *diagram) {
     return diagram->er_diagram;
 }
 
+const MmdUsecaseDiagram *mmd_diagram_usecase(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_USECASE) return NULL;
+    return diagram->usecase;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
@@ -3234,5 +3244,6 @@ void mmd_diagram_free(MmdDiagram *diagram) {
     else if (diagram->kind == MMD_DIAGRAM_XY) mmd_xy_free(diagram->xy);
     else if (diagram->kind == MMD_DIAGRAM_CLASS) mmd_class_free(diagram->class_diagram);
     else if (diagram->kind == MMD_DIAGRAM_ER) mmd_er_free(diagram->er_diagram);
+    else if (diagram->kind == MMD_DIAGRAM_USECASE) mmd_usecase_free(diagram->usecase);
     free(diagram);
 }

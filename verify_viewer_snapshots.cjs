@@ -2,6 +2,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const args = process.argv.slice(2);
 const update = args.includes('--update');
+const updateUsecase = args.includes('--update-usecase');
 const useActual = args.includes('--use-actual');
 const selfTest = args.includes('--self-test');
 const viewer = args.find(a => !a.startsWith('--')) || 'build/viewer.exe';
@@ -118,6 +119,30 @@ if (update) {
   }
   if (!cmp(classOut, expectedNew, 'class_er')) process.exitCode = 1;
 }
+const usecaseFiles = ['tests/usecase.md'];
+let usecaseOut;
+if (useActual) {
+  usecaseOut = fs.readFileSync('build/viewer_usecase_actual.txt');
+} else {
+  usecaseOut = run(viewer, usecaseFiles);
+  fs.writeFileSync('build/viewer_usecase_actual.txt', usecaseOut);
+}
+const usecaseCount = countBlocks(norm(usecaseOut));
+const expectedUsecasePath = 'tests/expected_viewer_usecase.txt';
+if (updateUsecase) {
+  fs.writeFileSync(expectedUsecasePath, norm(usecaseOut));
+  log('UPDATED ' + expectedUsecasePath + ' blocks ' + usecaseCount);
+} else {
+  const expectedUsecase = fs.readFileSync(expectedUsecasePath);
+  const expectedUsecaseCount = countBlocks(norm(expectedUsecase));
+  log('COUNT usecase ' + usecaseCount + ' expected ' + expectedUsecaseCount);
+  if (usecaseCount !== 22 || expectedUsecaseCount !== 22) {
+    log('COUNT_FAIL usecase ' + usecaseCount + ' ' + expectedUsecaseCount);
+    process.exitCode = 1;
+  }
+  if (!cmp(usecaseOut, expectedUsecase, 'usecase')) process.exitCode = 1;
+}
+
 let existingOut;
 if (useActual) {
   existingOut = fs.readFileSync('build/viewer_existing_actual.txt');
