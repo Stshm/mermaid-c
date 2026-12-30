@@ -3,6 +3,7 @@ const fs = require('fs');
 const args = process.argv.slice(2);
 const update = args.includes('--update');
 const updateUsecase = args.includes('--update-usecase');
+const updateTreemap = args.includes('--update-treemap');
 const useActual = args.includes('--use-actual');
 const selfTest = args.includes('--self-test');
 const viewer = args.find(a => !a.startsWith('--')) || 'build/viewer.exe';
@@ -141,6 +142,31 @@ if (updateUsecase) {
     process.exitCode = 1;
   }
   if (!cmp(usecaseOut, expectedUsecase, 'usecase')) process.exitCode = 1;
+}
+
+
+const treeFiles = ['tests/treemap_treeview.md'];
+let treeOut;
+if (useActual) {
+  treeOut = fs.readFileSync('build/viewer_treemap_treeview_actual.txt');
+} else {
+  treeOut = run(viewer, treeFiles);
+  fs.writeFileSync('build/viewer_treemap_treeview_actual.txt', treeOut);
+}
+const treeCount = countBlocks(norm(treeOut));
+const expectedTreePath = 'tests/expected_viewer_treemap_treeview.txt';
+if (updateTreemap) {
+  fs.writeFileSync(expectedTreePath, norm(treeOut));
+  log('UPDATED ' + expectedTreePath + ' blocks ' + treeCount);
+} else {
+  const expectedTree = fs.readFileSync(expectedTreePath);
+  const expectedTreeCount = countBlocks(norm(expectedTree));
+  log('COUNT treemap_treeview ' + treeCount + ' expected ' + expectedTreeCount);
+  if (treeCount !== 21 || expectedTreeCount !== 21) {
+    log('COUNT_FAIL treemap_treeview ' + treeCount + ' ' + expectedTreeCount);
+    process.exitCode = 1;
+  }
+  if (!cmp(treeOut, expectedTree, 'treemap_treeview')) process.exitCode = 1;
 }
 
 let existingOut;

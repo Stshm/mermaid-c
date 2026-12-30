@@ -252,6 +252,19 @@ static char *make_class_annotations(size_t n) {
     return buf;
 }
 
+static char *make_tree_nodes(size_t n, int treemap) {
+    const char *header = treemap ? "treemap\n" : "treeView\n";
+    const char *line = treemap ? "'A': 1\n" : "A\n";
+    size_t hlen = strlen(header);
+    size_t llen = strlen(line);
+    char *buf = (char *)malloc(hlen + n * llen + 1u);
+    if (!buf) return NULL;
+    memcpy(buf, header, hlen);
+    for (size_t i = 0; i < n; i++) memcpy(buf + hlen + i * llen, line, llen);
+    buf[hlen + n * llen] = '\0';
+    return buf;
+}
+
 int main(void) {
     const char *cls = "classDiagram\nclass A\nclass B\nA --> B : uses\n";
     const char *er = "erDiagram\nA {\n int id\n}\nB {\n string name\n}\nA ||--|| B : owns\n";
@@ -295,6 +308,51 @@ int main(void) {
     run_input("uc_markdown_label_arrow_ok", uc_markdown_label_arrow_ok, MMD_OK);
     run_input("uc_note_markdown_ok", uc_note_markdown_ok, MMD_OK);
     run_input("uc_relation_note_markdown_ok", uc_relation_note_markdown_ok, MMD_OK);
+
+    const char *tm = "treemap\n'A'\n    'B': 1\n";
+    const char *tv = "treeView\nsrc/\n    index.js\n";
+    const char *tm_fm = "---\ntitle: x\n---\ntreemap\n'A'\n    'B': 1\n";
+    const char *tv_fm = "---\ntitle: x\n---\ntreeView\nsrc/\n    index.js\n";
+    const char *tm_class = "treemap\n'A':::c\n    'B': 1:::c\nclassDef c fill:#fff;\n";
+    const char *tv_ann = "treeView\nsrc/ :::highlight icon(logos:react) ## desc\n    index.js\n";
+    const char *tm_syntax = "treemap\n'A'\n    'B': x\n";
+    const char *tv_syntax = "treeView\n''\n";
+    run_input("tm", tm, MMD_OK);
+    run_input("tv", tv, MMD_OK);
+    run_input("tm_fm", tm_fm, MMD_OK);
+    run_input("tv_fm", tv_fm, MMD_OK);
+    run_input("tm_class", tm_class, MMD_OK);
+    run_input("tv_ann", tv_ann, MMD_OK);
+    run_input("tm_syntax", tm_syntax, MMD_SYNTAX);
+    run_input("tv_syntax", tv_syntax, MMD_SYNTAX);
+    const char *tm_meta_invalid = "treemap\ntitle Sample\nInvalid\n";
+    const char *tm_meta_empty = "treemap\ntitle Sample\n";
+    const char *tm_meta_unclosed = "treemap\ntitle Sample\naccDescr { unclosed\n";
+    run_input("tm_meta_invalid", tm_meta_invalid, MMD_SYNTAX);
+    run_input("tm_meta_empty", tm_meta_empty, MMD_SYNTAX);
+    run_input("tm_meta_unclosed", tm_meta_unclosed, MMD_SYNTAX);
+      /* part44_alloc_tests */
+      const char *tv_meta_late_ok = "treeView\nroot/\n  title Late\n  file\n";
+      const char *tm_meta_late_ok = "treemap\n'root'\n  title Late\n  'leaf': 1\n";
+      const char *tv_acc_unclosed = "treeView\nroot/\n  accDescr { unclosed\n";
+      run_input("tv_meta_late_ok", tv_meta_late_ok, MMD_OK);
+      run_input("tm_meta_late_ok", tm_meta_late_ok, MMD_OK);
+      run_input("tv_acc_unclosed", tv_acc_unclosed, MMD_SYNTAX);
+      const char *tv_tab_border_a = "treeView\n    root/\n\t└── main.c\n";
+      const char *tv_tab_border_b = "treeView\n\troot/\n    └── main.c\n";
+      run_input("tv_tab_border_a", tv_tab_border_a, MMD_OK);
+      run_input("tv_tab_border_b", tv_tab_border_b, MMD_OK);
+
+
+    char *tm_nodes_ok = make_tree_nodes(MMD_MAX_TREE_NODES, 1);
+    if (tm_nodes_ok) { run_input("tm_nodes_ok", tm_nodes_ok, MMD_OK); free(tm_nodes_ok); } else { printf("MAKE_FAIL tm_nodes_ok\n"); failures++; }
+    char *tm_nodes_over = make_tree_nodes(MMD_MAX_TREE_NODES + 1, 1);
+    if (tm_nodes_over) { run_input("tm_nodes_over", tm_nodes_over, MMD_LIMIT); free(tm_nodes_over); } else { printf("MAKE_FAIL tm_nodes_over\n"); failures++; }
+    char *tv_nodes_ok = make_tree_nodes(MMD_MAX_TREE_NODES, 0);
+    if (tv_nodes_ok) { run_input("tv_nodes_ok", tv_nodes_ok, MMD_OK); free(tv_nodes_ok); } else { printf("MAKE_FAIL tv_nodes_ok\n"); failures++; }
+    char *tv_nodes_over = make_tree_nodes(MMD_MAX_TREE_NODES + 1, 0);
+    if (tv_nodes_over) { run_input("tv_nodes_over", tv_nodes_over, MMD_LIMIT); free(tv_nodes_over); } else { printf("MAKE_FAIL tv_nodes_over\n"); failures++; }
+
 
     char *uc_nodes_ok = make_usecase_nodes(MMD_MAX_USECASE_NODES);
     if (uc_nodes_ok) {

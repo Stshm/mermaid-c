@@ -207,7 +207,7 @@ typedef enum {
     MMD_DIAGRAM_TREEMAP,
     MMD_DIAGRAM_CLASS,
     MMD_DIAGRAM_ER,
-    MMD_DIAGRAM_USECASE
+    MMD_DIAGRAM_USECASE, MMD_DIAGRAM_TREEVIEW
 } MmdDiagramKind;
 
 typedef enum {
@@ -1085,6 +1085,74 @@ typedef struct {
     size_t statement_count;
 } MmdUsecaseDiagram;
 
+#define MMD_MAX_TREE_NODES 4096u
+#define MMD_MAX_TREEMAP_CLASS_DEFS 1024u
+#define MMD_TREE_NO_PARENT ((size_t)-1)
+
+typedef enum {
+    MMD_TREEMAP_SECTION,
+    MMD_TREEMAP_LEAF
+} MmdTreemapNodeKind;
+
+typedef struct {
+    const char *label;
+    size_t parent;
+    size_t depth;
+    MmdSpan span;
+    MmdSpan label_span;
+    const char *class_name;
+    MmdSpan class_span;
+    MmdTreemapNodeKind kind;
+    double value;
+    MmdSpan value_span;
+} MmdTreemapNode;
+
+typedef struct {
+    const char *name;
+    const char *style_text;
+    MmdSpan span;
+    MmdSpan name_span;
+    MmdSpan style_span;
+} MmdTreemapClassDef;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdTreemapNode *nodes;
+    size_t node_count;
+    const MmdTreemapClassDef *class_defs;
+    size_t class_def_count;
+} MmdTreemap;
+
+typedef enum {
+    MMD_TREE_ICON_OMITTED,
+    MMD_TREE_ICON_HIDDEN,
+    MMD_TREE_ICON_REFERENCE
+} MmdTreeIconKind;
+
+typedef struct {
+    const char *label;
+    size_t parent;
+    size_t depth;
+    MmdSpan span;
+    MmdSpan label_span;
+    const char *class_name;
+    MmdSpan class_span;
+    int is_directory;
+    MmdTreeIconKind icon_kind;
+    const char *icon_name;
+    MmdSpan icon_span;
+    const char *description;
+    MmdSpan description_span;
+} MmdTreeViewNode;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdTreeViewNode *nodes;
+    size_t node_count;
+} MmdTreeView;
+
+const MmdTreemap *mmd_diagram_treemap(const MmdDiagram *diagram);
+const MmdTreeView *mmd_diagram_treeview(const MmdDiagram *diagram);
 const MmdUsecaseDiagram *mmd_diagram_usecase(const MmdDiagram *diagram);
 MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnostic *diagnostic);
 void mmd_graph_free(MmdGraph *graph);

@@ -1270,12 +1270,50 @@ setvbuf(stdout, NULL, _IONBF, 0);
     {
         MmdGraph *old = NULL;
         MmdDiagram *dg = NULL;
-        const char *known[] = {"stateDiagram-v2", "quadrantChart", "xychart", "xychart-beta", "gantt", "pie", "treemap", "treemap-beta"};
-        const MmdStatus expected[] = {MMD_OK, MMD_UNSUPPORTED, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_UNSUPPORTED, MMD_UNSUPPORTED};
+        const char *known[] = {"stateDiagram-v2", "quadrantChart", "xychart", "xychart-beta", "gantt", "pie", "treemap", "treemap-beta", "treeView", "treeView-beta"};
+        const MmdStatus expected[] = {MMD_OK, MMD_UNSUPPORTED, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX, MMD_SYNTAX};
         for (size_t i = 0; i < sizeof(known) / sizeof(known[0]); i++) {
             st = mmd_parse(known[i], strlen(known[i]), &old, &d); CHECK(st == MMD_UNSUPPORTED); if (old) mmd_graph_free(old);
             st = mmd_parse_diagram(known[i], strlen(known[i]), &dg, &d); CHECK(st == expected[i]); if (dg) mmd_diagram_free(dg);
         }
+    }
+    /* treemap/treeview tests */
+    {
+        MmdDiagram *dg = NULL;
+        const char *tm = "treemap\n\"A\"\n    \"B\": 1\n";
+        st = mmd_parse_diagram(tm, strlen(tm), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_TREEMAP);
+            CHECK(mmd_diagram_treemap(dg) != NULL);
+            CHECK(mmd_diagram_treeview(dg) == NULL);
+            const MmdTreemap *t = mmd_diagram_treemap(dg);
+            CHECK(t->node_count == 2);
+            CHECK(t->nodes[0].parent == MMD_TREE_NO_PARENT);
+            CHECK(t->nodes[0].depth == 0);
+            CHECK(t->nodes[0].kind == MMD_TREEMAP_SECTION);
+            CHECK(t->nodes[1].parent == 0);
+            CHECK(t->nodes[1].depth == 1);
+            CHECK(t->nodes[1].kind == MMD_TREEMAP_LEAF);
+            CHECK(t->nodes[1].value == 1.0);
+        }
+        mmd_diagram_free(dg);
+        const char *tv = "treeView\nsrc/\n    index.js\n";
+        st = mmd_parse_diagram(tv, strlen(tv), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_TREEVIEW);
+            CHECK(mmd_diagram_treeview(dg) != NULL);
+            CHECK(mmd_diagram_treemap(dg) == NULL);
+            const MmdTreeView *v = mmd_diagram_treeview(dg);
+            CHECK(v->node_count == 2);
+            CHECK(v->nodes[0].is_directory == 1);
+            CHECK(v->nodes[1].parent == 0);
+            CHECK(v->nodes[1].depth == 1);
+        }
+        mmd_diagram_free(dg);
+        const char *bad = "treemap\n\"A\"\n    \"B\": x\n";
+        st = mmd_parse_diagram(bad, strlen(bad), &dg, &d); CHECK(st == MMD_SYNTAX); mmd_diagram_free(dg);
+        const char *bad2 = "treeView\n\"\"\n";
+        st = mmd_parse_diagram(bad2, strlen(bad2), &dg, &d); CHECK(st == MMD_SYNTAX); mmd_diagram_free(dg);
     }
     /* new edge operator tests (o--o/--o/--x/-- No ---->/== text ==>) */
     {
@@ -4193,6 +4231,250 @@ setvbuf(stdout, NULL, _IONBF, 0);
     check_diagram_file("tests/entityRelationship.md", 23, 0, 23);
     int check_usecase_file(const char *path, int expected_total, int expected_usecase);
     check_usecase_file("tests/usecase.md", 22, 22);
+    int check_tree_file(const char *path, int expected_total, int expected_treemap, int expected_treeview);
+    check_tree_file("tests/treemap_treeview.md", 21, 8, 13);
+    /* treemap_review_part23 */
+      /* part30_review_tests */
+    /* part36_review_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "treeView\n  root/\n  └── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        src = "treeView\n    └── src/\n        └── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        src = "treeView\n  root/\n└── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX);
+        mmd_diagram_free(dg);
+        src = "treeView\nroot/\n  accTitle.txt\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        {
+            char big[400];
+            size_t n = 0;
+            const char *head = "treemap\n\"x\": 0.";
+            strcpy(big, head); n = strlen(big);
+            for (int i = 0; i < 350; i++) big[n++] = '0';
+            big[n++] = '1';
+            big[n++] = '\n';
+            big[n] = '\0';
+            st = mmd_parse_diagram(big, n, &dg, &d); CHECK(st == MMD_SYNTAX);
+            mmd_diagram_free(dg);
+        }
+        src = "treemap\n\"x\": 0.0\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 1 && t->nodes[0].value == 0.0); }
+        mmd_diagram_free(dg);
+    }
+
+    /* part43_review_tests */
+    /* part44_unit_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "treeView\nroot/\n  title Late\n  file\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); }
+        mmd_diagram_free(dg);
+        src = "treemap\n'root'\n  title Late\n  'leaf': 1\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        mmd_diagram_free(dg);
+        src = "treeView\nroot/\n  accDescr { unclosed\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX);
+        mmd_diagram_free(dg);
+    }
+
+    /* part45_unit_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "treeView\n    root/\n\t└── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        src = "treeView\n\troot/\n    └── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        {
+            char num[512];
+            char src_buf[600];
+            memset(num, '0', sizeof(num));
+            num[0] = '0'; num[1] = '.';
+            for (int i = 2; i < 325; i++) num[i] = '0';
+            num[325] = '9';
+            num[326] = '\0';
+            snprintf(src_buf, sizeof(src_buf), "treemap\n'A': %s\n", num);
+            st = mmd_parse_diagram(src_buf, strlen(src_buf), &dg, &d); CHECK(st == MMD_OK);
+            if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 1 && t->nodes[0].value > 0.0); }
+            mmd_diagram_free(dg);
+        }
+        {
+            char num[512];
+            char src_buf[600];
+            memset(num, '0', sizeof(num));
+            num[0] = '0'; num[1] = '.';
+            for (int i = 2; i < 352; i++) num[i] = '0';
+            num[352] = '1';
+            num[353] = '\0';
+            snprintf(src_buf, sizeof(src_buf), "treemap\n'A': %s\n", num);
+            st = mmd_parse_diagram(src_buf, strlen(src_buf), &dg, &d); CHECK(st == MMD_SYNTAX);
+            mmd_diagram_free(dg);
+        }
+    }
+    /* part52_ancestor_tab_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "treeView\n└── src/\n    └── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        src = "treeView\n└── src/\n\t└── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        src = "treeView\n└── src/\n  \t└── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+    }
+
+    /* part55_8_7_indent_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        dg = NULL;
+        src = "treeView\n  └── src/\n  \t  └── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+        mmd_diagram_free(dg);
+        dg = NULL;
+        src = "treeView\n  └── src/\n    \t└── main.c\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX);
+        mmd_diagram_free(dg);
+    }
+
+    
+      {
+          MmdDiagram *dg = NULL;
+          MmdStatus st;
+          MmdDiagnostic d;
+          const char *src;
+          src = "treemap-beta %% comment\n\"leaf\": 1\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 1); if (t && t->node_count == 1) { CHECK(t->meta.header_span.begin == 0 && t->meta.header_span.end == 12); } }
+          mmd_diagram_free(dg);
+          src = "treeView%% comment\nfile\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 1); if (v && v->node_count == 1) { CHECK(v->meta.header_span.begin == 0 && v->meta.header_span.end == 8); } }
+          mmd_diagram_free(dg);
+          src = "treemap\n\"root\"\n    title Late\n    \"item\": 2\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 2); if (t && t->node_count == 2) { CHECK(t->meta.title && strcmp(t->meta.title, "Late") == 0); CHECK(t->nodes[0].parent == MMD_TREE_NO_PARENT && t->nodes[0].depth == 0); CHECK(t->nodes[1].parent == 0 && t->nodes[1].depth == 1); } }
+          mmd_diagram_free(dg);
+          src = "treeView\nroot/\n    title Late\n    main.c\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->meta.title && strcmp(v->meta.title, "Late") == 0); CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+          mmd_diagram_free(dg);
+          src = "treeView\n├── src/\n    title Late\n    └── main.c\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreeView *v = mmd_diagram_treeview(dg); CHECK(v && v->node_count == 2); if (v && v->node_count == 2) { CHECK(v->meta.title && strcmp(v->meta.title, "Late") == 0); CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0); CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1); } }
+          mmd_diagram_free(dg);
+          src = "treemap\n\"root\"\n    accTitle: A\n    accDescr: D\n    \"item\": 2\n";
+          st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+          if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 2); if (t && t->node_count == 2) { CHECK(t->meta.acc_title && strcmp(t->meta.acc_title, "A") == 0); CHECK(t->meta.acc_descr && strcmp(t->meta.acc_descr, "D") == 0); CHECK(t->nodes[1].parent == 0 && t->nodes[1].depth == 1); } }
+          mmd_diagram_free(dg);
+      }
+
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "treemap\n\"A\": 1,234.5\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdTreemap *t = mmd_diagram_treemap(dg);
+            CHECK(t && t->node_count == 1);
+            if (t && t->node_count == 1) {
+                CHECK(t->nodes[0].kind == MMD_TREEMAP_LEAF);
+                CHECK(t->nodes[0].value == 1234.5);
+                CHECK(t->nodes[0].value_span.end - t->nodes[0].value_span.begin == 7);
+                CHECK(memcmp(src + t->nodes[0].value_span.begin, "1,234.5", 7) == 0);
+                CHECK(t->meta.header_span.begin == 0 && t->meta.header_span.end == 7);
+            }
+        }
+        mmd_diagram_free(dg);
+        src = "treemap\n\"A\": 1_234\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) { const MmdTreemap *t = mmd_diagram_treemap(dg); CHECK(t && t->node_count == 1 && t->nodes[0].value == 1234.0); }
+        mmd_diagram_free(dg);
+        src = "treemap\n\"A\": 1,2345\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX); CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+        src = "treemap garbage\n\"node\"\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX); CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+        src = "treeView-other\nnode\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st != MMD_OK); CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+        src = "treemap\n\"node\"\n%%{init: {}}%%\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_UNSUPPORTED); CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+        src = "treeView\nnode\n%%{init: {}}%%\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_UNSUPPORTED); CHECK(dg == NULL);
+        mmd_diagram_free(dg);
+        src = "treemap\n\"leaf\": 1\n  \"child\"\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX); CHECK(dg == NULL);
+        CHECK(d.span.begin == (size_t)(strstr(src, "child") - src));
+        mmd_diagram_free(dg);
+        src = "treemap\n\"leaf\": 1:::cls\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdTreemap *t = mmd_diagram_treemap(dg);
+            CHECK(t && t->node_count == 1);
+            if (t && t->node_count == 1) {
+                CHECK(t->nodes[0].class_name && strcmp(t->nodes[0].class_name, "cls") == 0);
+                CHECK(t->nodes[0].class_span.begin == (size_t)(strstr(src, "cls") - src));
+                CHECK(t->nodes[0].class_span.end == t->nodes[0].class_span.begin + 3);
+                CHECK(t->nodes[0].span.end == t->nodes[0].class_span.end);
+            }
+        }
+        mmd_diagram_free(dg);
+        src = "treeView\nsrc/\n├── index.ts\n└── utils.ts\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdTreeView *v = mmd_diagram_treeview(dg);
+            CHECK(v && v->node_count == 3);
+            if (v && v->node_count == 3) {
+                CHECK(v->nodes[0].parent == MMD_TREE_NO_PARENT && v->nodes[0].depth == 0);
+                CHECK(v->nodes[1].parent == 0 && v->nodes[1].depth == 1);
+                CHECK(v->nodes[2].parent == 0 && v->nodes[2].depth == 1);
+                CHECK(v->nodes[1].label && strcmp(v->nodes[1].label, "index.ts") == 0);
+                CHECK(v->nodes[1].label_span.end - v->nodes[1].label_span.begin == 8);
+                CHECK(v->meta.header_span.begin == 0 && v->meta.header_span.end == 8);
+                CHECK(d.span.begin == 0 && d.span.end == 0 && d.message == NULL);
+            }
+        }
+        mmd_diagram_free(dg);
+    }
+
 
     void check_usecase_model(void);
     check_usecase_model();
@@ -4239,6 +4521,75 @@ static int is_mermaid_fence(const char *s, size_t n) {
     i += 7;
     if (i == n) return 1;
     return s[i] == ' ' || s[i] == '\t' || s[i] == '\r';
+}
+
+int check_tree_file(const char *path, int expected_total, int expected_treemap, int expected_treeview) {
+    size_t len = 0;
+    char *buf = read_file_all(path, &len);
+    if (!buf) { CHECK(0); return 1; }
+    size_t pos = 0, total = 0, ok = 0, tm = 0, tv = 0;
+    char *block = NULL;
+    size_t blen = 0, bcap = 0;
+    int in = 0;
+    while (pos < len) {
+        size_t e = pos;
+        while (e < len && buf[e] != '\n') e++;
+        size_t ll = e - pos;
+        if (!in) {
+            if (is_mermaid_fence(buf + pos, ll)) { in = 1; blen = 0; }
+        } else {
+            if (is_fence_line(buf + pos, ll)) {
+                total++;
+                MmdDiagram *dg = NULL;
+                MmdDiagnostic d = {0};
+                MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+                printf("file %s block %zu st=%d kind=%d msg=%s\n", path, total, (int)st, dg ? (int)mmd_diagram_kind(dg) : -1, d.message ? d.message : "");
+                if (st == MMD_OK && dg) {
+                    ok++;
+                    MmdDiagramKind k = mmd_diagram_kind(dg);
+                    if (k == MMD_DIAGRAM_TREEMAP) tm++;
+                    else if (k == MMD_DIAGRAM_TREEVIEW) tv++;
+                }
+                if (dg) mmd_diagram_free(dg);
+                in = 0;
+            } else {
+                size_t add = ll;
+                if (add && buf[pos + add - 1] == '\r') add--;
+                if (blen + add + 1 > bcap) {
+                    size_t nc = bcap ? bcap * 2 : 1024;
+                    while (nc < blen + add + 1) nc *= 2;
+                    char *nb = (char *)realloc(block, nc);
+                    if (!nb) { free(buf); CHECK(0); return 1; }
+                    block = nb;
+                    bcap = nc;
+                }
+                memcpy(block + blen, buf + pos, add);
+                block[blen + add] = '\n';
+                blen += add + 1;
+            }
+        }
+        pos = e + (e < len ? 1 : 0);
+    }
+    if (in) {
+        total++;
+        MmdDiagram *dg = NULL;
+        MmdDiagnostic d = {0};
+        MmdStatus st = mmd_parse_diagram(block ? block : "", blen, &dg, &d);
+        if (st == MMD_OK && dg) {
+            ok++;
+            MmdDiagramKind k = mmd_diagram_kind(dg);
+            if (k == MMD_DIAGRAM_TREEMAP) tm++;
+            else if (k == MMD_DIAGRAM_TREEVIEW) tv++;
+        }
+        if (dg) mmd_diagram_free(dg);
+    }
+    free(block);
+    free(buf);
+    CHECK(total == (size_t)expected_total);
+    CHECK(ok == (size_t)expected_total);
+    CHECK(tm == (size_t)expected_treemap);
+    CHECK(tv == (size_t)expected_treeview);
+    return 0;
 }
 
 int check_diagram_file(const char *path, int expected_total, int expected_class, int expected_er) {
