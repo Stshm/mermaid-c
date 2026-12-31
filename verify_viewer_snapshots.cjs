@@ -169,6 +169,31 @@ if (updateTreemap) {
   if (!cmp(treeOut, expectedTree, 'treemap_treeview')) process.exitCode = 1;
 }
 
+const updateBlockPacket = args.includes('--update-block-packet');
+const blockPacketFiles = ['tests/block.md', 'tests/packet.md'];
+let blockPacketOut;
+if (useActual) {
+  blockPacketOut = fs.readFileSync('build/viewer_block_packet_actual.txt');
+} else {
+  blockPacketOut = run(viewer, blockPacketFiles);
+  fs.writeFileSync('build/viewer_block_packet_actual.txt', blockPacketOut);
+}
+const blockPacketCount = countBlocks(norm(blockPacketOut));
+const expectedBlockPacketPath = 'tests/expected_viewer_block_packet.txt';
+if (updateBlockPacket) {
+  fs.writeFileSync(expectedBlockPacketPath, norm(blockPacketOut));
+  log('UPDATED ' + expectedBlockPacketPath + ' blocks ' + blockPacketCount);
+} else {
+  const expectedBlockPacket = fs.readFileSync(expectedBlockPacketPath);
+  const expectedBlockPacketCount = countBlocks(norm(expectedBlockPacket));
+  log('COUNT block_packet ' + blockPacketCount + ' expected ' + expectedBlockPacketCount);
+  if (blockPacketCount !== 25 || expectedBlockPacketCount !== 25) {
+    log('COUNT_FAIL block_packet ' + blockPacketCount + ' ' + expectedBlockPacketCount);
+    process.exitCode = 1;
+  }
+  if (!cmp(blockPacketOut, expectedBlockPacket, 'block_packet')) process.exitCode = 1;
+}
+
 let existingOut;
 if (useActual) {
   existingOut = fs.readFileSync('build/viewer_existing_actual.txt');

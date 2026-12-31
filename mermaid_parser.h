@@ -207,7 +207,8 @@ typedef enum {
     MMD_DIAGRAM_TREEMAP,
     MMD_DIAGRAM_CLASS,
     MMD_DIAGRAM_ER,
-    MMD_DIAGRAM_USECASE, MMD_DIAGRAM_TREEVIEW
+    MMD_DIAGRAM_USECASE, MMD_DIAGRAM_TREEVIEW,
+    MMD_DIAGRAM_BLOCK, MMD_DIAGRAM_PACKET
 } MmdDiagramKind;
 
 typedef enum {
@@ -1150,6 +1151,134 @@ typedef struct {
     const MmdTreeViewNode *nodes;
     size_t node_count;
 } MmdTreeView;
+
+#define MMD_BLOCK_NO_PARENT ((size_t)-1)
+#define MMD_MAX_BLOCK_COLUMNS 4096u
+#define MMD_MAX_BLOCK_WIDTH 4096u
+#define MMD_MAX_BLOCK_ITEMS 4096u
+#define MMD_MAX_BLOCK_EDGES 4096u
+#define MMD_MAX_BLOCK_STYLES 4096u
+#define MMD_MAX_BLOCK_DIRECTIONS 6u
+#define MMD_MAX_PACKET_FIELDS 4096u
+
+typedef enum {
+    MMD_BLOCK_ITEM_NORMAL,
+    MMD_BLOCK_ITEM_COMPOSITE,
+    MMD_BLOCK_ITEM_ARROW,
+    MMD_BLOCK_ITEM_SPACE
+} MmdBlockItemKind;
+
+typedef enum {
+    MMD_BLOCK_EDGE_DIRECTED,
+    MMD_BLOCK_EDGE_UNDIRECTED,
+    MMD_BLOCK_EDGE_BIDIRECTIONAL
+} MmdBlockEdgeKind;
+
+typedef enum {
+    MMD_BLOCK_ARROW_LEFT,
+    MMD_BLOCK_ARROW_RIGHT,
+    MMD_BLOCK_ARROW_UP,
+    MMD_BLOCK_ARROW_DOWN,
+    MMD_BLOCK_ARROW_X,
+    MMD_BLOCK_ARROW_Y
+} MmdBlockArrowDirection;
+
+typedef enum {
+    MMD_BLOCK_STYLE_STYLE,
+    MMD_BLOCK_STYLE_CLASS_DEF,
+    MMD_BLOCK_STYLE_CLASS_ASSIGN,
+    MMD_BLOCK_STYLE_INLINE_CLASS
+} MmdBlockStyleKind;
+
+typedef struct {
+    int has_spec;
+    int is_auto;
+    size_t count;
+    MmdSpan span;
+} MmdBlockColumns;
+
+typedef struct {
+    MmdBlockItemKind kind;
+    MmdShape shape;
+    const char *id;
+    const char *label;
+    size_t parent;
+    size_t width;
+    int width_specified;
+    const MmdBlockColumns *columns;
+    const MmdBlockArrowDirection *directions;
+    size_t direction_count;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdSpan shape_span;
+    MmdSpan width_span;
+    MmdSpan columns_span;
+    MmdSpan end_span;
+} MmdBlockItem;
+
+typedef struct {
+    size_t from;
+    size_t to;
+    MmdBlockEdgeKind kind;
+    const char *label;
+    MmdSpan span;
+    MmdSpan from_span;
+    MmdSpan to_span;
+    MmdSpan operator_span;
+    MmdSpan label_span;
+} MmdBlockEdge;
+
+typedef struct {
+    MmdBlockStyleKind kind;
+    const char *target;
+    const char *class_name;
+    const char *text;
+    MmdSpan span;
+    MmdSpan target_span;
+    MmdSpan class_span;
+    MmdSpan text_span;
+} MmdBlockStyle;
+
+typedef struct {
+    MmdChartMeta meta;
+    MmdBlockColumns root_columns;
+    const MmdBlockItem *items;
+    size_t item_count;
+    const MmdBlockEdge *edges;
+    size_t edge_count;
+    const MmdBlockStyle *styles;
+    size_t style_count;
+} MmdBlockDiagram;
+
+typedef enum {
+    MMD_PACKET_SPEC_SINGLE,
+    MMD_PACKET_SPEC_ABSOLUTE,
+    MMD_PACKET_SPEC_RELATIVE
+} MmdPacketSpecKind;
+
+typedef struct {
+    MmdPacketSpecKind spec;
+    uint32_t start_bit;
+    uint32_t end_bit;
+    uint32_t bit_count;
+    const char *label;
+    MmdSpan span;
+    MmdSpan spec_span;
+    MmdSpan label_span;
+} MmdPacketField;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdPacketField *fields;
+    size_t field_count;
+    uint32_t total_bits;
+    const char *config_yaml;
+    MmdSpan config_span;
+} MmdPacketDiagram;
+
+const MmdBlockDiagram *mmd_diagram_block(const MmdDiagram *diagram);
+const MmdPacketDiagram *mmd_diagram_packet(const MmdDiagram *diagram);
 
 const MmdTreemap *mmd_diagram_treemap(const MmdDiagram *diagram);
 const MmdTreeView *mmd_diagram_treeview(const MmdDiagram *diagram);

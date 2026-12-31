@@ -3117,6 +3117,8 @@ struct MmdDiagram {
     MmdUsecaseDiagram *usecase;
     MmdTreemap *treemap;
     MmdTreeView *treeview;
+    MmdBlockDiagram *block;
+    MmdPacketDiagram *packet;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
@@ -3139,6 +3141,10 @@ MmdStatus mmd_treemap_parse(const char *utf8, size_t length, size_t header_pos, 
 void mmd_treemap_free(MmdTreemap *treemap);
 MmdStatus mmd_treeview_parse(const char *utf8, size_t length, size_t header_pos, MmdTreeView **out, MmdDiagnostic *diag);
 void mmd_treeview_free(MmdTreeView *treeview);
+MmdStatus mmd_block_parse(const char *utf8, size_t length, size_t header_pos, MmdBlockDiagram **out, MmdDiagnostic *diag);
+void mmd_block_free(MmdBlockDiagram *block);
+MmdStatus mmd_packet_parse(const char *utf8, size_t length, size_t header_pos, MmdPacketDiagram **out, MmdDiagnostic *diag);
+void mmd_packet_free(MmdPacketDiagram *packet);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
 
     if (out) *out = NULL;
@@ -3189,6 +3195,8 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     if (known_diagram_header_at(&p, p.pos, "usecase-beta") || known_diagram_header_at(&p, p.pos, "usecase")) { MmdUsecaseDiagram *usecase = NULL; st = mmd_usecase_parse(utf8, length, p.pos, &usecase, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (usecase->meta.frontmatter) free((void *)usecase->meta.frontmatter); usecase->meta.frontmatter = p.frontmatter; usecase->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_usecase_free(usecase); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_USECASE; d->usecase = usecase; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "treemap-beta") || known_diagram_header_at(&p, p.pos, "treemap")) { MmdTreemap *treemap = NULL; st = mmd_treemap_parse(utf8, length, p.pos, &treemap, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (treemap->meta.frontmatter) free((void *)treemap->meta.frontmatter); treemap->meta.frontmatter = p.frontmatter; treemap->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_treemap_free(treemap); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_TREEMAP; d->treemap = treemap; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "treeView-beta") || known_diagram_header_at(&p, p.pos, "treeView")) { MmdTreeView *treeview = NULL; st = mmd_treeview_parse(utf8, length, p.pos, &treeview, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (treeview->meta.frontmatter) free((void *)treeview->meta.frontmatter); treeview->meta.frontmatter = p.frontmatter; treeview->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_treeview_free(treeview); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_TREEVIEW; d->treeview = treeview; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "block-beta") || known_diagram_header_at(&p, p.pos, "block")) { MmdBlockDiagram *block = NULL; st = mmd_block_parse(utf8, length, p.pos, &block, diag); if (st != MMD_OK) { free_parser(&p); return st; } block->meta.header_span.begin = p.pos; block->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "block-beta") ? 10u : 5u); if (block->meta.frontmatter) free((void *)block->meta.frontmatter); block->meta.frontmatter = p.frontmatter; block->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_block_free(block); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_BLOCK; d->block = block; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "packet-beta") || known_diagram_header_at(&p, p.pos, "packet")) { MmdPacketDiagram *packet = NULL; st = mmd_packet_parse(utf8, length, p.pos, &packet, diag); if (st != MMD_OK) { free_parser(&p); return st; } packet->meta.header_span.begin = p.pos; packet->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "packet-beta") ? 11u : 6u); if (packet->meta.frontmatter) free((void *)packet->meta.frontmatter); packet->meta.frontmatter = p.frontmatter; packet->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_packet_free(packet); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_PACKET; d->packet = packet; *out = d; return MMD_OK; }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) { MmdSequence *seq = NULL; st = mmd_sequence_parse(utf8, length, p.pos, &seq, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_sequence_free(seq); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_SEQUENCE; d->sequence = seq; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "stateDiagram")) { MmdStateDiagram *state = NULL; st = mmd_state_parse(utf8, length, p.pos, &state, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_state_free(state); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_STATE; d->state = state; *out = d; return MMD_OK; }
@@ -3258,6 +3266,16 @@ const MmdTreeView *mmd_diagram_treeview(const MmdDiagram *diagram) {
     return diagram->treeview;
 }
 
+const MmdBlockDiagram *mmd_diagram_block(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_BLOCK) return NULL;
+    return diagram->block;
+}
+
+const MmdPacketDiagram *mmd_diagram_packet(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_PACKET) return NULL;
+    return diagram->packet;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
@@ -3271,5 +3289,7 @@ void mmd_diagram_free(MmdDiagram *diagram) {
     else if (diagram->kind == MMD_DIAGRAM_USECASE) mmd_usecase_free(diagram->usecase);
     else if (diagram->kind == MMD_DIAGRAM_TREEMAP) mmd_treemap_free(diagram->treemap);
     else if (diagram->kind == MMD_DIAGRAM_TREEVIEW) mmd_treeview_free(diagram->treeview);
+    else if (diagram->kind == MMD_DIAGRAM_BLOCK) mmd_block_free(diagram->block);
+    else if (diagram->kind == MMD_DIAGRAM_PACKET) mmd_packet_free(diagram->packet);
     free(diagram);
 }

@@ -1,0 +1,234 @@
+
+[tests/block.md block 1] status=OK
+ kind=BLOCK
+ block columns has_spec=1 is_auto=0 count=1 span=6-15
+ block items=8 edges=2 styles=1
+ item 0 kind=NORMAL shape=CIRCLE id="db" label="DB" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=18-28 id_span=18-20 label_span=22-26 shape_span=20-28 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=ARROW shape=RECT id="blockArrowId6" label="&nbsp;&nbsp;&nbsp;" parent=(none) width=1 width_specified=0 columns=(none) directions=DOWN span=31-74 id_span=31-44 label_span=46-66 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=COMPOSITE shape=RECT id="ID" label=(null) parent=(none) width=1 width_specified=0 columns=has_spec=0 is_auto=0 count=0 span=0-0 directions=(none) span=77-137 id_span=83-85 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=134-137
+ item 3 kind=NORMAL shape=RECT id="A" label=(null) parent=2 width=1 width_specified=0 columns=(none) directions=(none) span=90-91 id_span=90-91 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 4 kind=NORMAL shape=RECT id="B" label="A wide one in the middle" parent=2 width=1 width_specified=0 columns=(none) directions=(none) span=96-125 id_span=96-97 label_span=98-124 shape_span=97-125 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 5 kind=NORMAL shape=RECT id="C" label=(null) parent=2 width=1 width_specified=0 columns=(none) directions=(none) span=130-131 id_span=130-131 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 6 kind=SPACE shape=RECT id=(null) label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=140-145 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 7 kind=NORMAL shape=RECT id="D" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=148-149 id_span=148-149 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ edge 0 from=2 to=7 kind=DIRECTED label=(null) span=152-160 from_span=152-154 to_span=159-160 operator_span=155-158 label_span=0-0
+ edge 1 from=5 to=7 kind=DIRECTED label=(null) span=163-170 from_span=163-164 to_span=169-170 operator_span=165-168 label_span=0-0
+ style 0 kind=STYLE target="B" class_name=(null) text="fill:#969,stroke:#333,stroke-width:4px" span=173-219 target_span=179-180 class_span=0-0 text_span=181-219
+
+[tests/block.md block 2] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=3 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="a" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-9 id_span=8-9 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=NORMAL shape=RECT id="b" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-11 id_span=10-11 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="c" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=12-13 id_span=12-13 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 3] status=OK
+ kind=BLOCK
+ block columns has_spec=1 is_auto=0 count=3 span=8-17
+ block items=4 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="a" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=20-21 id_span=20-21 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=NORMAL shape=RECT id="b" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=22-23 id_span=22-23 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="c" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=24-25 id_span=24-25 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="d" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=26-27 id_span=26-27 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 4] status=OK
+ kind=BLOCK
+ block columns has_spec=1 is_auto=0 count=3 span=8-17
+ block items=4 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="a" label="A label" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=20-32 id_span=20-21 label_span=22-31 shape_span=21-32 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=NORMAL shape=RECT id="b" label=(null) parent=(none) width=2 width_specified=1 columns=(none) directions=(none) span=33-36 id_span=33-34 label_span=0-0 shape_span=0-0 width_span=35-36 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="c" label=(null) parent=(none) width=2 width_specified=1 columns=(none) directions=(none) span=37-40 id_span=37-38 label_span=0-0 shape_span=0-0 width_span=39-40 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="d" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=41-42 id_span=41-42 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 5] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=3 edges=0 styles=0
+ item 0 kind=COMPOSITE shape=RECT id=(null) label=(null) parent=(none) width=1 width_specified=0 columns=has_spec=0 is_auto=0 count=0 span=0-0 directions=(none) span=10-31 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=28-31
+ item 1 kind=NORMAL shape=RECT id="D" label=(null) parent=0 width=1 width_specified=0 columns=(none) directions=(none) span=22-23 id_span=22-23 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="A" label="A: I am a wide one" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=36-59 id_span=36-37 label_span=38-58 shape_span=37-59 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 6] status=OK
+ kind=BLOCK
+ block columns has_spec=1 is_auto=0 count=3 span=8-17
+ block items=15 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="a" label=(null) parent=(none) width=3 width_specified=1 columns=(none) directions=(none) span=20-23 id_span=20-21 label_span=0-0 shape_span=0-0 width_span=22-23 columns_span=0-0 end_span=0-0
+ item 1 kind=COMPOSITE shape=RECT id="group1" label=(null) parent=(none) width=2 width_specified=1 columns=has_spec=1 is_auto=0 count=2 span=45-54 directions=(none) span=26-72 id_span=32-38 label_span=0-0 shape_span=0-0 width_span=39-40 columns_span=45-54 end_span=69-72
+ item 2 kind=NORMAL shape=RECT id="h" label=(null) parent=1 width=1 width_specified=0 columns=(none) directions=(none) span=59-60 id_span=59-60 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="i" label=(null) parent=1 width=1 width_specified=0 columns=(none) directions=(none) span=61-62 id_span=61-62 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 4 kind=NORMAL shape=RECT id="j" label=(null) parent=1 width=1 width_specified=0 columns=(none) directions=(none) span=63-64 id_span=63-64 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 5 kind=NORMAL shape=RECT id="k" label=(null) parent=1 width=1 width_specified=0 columns=(none) directions=(none) span=65-66 id_span=65-66 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 6 kind=NORMAL shape=RECT id="g" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=75-76 id_span=75-76 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 7 kind=COMPOSITE shape=RECT id="group2" label=(null) parent=(none) width=3 width_specified=1 columns=has_spec=0 is_auto=0 count=0 span=0-0 directions=(none) span=79-147 id_span=85-91 label_span=0-0 shape_span=0-0 width_span=92-93 columns_span=0-0 end_span=144-147
+ item 8 kind=NORMAL shape=RECT id="l" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=128-129 id_span=128-129 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 9 kind=NORMAL shape=RECT id="m" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=130-131 id_span=130-131 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 10 kind=NORMAL shape=RECT id="n" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=132-133 id_span=132-133 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 11 kind=NORMAL shape=RECT id="o" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=134-135 id_span=134-135 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 12 kind=NORMAL shape=RECT id="p" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=136-137 id_span=136-137 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 13 kind=NORMAL shape=RECT id="q" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=138-139 id_span=138-139 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 14 kind=NORMAL shape=RECT id="r" label=(null) parent=7 width=1 width_specified=0 columns=(none) directions=(none) span=140-141 id_span=140-141 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 7] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=5 edges=0 styles=0
+ item 0 kind=COMPOSITE shape=RECT id=(null) label=(null) parent=(none) width=1 width_specified=0 columns=has_spec=1 is_auto=0 count=1 span=18-27 directions=(none) span=8-56 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=18-27 end_span=53-56
+ item 1 kind=NORMAL shape=RECT id="a" label="A label" parent=0 width=1 width_specified=0 columns=(none) directions=(none) span=32-44 id_span=32-33 label_span=34-43 shape_span=33-44 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="b" label=(null) parent=0 width=1 width_specified=0 columns=(none) directions=(none) span=45-46 id_span=45-46 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="c" label=(null) parent=0 width=1 width_specified=0 columns=(none) directions=(none) span=47-48 id_span=47-48 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 4 kind=NORMAL shape=RECT id="d" label=(null) parent=0 width=1 width_specified=0 columns=(none) directions=(none) span=49-50 id_span=49-50 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 8] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=ROUNDED_RECT id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-44 id_span=10-13 label_span=14-43 shape_span=13-44 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 9] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=STADIUM id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-46 id_span=10-13 label_span=15-44 shape_span=13-46 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 10] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=SUBROUTINE id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-46 id_span=10-13 label_span=15-44 shape_span=13-46 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 11] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=CYLINDER id="id1" label="Database" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-27 id_span=10-13 label_span=15-25 shape_span=13-27 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 12] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=CIRCLE id="id1" label="This is the text in the circle" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-49 id_span=10-13 label_span=15-47 shape_span=13-49 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 13] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=ASYMMETRIC id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-42 id_span=8-11 label_span=12-41 shape_span=11-42 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 14] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=DIAMOND id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-44 id_span=10-13 label_span=14-43 shape_span=13-44 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 15] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=HEXAGON id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-46 id_span=10-13 label_span=15-44 shape_span=13-46 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 16] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=4 edges=0 styles=0
+ item 0 kind=NORMAL shape=PARALLELOGRAM id="id1" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-44 id_span=8-11 label_span=13-42 shape_span=11-44 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=NORMAL shape=PARALLELOGRAM_ALT id="id2" label="This is the text in the box" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=47-83 id_span=47-50 label_span=52-81 shape_span=50-83 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=TRAPEZOID id="A" label="Christmas" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=86-102 id_span=86-87 label_span=89-100 shape_span=87-102 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=TRAPEZOID_ALT id="B" label="Go shopping" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=105-123 id_span=105-106 label_span=108-121 shape_span=106-123 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 17] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=1 edges=0 styles=0
+ item 0 kind=NORMAL shape=DOUBLE_CIRCLE id="id1" label="This is the text in the circle" parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-51 id_span=10-13 label_span=16-48 shape_span=13-51 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 18] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=7 edges=0 styles=0
+ item 0 kind=ARROW shape=RECT id="blockArrowId" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=RIGHT span=8-38 id_span=8-20 label_span=22-29 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=ARROW shape=RECT id="blockArrowId2" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=LEFT span=41-71 id_span=41-54 label_span=56-63 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=ARROW shape=RECT id="blockArrowId3" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=UP span=74-102 id_span=74-87 label_span=89-96 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=ARROW shape=RECT id="blockArrowId4" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=DOWN span=105-135 id_span=105-118 label_span=120-127 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 4 kind=ARROW shape=RECT id="blockArrowId5" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=X span=138-165 id_span=138-151 label_span=153-160 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 5 kind=ARROW shape=RECT id="blockArrowId6" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=Y span=168-195 id_span=168-181 label_span=183-190 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 6 kind=ARROW shape=RECT id="blockArrowId7" label="Label" parent=(none) width=1 width_specified=0 columns=(none) directions=X,DOWN span=198-231 id_span=198-211 label_span=213-220 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 19] status=OK
+ kind=BLOCK
+ block columns has_spec=1 is_auto=0 count=3 span=8-17
+ block items=6 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="a" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=20-21 id_span=20-21 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=SPACE shape=RECT id=(null) label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=22-28 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="b" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=28-29 id_span=28-29 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="c" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=32-33 id_span=32-33 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 4 kind=NORMAL shape=RECT id="d" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=36-37 id_span=36-37 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 5 kind=NORMAL shape=RECT id="e" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=40-41 id_span=40-41 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 20] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=4 edges=0 styles=0
+ item 0 kind=NORMAL shape=RECT id="ida" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-11 id_span=8-11 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=SPACE shape=RECT id=(null) label=(null) parent=(none) width=3 width_specified=1 columns=(none) directions=(none) span=12-19 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=18-19 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="idb" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=20-23 id_span=20-23 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 3 kind=NORMAL shape=RECT id="idc" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=24-27 id_span=24-27 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+
+[tests/block.md block 21] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=3 edges=1 styles=0
+ item 0 kind=NORMAL shape=RECT id="A" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-9 id_span=8-9 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=SPACE shape=RECT id=(null) label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=10-16 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="B" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=16-17 id_span=16-17 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ edge 0 from=0 to=2 kind=DIRECTED label=(null) span=20-25 from_span=20-21 to_span=24-25 operator_span=21-24 label_span=0-0
+
+[tests/block.md block 22] status=OK
+ kind=BLOCK
+ block columns has_spec=0 is_auto=0 count=0 span=0-0
+ block items=3 edges=1 styles=0
+ item 0 kind=NORMAL shape=RECT id="A" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=8-9 id_span=8-9 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ item 1 kind=SPACE shape=RECT id=(null) label=(null) parent=(none) width=2 width_specified=1 columns=(none) directions=(none) span=10-17 id_span=0-0 label_span=0-0 shape_span=0-0 width_span=16-17 columns_span=0-0 end_span=0-0
+ item 2 kind=NORMAL shape=RECT id="B" label=(null) parent=(none) width=1 width_specified=0 columns=(none) directions=(none) span=18-19 id_span=18-19 label_span=0-0 shape_span=0-0 width_span=0-0 columns_span=0-0 end_span=0-0
+ edge 0 from=0 to=2 kind=DIRECTED label="X" span=22-34 from_span=22-23 to_span=33-34 operator_span=23-33 label_span=26-29
+
+[tests/packet.md block 1] status=OK
+ kind=PACKET
+ packet fields=17 total_bits=256 config_span=0-0
+ config_yaml=(null)
+ field 0 spec=ABSOLUTE start=0 end=15 count=16 label="Source Port" span=35-54 spec_span=35-39 label_span=41-54
+ field 1 spec=ABSOLUTE start=16 end=31 count=16 label="Destination Port" span=55-80 spec_span=55-60 label_span=62-80
+ field 2 spec=ABSOLUTE start=32 end=63 count=32 label="Sequence Number" span=81-105 spec_span=81-86 label_span=88-105
+ field 3 spec=ABSOLUTE start=64 end=95 count=32 label="Acknowledgment Number" span=106-136 spec_span=106-111 label_span=113-136
+ field 4 spec=ABSOLUTE start=96 end=99 count=4 label="Data Offset" span=137-157 spec_span=137-142 label_span=144-157
+ field 5 spec=ABSOLUTE start=100 end=105 count=6 label="Reserved" span=158-177 spec_span=158-165 label_span=167-177
+ field 6 spec=SINGLE start=106 end=106 count=1 label="URG" span=178-188 spec_span=178-181 label_span=183-188
+ field 7 spec=SINGLE start=107 end=107 count=1 label="ACK" span=189-199 spec_span=189-192 label_span=194-199
+ field 8 spec=SINGLE start=108 end=108 count=1 label="PSH" span=200-210 spec_span=200-203 label_span=205-210
+ field 9 spec=SINGLE start=109 end=109 count=1 label="RST" span=211-221 spec_span=211-214 label_span=216-221
+ field 10 spec=SINGLE start=110 end=110 count=1 label="SYN" span=222-232 spec_span=222-225 label_span=227-232
+ field 11 spec=SINGLE start=111 end=111 count=1 label="FIN" span=233-243 spec_span=233-236 label_span=238-243
+ field 12 spec=ABSOLUTE start=112 end=127 count=16 label="Window" span=244-261 spec_span=244-251 label_span=253-261
+ field 13 spec=ABSOLUTE start=128 end=143 count=16 label="Checksum" span=262-281 spec_span=262-269 label_span=271-281
+ field 14 spec=ABSOLUTE start=144 end=159 count=16 label="Urgent Pointer" span=282-307 spec_span=282-289 label_span=291-307
+ field 15 spec=ABSOLUTE start=160 end=191 count=32 label="(Options and Padding)" span=308-340 spec_span=308-315 label_span=317-340
+ field 16 spec=ABSOLUTE start=192 end=255 count=64 label="Data (variable length)" span=341-374 spec_span=341-348 label_span=350-374
+
+[tests/packet.md block 2] status=OK
+ kind=PACKET
+ packet fields=5 total_bits=96 config_span=0-0
+ config_yaml=(null)
+ field 0 spec=RELATIVE start=0 end=15 count=16 label="Source Port" span=24-42 spec_span=24-27 label_span=29-42
+ field 1 spec=RELATIVE start=16 end=31 count=16 label="Destination Port" span=43-66 spec_span=43-46 label_span=48-66
+ field 2 spec=ABSOLUTE start=32 end=47 count=16 label="Length" span=67-82 spec_span=67-72 label_span=74-82
+ field 3 spec=ABSOLUTE start=48 end=63 count=16 label="Checksum" span=83-100 spec_span=83-88 label_span=90-100
+ field 4 spec=ABSOLUTE start=64 end=95 count=32 label="Data (variable length)" span=101-132 spec_span=101-106 label_span=108-132
+
+[tests/packet.md block 3] status=OK
+ kind=PACKET
+ packet fields=4 total_bits=16 config_span=4-84
+ config_yaml="config:\n  packet:\n    showBits: true\n    bitOrder: descending\n    bitsPerRow: 16"
+ field 0 spec=ABSOLUTE start=0 end=7 count=8 label="DATA" span=96-107 spec_span=96-99 label_span=101-107
+ field 1 spec=ABSOLUTE start=8 end=11 count=4 label="TYPE" span=108-120 spec_span=108-112 label_span=114-120
+ field 2 spec=SINGLE start=12 end=12 count=1 label="EN" span=121-129 spec_span=121-123 label_span=125-129
+ field 3 spec=ABSOLUTE start=13 end=15 count=3 label="RESERVED" span=130-147 spec_span=130-135 label_span=137-147

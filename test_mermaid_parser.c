@@ -4485,8 +4485,79 @@ setvbuf(stdout, NULL, _IONBF, 0);
     void check_usecase_review(void);
     check_usecase_review();
 
+    /* part59_block_packet_unit_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "block-beta\ncolumns 1\n  a b\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_BLOCK);
+            const MmdBlockDiagram *b = mmd_diagram_block(dg);
+            CHECK(b && b->item_count == 2);
+            CHECK(mmd_diagram_packet(dg) == NULL);
+        }
+        mmd_diagram_free(dg);
+        src = "block\ncolumns 1\n  a b\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdBlockDiagram *b = mmd_diagram_block(dg);
+            CHECK(b && b->item_count == 2);
+        }
+        mmd_diagram_free(dg);
+        src = "block-beta\ncolumns 1\n  db((\"DB\"))\n  block:ID\n    A\n    B[\"wide\"]\n    C\n  end\n  D\n  ID --> D\n  C --> D\n  style B fill:#969\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdBlockDiagram *b = mmd_diagram_block(dg);
+            if (b) {
+                CHECK(b->item_count == 6);
+                CHECK(b->edge_count == 2);
+                CHECK(b->style_count == 1);
+                CHECK(b->root_columns.has_spec == 1 && b->root_columns.count == 1);
+                CHECK(b->items[0].shape == MMD_CIRCLE);
+                CHECK(strcmp(b->items[1].id, "ID") == 0);
+                CHECK(b->items[2].parent == 1);
+                CHECK(b->edges[0].from == 1 && b->edges[0].to == 5);
+                CHECK(b->edges[1].from == 4 && b->edges[1].to == 5);
+                CHECK(b->styles[0].kind == MMD_BLOCK_STYLE_STYLE);
+                CHECK(strcmp(b->styles[0].target, "B") == 0);
+            }
+        }
+        mmd_diagram_free(dg);
+        src = "packet-beta\n0-15: \"Source Port\"\n16-31: \"Destination Port\"\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_PACKET);
+            const MmdPacketDiagram *p = mmd_diagram_packet(dg);
+            if (p) {
+                CHECK(p->field_count == 2);
+                CHECK(p->total_bits == 32);
+                CHECK(p->fields[0].spec == MMD_PACKET_SPEC_ABSOLUTE);
+                CHECK(p->fields[0].start_bit == 0);
+                CHECK(p->fields[0].end_bit == 15);
+                CHECK(p->fields[0].bit_count == 16);
+                CHECK(strcmp(p->fields[0].label, "Source Port") == 0);
+            }
+            CHECK(mmd_diagram_block(dg) == NULL);
+        }
+        mmd_diagram_free(dg);
+        src = "packet\n0-15: \"a\"\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdPacketDiagram *p = mmd_diagram_packet(dg);
+            CHECK(p && p->field_count == 1);
+        }
+        mmd_diagram_free(dg);
+        src = "blockx\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st != MMD_OK);
+        mmd_diagram_free(dg);
+    }
+
     printf(failures ? "FAIL\n" : "OK\n");
-    return failures ? 1 : 0;
+    #include "tests/block_review_unit_tests.inc"
+return failures ? 1 : 0;
 }
 
 static char *read_file_all(const char *path, size_t *len) {

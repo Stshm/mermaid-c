@@ -342,6 +342,50 @@ int main(void) {
       const char *tv_tab_border_b = "treeView\n\troot/\n    └── main.c\n";
       run_input("tv_tab_border_a", tv_tab_border_a, MMD_OK);
       run_input("tv_tab_border_b", tv_tab_border_b, MMD_OK);
+    /* part62_block_packet_alloc_tests */
+    const char *bp = "block-beta\ncolumns 1\n  a b";
+    const char *bp_fm = "---\ntitle: x\n---\nblock-beta\ncolumns 1\n  a b";
+    const char *bp_meta = "block-beta\ntitle T\naccTitle: AT\naccDescr: AD\ncolumns 1\n  a b";
+    const char *bp_complex = "block-beta\ncolumns 1\n  db((\"DB\"))\n  block:ID\n    A\n    B[\"wide\"]\n    C\n  end\n  D\n  ID --> D\n  C --> D\n  style B fill:#969";
+    const char *bp_nested = "block-beta\ncolumns 1\n  block:ID\n    columns 2\n    a b\n  end";
+    const char *bp_arrow = "block-beta\ncolumns 1\n  blockArrowId6<[\"&nbsp;&nbsp;&nbsp;\"]>(down)";
+    const char *bp_edge_label = "block-beta\ncolumns 1\n  A-- \"X\" -->B";
+    const char *bp_class = "block-beta\ncolumns 1\n  A:::cls";
+    const char *bp_many = "block-beta\ncolumns 1\n  a b c d e f g h i j";
+    const char *bp_syntax = "block-beta\ncolumns 1\n  a -->";
+    const char *pk = "packet-beta\n0-15: \"Source Port\"\n16-31: \"Destination Port\"";
+    const char *pk_fm = "---\ntitle: x\n---\npacket-beta\n0-15: \"a\"";
+    const char *pk_meta = "packet-beta\ntitle T\n0-15: \"a\"";
+    const char *pk_single = "packet-beta\n0: \"a\"";
+    const char *pk_rel = "packet-beta\n+16: \"a\"";
+    const char *pk_mix = "packet-beta\n+16: \"a\"\n16-31: \"b\"";
+    const char *pk_many = "packet-beta\n0-0: \"a\"\n1-1: \"b\"\n2-2: \"c\"\n3-3: \"d\"\n4-4: \"e\"\n5-5: \"f\"\n6-6: \"g\"\n7-7: \"h\"\n8-8: \"i\"\n9-9: \"j\"";
+    const char *pk_syntax = "packet-beta\n0-15:";
+    const char *pk_reversed = "packet-beta\n15-0: \"a\"";
+    const char *pk_zero = "packet-beta\n+0: \"a\"";
+    const char *pk_gap = "packet-beta\n0-15: \"a\"\n17-31: \"b\"";
+    run_input("bp", bp, MMD_OK);
+    run_input("bp_fm", bp_fm, MMD_OK);
+    run_input("bp_meta", bp_meta, MMD_OK);
+    run_input("bp_complex", bp_complex, MMD_OK);
+    run_input("bp_nested", bp_nested, MMD_OK);
+    run_input("bp_arrow", bp_arrow, MMD_OK);
+    run_input("bp_edge_label", bp_edge_label, MMD_SYNTAX);
+    run_input("bp_class", bp_class, MMD_OK);
+    run_input("bp_many", bp_many, MMD_OK);
+    run_input("bp_syntax", bp_syntax, MMD_SYNTAX);
+    run_input("pk", pk, MMD_OK);
+    run_input("pk_fm", pk_fm, MMD_OK);
+    run_input("pk_meta", pk_meta, MMD_OK);
+    run_input("pk_single", pk_single, MMD_OK);
+    run_input("pk_rel", pk_rel, MMD_OK);
+    run_input("pk_mix", pk_mix, MMD_OK);
+    run_input("pk_many", pk_many, MMD_OK);
+    run_input("pk_syntax", pk_syntax, MMD_SYNTAX);
+    run_input("pk_reversed", pk_reversed, MMD_SYNTAX);
+    run_input("pk_zero", pk_zero, MMD_SYNTAX);
+    run_input("pk_gap", pk_gap, MMD_SYNTAX);
+
 
 
     char *tm_nodes_ok = make_tree_nodes(MMD_MAX_TREE_NODES, 1);
@@ -392,6 +436,7 @@ int main(void) {
         failures++;
     }
 
+#include "tests/block_review_alloc_tests.inc"
     if (failures) {
         printf("FAILURES %d\n", failures);
         return 1;
@@ -399,3 +444,4 @@ int main(void) {
     printf("OK\n");
     return 0;
 }
+
