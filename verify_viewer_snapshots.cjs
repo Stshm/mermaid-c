@@ -193,6 +193,30 @@ if (updateBlockPacket) {
   }
   if (!cmp(blockPacketOut, expectedBlockPacket, 'block_packet')) process.exitCode = 1;
 }
+const updateRadarVenn = args.includes('--update-radar-venn');
+const radarVennFiles = ['tests/radar_venn.md'];
+let radarVennOut;
+if (useActual) {
+  radarVennOut = fs.readFileSync('build/viewer_radar_venn_actual.txt');
+} else {
+  radarVennOut = run(viewer, radarVennFiles);
+  fs.writeFileSync('build/viewer_radar_venn_actual.txt', radarVennOut);
+}
+const radarVennCount = countBlocks(norm(radarVennOut));
+const expectedRadarVennPath = 'tests/expected_viewer_radar_venn.txt';
+if (updateRadarVenn) {
+  fs.writeFileSync(expectedRadarVennPath, norm(radarVennOut));
+  log('UPDATED ' + expectedRadarVennPath + ' blocks ' + radarVennCount);
+} else {
+  const expectedRadarVenn = fs.readFileSync(expectedRadarVennPath);
+  const expectedRadarVennCount = countBlocks(norm(expectedRadarVenn));
+  log('COUNT radar_venn ' + radarVennCount + ' expected ' + expectedRadarVennCount);
+  if (radarVennCount !== 9 || expectedRadarVennCount !== 9) {
+    log('COUNT_FAIL radar_venn ' + radarVennCount + ' ' + expectedRadarVennCount);
+    process.exitCode = 1;
+  }
+  if (!cmp(radarVennOut, expectedRadarVenn, 'radar_venn')) process.exitCode = 1;
+}
 
 let existingOut;
 if (useActual) {

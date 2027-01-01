@@ -208,7 +208,8 @@ typedef enum {
     MMD_DIAGRAM_CLASS,
     MMD_DIAGRAM_ER,
     MMD_DIAGRAM_USECASE, MMD_DIAGRAM_TREEVIEW,
-    MMD_DIAGRAM_BLOCK, MMD_DIAGRAM_PACKET
+    MMD_DIAGRAM_BLOCK, MMD_DIAGRAM_PACKET,
+    MMD_DIAGRAM_RADAR, MMD_DIAGRAM_VENN
 } MmdDiagramKind;
 
 typedef enum {
@@ -1279,6 +1280,143 @@ typedef struct {
 
 const MmdBlockDiagram *mmd_diagram_block(const MmdDiagram *diagram);
 const MmdPacketDiagram *mmd_diagram_packet(const MmdDiagram *diagram);
+
+#define MMD_MAX_RADAR_AXES 256u
+#define MMD_MAX_RADAR_CURVES 256u
+#define MMD_MAX_RADAR_VALUES 16384u
+#define MMD_MAX_VENN_SETS 256u
+#define MMD_MAX_VENN_REGIONS 1024u
+#define MMD_MAX_VENN_TEXTS 4096u
+#define MMD_MAX_VENN_STYLES 4096u
+#define MMD_MAX_VENN_REGION_MEMBERS 64u
+#define MMD_MAX_VENN_MEMBER_REFS 16384u
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+} MmdRadarAxis;
+
+typedef enum {
+    MMD_RADAR_VALUE_POSITIONAL,
+    MMD_RADAR_VALUE_NAMED
+} MmdRadarValueKind;
+
+typedef struct {
+    size_t axis_index;
+    double value;
+    MmdSpan value_span;
+    MmdSpan axis_name_span;
+} MmdRadarValue;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdRadarValueKind value_kind;
+    const MmdRadarValue *values;
+    size_t value_count;
+} MmdRadarCurve;
+
+typedef enum {
+    MMD_RADAR_GRATICULE_CIRCLE,
+    MMD_RADAR_GRATICULE_POLYGON
+} MmdRadarGraticule;
+
+typedef struct {
+    int show_legend_set;
+    int show_legend;
+    MmdSpan show_legend_span;
+    int min_set;
+    double min;
+    MmdSpan min_span;
+    int max_set;
+    double max;
+    MmdSpan max_span;
+    int graticule_set;
+    MmdRadarGraticule graticule;
+    MmdSpan graticule_span;
+    int ticks_set;
+    uint32_t ticks;
+    MmdSpan ticks_span;
+} MmdRadarOptions;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdRadarAxis *axes;
+    size_t axis_count;
+    const MmdRadarCurve *curves;
+    size_t curve_count;
+    MmdRadarOptions options;
+} MmdRadarDiagram;
+
+typedef enum {
+    MMD_VENN_TARGET_SET,
+    MMD_VENN_TARGET_REGION,
+    MMD_VENN_TARGET_TEXT
+} MmdVennTargetKind;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    int size_set;
+    double size;
+    MmdSpan size_span;
+} MmdVennSet;
+
+typedef struct {
+    const char *label;
+    MmdSpan span;
+    MmdSpan label_span;
+    const size_t *members;
+    const MmdSpan *member_spans;
+    size_t member_count;
+    int size_set;
+    double size;
+    MmdSpan size_span;
+} MmdVennRegion;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdVennTargetKind parent_kind;
+    size_t parent_index;
+} MmdVennText;
+
+typedef struct {
+    MmdVennTargetKind target_kind;
+    size_t target_index;
+    const char *target;
+    MmdSpan target_span;
+    const char *body;
+    MmdSpan body_span;
+    MmdSpan span;
+} MmdVennStyle;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdVennSet *sets;
+    size_t set_count;
+    const MmdVennRegion *regions;
+    size_t region_count;
+    const MmdVennText *texts;
+    size_t text_count;
+    const MmdVennStyle *styles;
+    size_t style_count;
+} MmdVennDiagram;
+
+const MmdRadarDiagram *mmd_diagram_radar(const MmdDiagram *diagram);
+const MmdVennDiagram *mmd_diagram_venn(const MmdDiagram *diagram);
 
 const MmdTreemap *mmd_diagram_treemap(const MmdDiagram *diagram);
 const MmdTreeView *mmd_diagram_treeview(const MmdDiagram *diagram);

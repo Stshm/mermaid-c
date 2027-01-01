@@ -385,9 +385,41 @@ int main(void) {
     run_input("pk_reversed", pk_reversed, MMD_SYNTAX);
     run_input("pk_zero", pk_zero, MMD_SYNTAX);
     run_input("pk_gap", pk_gap, MMD_SYNTAX);
-
-
-
+    /* part65_radar_venn_alloc_tests */
+    const char *rd = "radar\n  axis m[\"Math\"], s[\"Science\"]\n  curve a[\"Alice\"]{85,90}\n  max 100\n  min 0\n";
+    const char *rd_named = "radar\n  axis A, B\n  curve c{B:2, A:1}\n";
+    const char *rd_axis_name = "radar\n  axis A, B\n  curve c{A:1, B:2}\n";
+    const char *rd_meta = "radar\ntitle T\n  axis A, B\n  curve c{1,2}\n";
+    const char *rd_multi = "radar\n  axis A, B\n  curve c{\n    1,\n    2\n  }\n";
+    const char *rd_minmax = "radar\n  axis A, B\n  curve c{1,2}\n  min 10\n  max 0\n";
+    const char *rd_trailing = "radar\n  axis A, B\n  curve c{1,2,}\n";
+    const char *rd_unclosed_label = "radar\n  axis A, B\n  curve c[\"x{1,2}\n";
+    const char *rd_unclosed_curve = "radar\n  axis A, B\n  curve c{1,2\n";
+    const char *rd_syntax = "radar\n  axis A, B\n  curve c{1}\n";
+    const char *vn = "venn\n  set Frontend\n  set Backend\n  union Frontend,Backend[\"APIs\"]\n";
+    const char *vn_full = "venn\n  set A[\"Alpha\"]:20\n    text A1[\"React\"]\n  set B[\"Beta\"]:12\n  union A,B[\"AB\"]:3\n  style A fill:#ff6b6b;\n";
+    const char *vn_meta = "venn\ntitle T\n  set A\n  set B\n  union A,B\n";
+    const char *vn_empty_id = "venn\n  set \"\"\n  set B\n  union \"\",B\n";
+    const char *vn_dup_style = "venn\n  set A\n  set B\n  union A,B\n  style A fill:#fff;\n  style A fill:#000;\n";
+    const char *vn_unclosed_label = "venn\n  set A[\"label\"\n";
+    const char *vn_syntax = "venn\n  union A,B\n";
+    run_input("rd", rd, MMD_OK);
+    run_input("rd_named", rd_named, MMD_OK);
+    run_input("rd_axis_name", rd_axis_name, MMD_OK);
+    run_input("rd_meta", rd_meta, MMD_OK);
+    run_input("rd_multi", rd_multi, MMD_OK);
+    run_input("rd_minmax", rd_minmax, MMD_SYNTAX);
+    run_input("rd_trailing", rd_trailing, MMD_SYNTAX);
+    run_input("rd_unclosed_label", rd_unclosed_label, MMD_SYNTAX);
+    run_input("rd_unclosed_curve", rd_unclosed_curve, MMD_SYNTAX);
+    run_input("rd_syntax", rd_syntax, MMD_SYNTAX);
+    run_input("vn", vn, MMD_OK);
+    run_input("vn_full", vn_full, MMD_OK);
+    run_input("vn_meta", vn_meta, MMD_OK);
+    run_input("vn_empty_id", vn_empty_id, MMD_SYNTAX);
+    run_input("vn_dup_style", vn_dup_style, MMD_OK);
+    run_input("vn_unclosed_label", vn_unclosed_label, MMD_SYNTAX);
+    run_input("vn_syntax", vn_syntax, MMD_SYNTAX);
     char *tm_nodes_ok = make_tree_nodes(MMD_MAX_TREE_NODES, 1);
     if (tm_nodes_ok) { run_input("tm_nodes_ok", tm_nodes_ok, MMD_OK); free(tm_nodes_ok); } else { printf("MAKE_FAIL tm_nodes_ok\n"); failures++; }
     char *tm_nodes_over = make_tree_nodes(MMD_MAX_TREE_NODES + 1, 1);

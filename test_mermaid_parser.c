@@ -4555,6 +4555,141 @@ setvbuf(stdout, NULL, _IONBF, 0);
         mmd_diagram_free(dg);
     }
 
+    /* radar_venn_unit_tests */
+    {
+        MmdDiagram *dg = NULL;
+        MmdStatus st;
+        MmdDiagnostic d;
+        const char *src;
+        src = "radar\n  axis m[\"Math\"], s[\"Science\"]\n  curve a[\"Alice\"]{85,90}\n  max 100\n  min 0\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_RADAR);
+            const MmdRadarDiagram *r = mmd_diagram_radar(dg);
+            CHECK(r && r->axis_count == 2 && r->curve_count == 1);
+            if (r) {
+                CHECK(strcmp(r->axes[0].id, "m") == 0);
+                CHECK(r->axes[0].label && strcmp(r->axes[0].label, "Math") == 0);
+                CHECK(r->curves[0].value_count == 2);
+                CHECK(r->curves[0].values[0].axis_index == 0);
+                CHECK(r->curves[0].values[1].axis_index == 1);
+                CHECK(r->options.max_set && r->options.max == 100.0);
+                CHECK(r->options.min_set && r->options.min == 0.0);
+            }
+            CHECK(mmd_diagram_venn(dg) == NULL);
+        }
+        mmd_diagram_free(dg);
+        src = "radar\n  axis A, B\n  curve c{B:2, A:1}\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdRadarDiagram *r = mmd_diagram_radar(dg);
+            CHECK(r && r->curves[0].value_kind == MMD_RADAR_VALUE_NAMED);
+            if (r && r->curve_count == 1 && r->curves[0].value_count == 2) {
+                CHECK(r->curves[0].values[0].axis_index == 0 && r->curves[0].values[0].value == 1.0);
+                CHECK(r->curves[0].values[1].axis_index == 1 && r->curves[0].values[1].value == 2.0);
+            }
+        }
+        mmd_diagram_free(dg);
+        src = "radar\n  axis A, B\n  curve c{1}\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st != MMD_OK);
+        mmd_diagram_free(dg);
+        src = "venn\n  set Frontend\n  set Backend\n  union Frontend,Backend[\"APIs\"]\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            CHECK(mmd_diagram_kind(dg) == MMD_DIAGRAM_VENN);
+            const MmdVennDiagram *v = mmd_diagram_venn(dg);
+            CHECK(v && v->set_count == 2 && v->region_count == 1);
+            if (v) {
+                CHECK(strcmp(v->sets[0].id, "Frontend") == 0);
+                CHECK(v->regions[0].label && strcmp(v->regions[0].label, "APIs") == 0);
+                CHECK(v->regions[0].member_count == 2);
+                CHECK(v->regions[0].members[0] == 0);
+                CHECK(v->regions[0].members[1] == 1);
+            }
+            CHECK(mmd_diagram_radar(dg) == NULL);
+        }
+        mmd_diagram_free(dg);
+        src = "venn\n  set A[\"Alpha\"]:20\n    text A1[\"React\"]\n  set B[\"Beta\"]:12\n  union A,B[\"AB\"]:3\n  style A fill:#ff6b6b\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+        if (st == MMD_OK) {
+            const MmdVennDiagram *v = mmd_diagram_venn(dg);
+            CHECK(v && v->set_count == 2 && v->region_count == 1 && v->text_count == 1 && v->style_count == 1);
+            if (v) {
+                CHECK(v->sets[0].size_set && v->sets[0].size == 20.0);
+                CHECK(v->sets[1].size_set && v->sets[1].size == 12.0);
+                CHECK(v->regions[0].member_count == 2 && v->regions[0].members[0] == 0 && v->regions[0].members[1] == 1);
+                CHECK(v->texts[0].parent_kind == MMD_VENN_TARGET_SET && v->texts[0].parent_index == 0);
+                CHECK(v->styles[0].target_kind == MMD_VENN_TARGET_SET && v->styles[0].target_index == 0);
+                CHECK(v->styles[0].body && strcmp(v->styles[0].body, "fill:#ff6b6b") == 0);
+            }
+        }
+        mmd_diagram_free(dg);
+        src = "venn\n  union A,B\n";
+        st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st != MMD_OK);
+        mmd_diagram_free(dg);
+        {
+            MmdGraph *g = NULL;
+            src = "venn-beta\n  set A\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+            src = "venn\n  set A\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+            src = "venn:\n  set A\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_SYNTAX); mmd_graph_free(g);
+            src = "venn-beta:\n  set A\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_SYNTAX); mmd_graph_free(g);
+            src = "venn :\n  set A\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX); mmd_diagram_free(dg);
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_SYNTAX); mmd_graph_free(g);
+            src = "venn-beta\t:\n  set A\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX); mmd_diagram_free(dg);
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_SYNTAX); mmd_graph_free(g);
+            src = "radar-beta\n  axis A\n  curve c{1}\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+            src = "radar\n  axis A\n  curve c{1}\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+            src = "radar:\n  axis A\n  curve c{1}\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+            src = "radar-beta:\n  axis A\n  curve c{1}\n";
+            st = mmd_parse(src, strlen(src), &g, &d); CHECK(st == MMD_UNSUPPORTED); mmd_graph_free(g);
+        }
+        {
+            const MmdRadarDiagram *r = NULL;
+            const MmdVennDiagram *v2 = NULL;
+            src = "radar\n  axis A\n  curve c{1}\n  showLegend false\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+            r = mmd_diagram_radar(dg);
+            CHECK(r && r->axis_count == 1 && r->axes[0].label && strcmp(r->axes[0].label, "A") == 0);
+            CHECK(r && r->axes[0].label_span.begin == 0 && r->axes[0].label_span.end == 0);
+            CHECK(r && r->curve_count == 1 && r->curves[0].label && strcmp(r->curves[0].label, "c") == 0);
+            CHECK(r && r->curves[0].label_span.begin == 0 && r->curves[0].label_span.end == 0);
+            CHECK(r && r->options.show_legend_set && !r->options.show_legend);
+            CHECK(r && r->options.show_legend_span.begin < r->options.show_legend_span.end && r->options.show_legend_span.end - r->options.show_legend_span.begin == 5);
+            CHECK(r && src[r->options.show_legend_span.begin] == 'f' && src[r->options.show_legend_span.end - 1] == 'e');
+            mmd_diagram_free(dg);
+
+            src = "venn\n  set A\n  text t\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+            v2 = mmd_diagram_venn(dg);
+            CHECK(v2 && v2->set_count == 1 && v2->sets[0].label && strcmp(v2->sets[0].label, "A") == 0);
+            CHECK(v2 && v2->sets[0].label_span.begin == 0 && v2->sets[0].label_span.end == 0);
+            CHECK(v2 && v2->text_count == 1 && v2->texts[0].label && strcmp(v2->texts[0].label, "t") == 0);
+            CHECK(v2 && v2->texts[0].label_span.begin == 0 && v2->texts[0].label_span.end == 0);
+            mmd_diagram_free(dg);
+
+            src = "venn\n  set A\n  style A fill:red\n  style A color:blue\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_OK);
+            v2 = mmd_diagram_venn(dg);
+            CHECK(v2 && v2->style_count == 2);
+            CHECK(v2 && v2->styles[0].target_kind == MMD_VENN_TARGET_SET && v2->styles[0].target_index == 0);
+            CHECK(v2 && v2->styles[1].target_kind == MMD_VENN_TARGET_SET && v2->styles[1].target_index == 0);
+            mmd_diagram_free(dg);
+
+            src = "venn\n  set A\n  style A,A fill:red\n";
+            st = mmd_parse_diagram(src, strlen(src), &dg, &d); CHECK(st == MMD_SYNTAX);
+            mmd_diagram_free(dg);
+        }
+    }
+
     printf(failures ? "FAIL\n" : "OK\n");
     #include "tests/block_review_unit_tests.inc"
 return failures ? 1 : 0;

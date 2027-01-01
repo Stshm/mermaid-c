@@ -2810,7 +2810,7 @@ static MmdStatus parse_statement(P *p, size_t *stmt_count) {
 static int known_diagram_header_at(const P *p, size_t at, const char *lit) {
     size_t n = strlen(lit);
     if (!starts_with_at(p, at, lit)) return 0;
-    size_t after = at + n;
+    size_t after = at + n; if (n >= 4 && memcmp(lit, "venn", 4) == 0) { size_t q = after; while (q < p->len && (p->s[q] == 32 || p->s[q] == 9)) q++; if (q < p->len && p->s[q] == ':') return 0; if (n == 4 && after + 5 < p->len && memcmp(p->s + after, "-beta", 5) == 0) { q = after + 5; while (q < p->len && (p->s[q] == 32 || p->s[q] == 9)) q++; if (q < p->len && p->s[q] == ':') return 0; } }
     if ((n >= 7 && memcmp(lit, "treemap", 7) == 0) || (n >= 8 && memcmp(lit, "treeView", 8) == 0)) {
         while (after < p->len && (p->s[after] == 32 || p->s[after] == 9)) after++;
         if (after >= p->len) return 1;
@@ -2944,7 +2944,7 @@ MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnost
         free_parser(&p);
         return MMD_UNSUPPORTED;
     }
-    if (known_diagram_header_at(&p, p.pos, "sequenceDiagram") || known_diagram_header_at(&p, p.pos, "stateDiagram") || known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap-beta") || known_diagram_header_at(&p, p.pos, "treemap") || known_diagram_header_at(&p, p.pos, "treeView-beta") || known_diagram_header_at(&p, p.pos, "treeView")) {
+    if (known_diagram_header_at(&p, p.pos, "sequenceDiagram") || known_diagram_header_at(&p, p.pos, "stateDiagram") || known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap-beta") || known_diagram_header_at(&p, p.pos, "treemap") || known_diagram_header_at(&p, p.pos, "treeView-beta") || known_diagram_header_at(&p, p.pos, "treeView") || known_diagram_header_at(&p, p.pos, "radar-beta") || known_diagram_header_at(&p, p.pos, "radar") || (p.pos + 5 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == ':' && (p.pos + 6 >= length || utf8[p.pos + 6] == 10 || utf8[p.pos + 6] == 13 || utf8[p.pos + 6] == 32 || utf8[p.pos + 6] == 9 || (p.pos + 7 < length && utf8[p.pos + 6] == 37 && utf8[p.pos + 7] == 37))) || (p.pos + 10 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == '-' && utf8[p.pos + 6] == 'b' && utf8[p.pos + 7] == 'e' && utf8[p.pos + 8] == 't' && utf8[p.pos + 9] == 'a' && utf8[p.pos + 10] == ':' && (p.pos + 11 >= length || utf8[p.pos + 11] == 10 || utf8[p.pos + 11] == 13 || utf8[p.pos + 11] == 32 || utf8[p.pos + 11] == 9 || (p.pos + 12 < length && utf8[p.pos + 11] == 37 && utf8[p.pos + 12] == 37))) || known_diagram_header_at(&p, p.pos, "venn-beta") || known_diagram_header_at(&p, p.pos, "venn")) {
         free_parser(&p);
         return fail(&p, MMD_UNSUPPORTED, p.pos, line_end_at(&p, p.pos), "unsupported diagram type");
     }
@@ -3119,6 +3119,8 @@ struct MmdDiagram {
     MmdTreeView *treeview;
     MmdBlockDiagram *block;
     MmdPacketDiagram *packet;
+    MmdRadarDiagram *radar;
+    MmdVennDiagram *venn;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
@@ -3145,6 +3147,10 @@ MmdStatus mmd_block_parse(const char *utf8, size_t length, size_t header_pos, Mm
 void mmd_block_free(MmdBlockDiagram *block);
 MmdStatus mmd_packet_parse(const char *utf8, size_t length, size_t header_pos, MmdPacketDiagram **out, MmdDiagnostic *diag);
 void mmd_packet_free(MmdPacketDiagram *packet);
+MmdStatus mmd_radar_parse(const char *utf8, size_t length, size_t header_pos, MmdRadarDiagram **out, MmdDiagnostic *diag);
+void mmd_radar_free(MmdRadarDiagram *radar);
+MmdStatus mmd_venn_parse(const char *utf8, size_t length, size_t header_pos, MmdVennDiagram **out, MmdDiagnostic *diag);
+void mmd_venn_free(MmdVennDiagram *venn);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
 
     if (out) *out = NULL;
@@ -3197,6 +3203,8 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     if (known_diagram_header_at(&p, p.pos, "treeView-beta") || known_diagram_header_at(&p, p.pos, "treeView")) { MmdTreeView *treeview = NULL; st = mmd_treeview_parse(utf8, length, p.pos, &treeview, diag); if (st != MMD_OK) { free_parser(&p); return st; } if (treeview->meta.frontmatter) free((void *)treeview->meta.frontmatter); treeview->meta.frontmatter = p.frontmatter; treeview->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_treeview_free(treeview); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_TREEVIEW; d->treeview = treeview; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "block-beta") || known_diagram_header_at(&p, p.pos, "block")) { MmdBlockDiagram *block = NULL; st = mmd_block_parse(utf8, length, p.pos, &block, diag); if (st != MMD_OK) { free_parser(&p); return st; } block->meta.header_span.begin = p.pos; block->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "block-beta") ? 10u : 5u); if (block->meta.frontmatter) free((void *)block->meta.frontmatter); block->meta.frontmatter = p.frontmatter; block->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_block_free(block); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_BLOCK; d->block = block; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "packet-beta") || known_diagram_header_at(&p, p.pos, "packet")) { MmdPacketDiagram *packet = NULL; st = mmd_packet_parse(utf8, length, p.pos, &packet, diag); if (st != MMD_OK) { free_parser(&p); return st; } packet->meta.header_span.begin = p.pos; packet->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "packet-beta") ? 11u : 6u); if (packet->meta.frontmatter) free((void *)packet->meta.frontmatter); packet->meta.frontmatter = p.frontmatter; packet->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_packet_free(packet); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_PACKET; d->packet = packet; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "radar-beta") || known_diagram_header_at(&p, p.pos, "radar") || (p.pos + 5 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == ':' && (p.pos + 6 >= length || utf8[p.pos + 6] == 10 || utf8[p.pos + 6] == 13 || utf8[p.pos + 6] == 32 || utf8[p.pos + 6] == 9 || (p.pos + 7 < length && utf8[p.pos + 6] == 37 && utf8[p.pos + 7] == 37)))) { MmdRadarDiagram *radar = NULL; st = mmd_radar_parse(utf8, length, p.pos, &radar, diag); if (st != MMD_OK) { free_parser(&p); return st; } radar->meta.header_span.begin = p.pos; radar->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "radar-beta") ? 10u : 5u); if (radar->meta.frontmatter) free((void *)radar->meta.frontmatter); radar->meta.frontmatter = p.frontmatter; radar->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_radar_free(radar); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_RADAR; d->radar = radar; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "venn-beta") || known_diagram_header_at(&p, p.pos, "venn")) { MmdVennDiagram *venn = NULL; st = mmd_venn_parse(utf8, length, p.pos, &venn, diag); if (st != MMD_OK) { free_parser(&p); return st; } venn->meta.header_span.begin = p.pos; venn->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "venn-beta") ? 9u : 4u); if (venn->meta.frontmatter) free((void *)venn->meta.frontmatter); venn->meta.frontmatter = p.frontmatter; venn->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_venn_free(venn); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_VENN; d->venn = venn; *out = d; return MMD_OK; }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) { MmdSequence *seq = NULL; st = mmd_sequence_parse(utf8, length, p.pos, &seq, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_sequence_free(seq); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_SEQUENCE; d->sequence = seq; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "stateDiagram")) { MmdStateDiagram *state = NULL; st = mmd_state_parse(utf8, length, p.pos, &state, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_state_free(state); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_STATE; d->state = state; *out = d; return MMD_OK; }
@@ -3276,6 +3284,16 @@ const MmdPacketDiagram *mmd_diagram_packet(const MmdDiagram *diagram) {
     return diagram->packet;
 }
 
+const MmdRadarDiagram *mmd_diagram_radar(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_RADAR) return NULL;
+    return diagram->radar;
+}
+
+const MmdVennDiagram *mmd_diagram_venn(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_VENN) return NULL;
+    return diagram->venn;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
@@ -3291,5 +3309,7 @@ void mmd_diagram_free(MmdDiagram *diagram) {
     else if (diagram->kind == MMD_DIAGRAM_TREEVIEW) mmd_treeview_free(diagram->treeview);
     else if (diagram->kind == MMD_DIAGRAM_BLOCK) mmd_block_free(diagram->block);
     else if (diagram->kind == MMD_DIAGRAM_PACKET) mmd_packet_free(diagram->packet);
+    else if (diagram->kind == MMD_DIAGRAM_RADAR) mmd_radar_free(diagram->radar);
+    else if (diagram->kind == MMD_DIAGRAM_VENN) mmd_venn_free(diagram->venn);
     free(diagram);
 }

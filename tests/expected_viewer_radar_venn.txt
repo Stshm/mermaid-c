@@ -1,0 +1,147 @@
+
+[tests/radar_venn.md block 1] status=OK
+ kind=RADAR
+ radar axes=6 curves=2
+ axis 0 id=m label=Math span=37-46 id_span=37-38 label_span=39-45
+ axis 1 id=s label=Science span=48-60 id_span=48-49 label_span=50-59
+ axis 2 id=e label=English span=62-74 id_span=62-63 label_span=64-73
+ axis 3 id=h label=History span=82-94 id_span=82-83 label_span=84-93
+ axis 4 id=g label=Geography span=96-110 id_span=96-97 label_span=98-109
+ axis 5 id=a label=Art span=112-120 id_span=112-113 label_span=114-119
+ curve 0 id=a label=Alice value_kind=POSITIONAL span=129-163 id_span=129-130 label_span=131-138 values=6
+  value 0 axis=0 value=85 value_span=140-142 axis_name_span=0-0
+  value 1 axis=1 value=90 value_span=144-146 axis_name_span=0-0
+  value 2 axis=2 value=80 value_span=148-150 axis_name_span=0-0
+  value 3 axis=3 value=70 value_span=152-154 axis_name_span=0-0
+  value 4 axis=4 value=75 value_span=156-158 axis_name_span=0-0
+  value 5 axis=5 value=90 value_span=160-162 axis_name_span=0-0
+ curve 1 id=b label=Bob value_kind=POSITIONAL span=172-204 id_span=172-173 label_span=174-179 values=6
+  value 0 axis=0 value=70 value_span=181-183 axis_name_span=0-0
+  value 1 axis=1 value=75 value_span=185-187 axis_name_span=0-0
+  value 2 axis=2 value=85 value_span=189-191 axis_name_span=0-0
+  value 3 axis=3 value=80 value_span=193-195 axis_name_span=0-0
+  value 4 axis=4 value=90 value_span=197-199 axis_name_span=0-0
+  value 5 axis=5 value=85 value_span=201-203 axis_name_span=0-0
+ options show_legend_set=0 show_legend=1 min_set=1 min=0 min_span=222-223 max_set=1 max=100 max_span=212-215 graticule_set=0 graticule=CIRCLE graticule_span=0-0 ticks_set=0 ticks=(unset) ticks_span=0-0
+
+[tests/radar_venn.md block 2] status=OK
+ kind=RADAR
+ radar axes=4 curves=4
+ axis 0 id=food label=Food Quality span=43-63 id_span=43-47 label_span=48-62
+ axis 1 id=service label=Service span=65-83 id_span=65-72 label_span=73-82
+ axis 2 id=price label=Price span=85-99 id_span=85-90 label_span=91-98
+ axis 3 id=ambiance label=Ambiance span=107-127 id_span=107-115 label_span=116-126
+ curve 0 id=a label=Restaurant A value_kind=POSITIONAL span=137-166 id_span=137-138 label_span=139-153 values=4
+  value 0 axis=0 value=4 value_span=155-156 axis_name_span=0-0
+  value 1 axis=1 value=3 value_span=158-159 axis_name_span=0-0
+  value 2 axis=2 value=2 value_span=161-162 axis_name_span=0-0
+  value 3 axis=3 value=4 value_span=164-165 axis_name_span=0-0
+ curve 1 id=b label=Restaurant B value_kind=POSITIONAL span=175-204 id_span=175-176 label_span=177-191 values=4
+  value 0 axis=0 value=3 value_span=193-194 axis_name_span=0-0
+  value 1 axis=1 value=4 value_span=196-197 axis_name_span=0-0
+  value 2 axis=2 value=3 value_span=199-200 axis_name_span=0-0
+  value 3 axis=3 value=3 value_span=202-203 axis_name_span=0-0
+ curve 2 id=c label=Restaurant C value_kind=POSITIONAL span=213-242 id_span=213-214 label_span=215-229 values=4
+  value 0 axis=0 value=2 value_span=231-232 axis_name_span=0-0
+  value 1 axis=1 value=3 value_span=234-235 axis_name_span=0-0
+  value 2 axis=2 value=4 value_span=237-238 axis_name_span=0-0
+  value 3 axis=3 value=2 value_span=240-241 axis_name_span=0-0
+ curve 3 id=d label=Restaurant D value_kind=POSITIONAL span=251-280 id_span=251-252 label_span=253-267 values=4
+  value 0 axis=0 value=2 value_span=269-270 axis_name_span=0-0
+  value 1 axis=1 value=2 value_span=272-273 axis_name_span=0-0
+  value 2 axis=2 value=4 value_span=275-276 axis_name_span=0-0
+  value 3 axis=3 value=3 value_span=278-279 axis_name_span=0-0
+ options show_legend_set=0 show_legend=1 min_set=0 min=(unset) min_span=0-0 max_set=1 max=5 max_span=308-309 graticule_set=1 graticule=POLYGON graticule_span=294-301 ticks_set=0 ticks=(unset) ticks_span=0-0
+
+[tests/radar_venn.md block 3] status=OK
+ kind=RADAR
+ radar axes=5 curves=3
+ axis 0 id=A label=A span=206-207 id_span=206-207 label_span=0-0
+ axis 1 id=B label=B span=209-210 id_span=209-210 label_span=0-0
+ axis 2 id=C label=C span=212-213 id_span=212-213 label_span=0-0
+ axis 3 id=D label=D span=215-216 id_span=215-216 label_span=0-0
+ axis 4 id=E label=E span=218-219 id_span=218-219 label_span=0-0
+ curve 0 id=c1 label=c1 value_kind=POSITIONAL span=228-241 id_span=228-230 label_span=0-0 values=5
+  value 0 axis=0 value=1 value_span=231-232 axis_name_span=0-0
+  value 1 axis=1 value=2 value_span=233-234 axis_name_span=0-0
+  value 2 axis=2 value=3 value_span=235-236 axis_name_span=0-0
+  value 3 axis=3 value=4 value_span=237-238 axis_name_span=0-0
+  value 4 axis=4 value=5 value_span=239-240 axis_name_span=0-0
+ curve 1 id=c2 label=c2 value_kind=POSITIONAL span=250-263 id_span=250-252 label_span=0-0 values=5
+  value 0 axis=0 value=5 value_span=253-254 axis_name_span=0-0
+  value 1 axis=1 value=4 value_span=255-256 axis_name_span=0-0
+  value 2 axis=2 value=3 value_span=257-258 axis_name_span=0-0
+  value 3 axis=3 value=2 value_span=259-260 axis_name_span=0-0
+  value 4 axis=4 value=1 value_span=261-262 axis_name_span=0-0
+ curve 2 id=c3 label=c3 value_kind=POSITIONAL span=272-285 id_span=272-274 label_span=0-0 values=5
+  value 0 axis=0 value=3 value_span=275-276 axis_name_span=0-0
+  value 1 axis=1 value=3 value_span=277-278 axis_name_span=0-0
+  value 2 axis=2 value=3 value_span=279-280 axis_name_span=0-0
+  value 3 axis=3 value=3 value_span=281-282 axis_name_span=0-0
+  value 4 axis=4 value=3 value_span=283-284 axis_name_span=0-0
+ options show_legend_set=0 show_legend=1 min_set=0 min=(unset) min_span=0-0 max_set=0 max=(unset) max_span=0-0 graticule_set=0 graticule=CIRCLE graticule_span=0-0 ticks_set=0 ticks=(unset) ticks_span=0-0
+
+[tests/radar_venn.md block 4] status=OK
+ kind=VENN
+ venn sets=2 regions=1 texts=0 styles=0
+ set 0 id=Frontend label=Frontend span=34-42 id_span=34-42 label_span=0-0 size_set=0 size=(unset) size_span=0-0
+ set 1 id=Backend label=Backend span=49-56 id_span=49-56 label_span=0-0 size_set=0 size=(unset) size_span=0-0
+ region 0 label=APIs span=65-89 label_span=82-88 members=2 size_set=0 size=(unset) size_span=0-0
+  member 0 set=0 span=65-73
+  member 1 set=1 span=74-81
+
+[tests/radar_venn.md block 5] status=OK
+ kind=VENN
+ venn sets=2 regions=1 texts=0 styles=0
+ set 0 id=A label=Alpha span=11-21 id_span=11-12 label_span=13-20 size_set=0 size=(unset) size_span=0-0
+ set 1 id=B label=Beta span=28-37 id_span=28-29 label_span=30-36 size_set=0 size=(unset) size_span=0-0
+ region 0 label=AB span=46-55 label_span=50-54 members=2 size_set=0 size=(unset) size_span=0-0
+  member 0 set=0 span=46-47
+  member 1 set=1 span=48-49
+
+[tests/radar_venn.md block 6] status=OK
+ kind=VENN
+ venn sets=3 regions=1 texts=0 styles=0
+ set 0 id=Desirable label=Desirable span=11-20 id_span=11-20 label_span=0-0 size_set=0 size=(unset) size_span=0-0
+ set 1 id=Feasible label=Feasible span=27-35 id_span=27-35 label_span=0-0 size_set=0 size=(unset) size_span=0-0
+ set 2 id=Viable label=Viable span=42-48 id_span=42-48 label_span=0-0 size_set=0 size=(unset) size_span=0-0
+ region 0 label=Innovation span=57-96 label_span=83-95 members=3 size_set=0 size=(unset) size_span=0-0
+  member 0 set=0 span=57-66
+  member 1 set=1 span=67-75
+  member 2 set=2 span=76-82
+
+[tests/radar_venn.md block 7] status=OK
+ kind=VENN
+ venn sets=2 regions=1 texts=0 styles=0
+ set 0 id=A label=Alpha span=11-24 id_span=11-12 label_span=13-20 size_set=1 size=20 size_span=22-24
+ set 1 id=B label=Beta span=31-43 id_span=31-32 label_span=33-39 size_set=1 size=12 size_span=41-43
+ region 0 label=AB span=52-63 label_span=56-60 members=2 size_set=1 size=3 size_span=62-63
+  member 0 set=0 span=52-53
+  member 1 set=1 span=54-55
+
+[tests/radar_venn.md block 8] status=OK
+ kind=VENN
+ venn sets=2 regions=1 texts=4 styles=0
+ set 0 id=A label=Frontend span=11-24 id_span=11-12 label_span=13-23 size_set=0 size=(unset) size_span=0-0
+ set 1 id=B label=Backend span=82-94 id_span=82-83 label_span=84-93 size_set=0 size=(unset) size_span=0-0
+ region 0 label=Shared span=122-135 label_span=126-134 members=2 size_set=0 size=(unset) size_span=0-0
+  member 0 set=0 span=122-123
+  member 1 set=1 span=124-125
+ text 0 id=A1 label=React span=34-45 id_span=34-36 label_span=37-44 parent_kind=SET parent_index=0
+ text 1 id=A2 label=Design Systems span=55-75 id_span=55-57 label_span=58-74 parent_kind=SET parent_index=0
+ text 2 id=B1 label=API span=104-113 id_span=104-106 label_span=107-112 parent_kind=SET parent_index=1
+ text 3 id=AB1 label=OpenAPI span=145-159 id_span=145-148 label_span=149-158 parent_kind=REGION parent_index=0
+
+[tests/radar_venn.md block 9] status=OK
+ kind=VENN
+ venn sets=2 regions=1 texts=2 styles=3
+ set 0 id=A label=Alpha span=11-24 id_span=11-12 label_span=13-20 size_set=1 size=20 size_span=22-24
+ set 1 id=B label=Beta span=82-94 id_span=82-83 label_span=84-90 size_set=1 size=12 size_span=92-94
+ region 0 label=AB span=103-114 label_span=107-111 members=2 size_set=1 size=3 size_span=113-114
+  member 0 set=0 span=103-104
+  member 1 set=1 span=105-106
+ text 0 id=A1 label=React span=34-45 id_span=34-36 label_span=37-44 parent_kind=SET parent_index=0
+ text 1 id=A2 label=Design Systems span=55-75 id_span=55-57 label_span=58-74 parent_kind=SET parent_index=0
+ style 0 target_kind=SET target_index=0 target=A target_span=123-124 body=fill:#ff6b6b body_span=125-137 span=123-137
+ style 1 target_kind=REGION target_index=0 target=A,B target_span=146-149 body=color:#333 body_span=150-160 span=146-160
+ style 2 target_kind=TEXT target_index=0 target=A1 target_span=169-171 body=color:red body_span=172-181 span=169-181
