@@ -2807,10 +2807,23 @@ static MmdStatus parse_statement(P *p, size_t *stmt_count) {
     return fail(p, MMD_SYNTAX, p->pos, p->pos, "expected edge or separator");
 }
 
+static int c4_kanban_header_boundary_at(const P *p, size_t after) {
+    if (after >= p->len) return 1;
+    unsigned char c = (unsigned char)p->s[after];
+    if (c == 10 || c == 13 || c == 32 || c == 9) return 1;
+    if (c == 37 && after + 1 < p->len && p->s[after + 1] == 37) return 1;
+    return 0;
+}
 static int known_diagram_header_at(const P *p, size_t at, const char *lit) {
     size_t n = strlen(lit);
     if (!starts_with_at(p, at, lit)) return 0;
     size_t after = at + n; if (n >= 4 && memcmp(lit, "venn", 4) == 0) { size_t q = after; while (q < p->len && (p->s[q] == 32 || p->s[q] == 9)) q++; if (q < p->len && p->s[q] == ':') return 0; if (n == 4 && after + 5 < p->len && memcmp(p->s + after, "-beta", 5) == 0) { q = after + 5; while (q < p->len && (p->s[q] == 32 || p->s[q] == 9)) q++; if (q < p->len && p->s[q] == ':') return 0; } }
+    if (n == 9 && memcmp(lit, "C4Context", 9) == 0) return c4_kanban_header_boundary_at(p, after);
+    if (n == 11 && memcmp(lit, "C4Container", 11) == 0) return c4_kanban_header_boundary_at(p, after);
+    if (n == 11 && memcmp(lit, "C4Component", 11) == 0) return c4_kanban_header_boundary_at(p, after);
+    if (n == 9 && memcmp(lit, "C4Dynamic", 9) == 0) return c4_kanban_header_boundary_at(p, after);
+    if (n == 12 && memcmp(lit, "C4Deployment", 12) == 0) return c4_kanban_header_boundary_at(p, after);
+    if (n == 6 && memcmp(lit, "kanban", 6) == 0) return c4_kanban_header_boundary_at(p, after);
     if ((n >= 7 && memcmp(lit, "treemap", 7) == 0) || (n >= 8 && memcmp(lit, "treeView", 8) == 0)) {
         while (after < p->len && (p->s[after] == 32 || p->s[after] == 9)) after++;
         if (after >= p->len) return 1;
@@ -2943,6 +2956,10 @@ MmdStatus mmd_parse(const char *utf8, size_t length, MmdGraph **out, MmdDiagnost
         if (diagnostic) { diagnostic->span.begin = p.pos; diagnostic->span.end = line_end_at(&p, p.pos); diagnostic->message = "unsupported diagram type"; }
         free_parser(&p);
         return MMD_UNSUPPORTED;
+    }
+    if (known_diagram_header_at(&p, p.pos, "C4Context") || known_diagram_header_at(&p, p.pos, "C4Container") || known_diagram_header_at(&p, p.pos, "C4Component") || known_diagram_header_at(&p, p.pos, "C4Dynamic") || known_diagram_header_at(&p, p.pos, "C4Deployment") || known_diagram_header_at(&p, p.pos, "kanban")) {
+        free_parser(&p);
+        return fail(&p, MMD_UNSUPPORTED, p.pos, line_end_at(&p, p.pos), "unsupported diagram type");
     }
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram") || known_diagram_header_at(&p, p.pos, "stateDiagram") || known_diagram_header_at(&p, p.pos, "quadrantChart") || known_diagram_header_at(&p, p.pos, "xychart") || known_diagram_header_at(&p, p.pos, "gantt") || known_diagram_header_at(&p, p.pos, "pie") || known_diagram_header_at(&p, p.pos, "treemap-beta") || known_diagram_header_at(&p, p.pos, "treemap") || known_diagram_header_at(&p, p.pos, "treeView-beta") || known_diagram_header_at(&p, p.pos, "treeView") || known_diagram_header_at(&p, p.pos, "radar-beta") || known_diagram_header_at(&p, p.pos, "radar") || (p.pos + 5 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == ':' && (p.pos + 6 >= length || utf8[p.pos + 6] == 10 || utf8[p.pos + 6] == 13 || utf8[p.pos + 6] == 32 || utf8[p.pos + 6] == 9 || (p.pos + 7 < length && utf8[p.pos + 6] == 37 && utf8[p.pos + 7] == 37))) || (p.pos + 10 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == '-' && utf8[p.pos + 6] == 'b' && utf8[p.pos + 7] == 'e' && utf8[p.pos + 8] == 't' && utf8[p.pos + 9] == 'a' && utf8[p.pos + 10] == ':' && (p.pos + 11 >= length || utf8[p.pos + 11] == 10 || utf8[p.pos + 11] == 13 || utf8[p.pos + 11] == 32 || utf8[p.pos + 11] == 9 || (p.pos + 12 < length && utf8[p.pos + 11] == 37 && utf8[p.pos + 12] == 37))) || known_diagram_header_at(&p, p.pos, "venn-beta") || known_diagram_header_at(&p, p.pos, "venn")) {
         free_parser(&p);
@@ -3121,6 +3138,8 @@ struct MmdDiagram {
     MmdPacketDiagram *packet;
     MmdRadarDiagram *radar;
     MmdVennDiagram *venn;
+    MmdC4Diagram *c4;
+    MmdKanbanDiagram *kanban;
 };
 
 /* Internal helpers used by mmd_parse_diagram; not part of the public API. */
@@ -3151,6 +3170,10 @@ MmdStatus mmd_radar_parse(const char *utf8, size_t length, size_t header_pos, Mm
 void mmd_radar_free(MmdRadarDiagram *radar);
 MmdStatus mmd_venn_parse(const char *utf8, size_t length, size_t header_pos, MmdVennDiagram **out, MmdDiagnostic *diag);
 void mmd_venn_free(MmdVennDiagram *venn);
+MmdStatus mmd_c4_parse(const char *utf8, size_t length, size_t header_pos, MmdC4Diagram **out, MmdDiagnostic *diag);
+void mmd_c4_free(MmdC4Diagram *c4);
+MmdStatus mmd_kanban_parse(const char *utf8, size_t length, size_t header_pos, MmdKanbanDiagram **out, MmdDiagnostic *diag);
+void mmd_kanban_free(MmdKanbanDiagram *kanban);
 MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, MmdDiagnostic *diag) {
 
     if (out) *out = NULL;
@@ -3205,6 +3228,8 @@ MmdStatus mmd_parse_diagram(const char *utf8, size_t length, MmdDiagram **out, M
     if (known_diagram_header_at(&p, p.pos, "packet-beta") || known_diagram_header_at(&p, p.pos, "packet")) { MmdPacketDiagram *packet = NULL; st = mmd_packet_parse(utf8, length, p.pos, &packet, diag); if (st != MMD_OK) { free_parser(&p); return st; } packet->meta.header_span.begin = p.pos; packet->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "packet-beta") ? 11u : 6u); if (packet->meta.frontmatter) free((void *)packet->meta.frontmatter); packet->meta.frontmatter = p.frontmatter; packet->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_packet_free(packet); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_PACKET; d->packet = packet; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "radar-beta") || known_diagram_header_at(&p, p.pos, "radar") || (p.pos + 5 < length && utf8[p.pos] == 'r' && utf8[p.pos + 1] == 'a' && utf8[p.pos + 2] == 'd' && utf8[p.pos + 3] == 'a' && utf8[p.pos + 4] == 'r' && utf8[p.pos + 5] == ':' && (p.pos + 6 >= length || utf8[p.pos + 6] == 10 || utf8[p.pos + 6] == 13 || utf8[p.pos + 6] == 32 || utf8[p.pos + 6] == 9 || (p.pos + 7 < length && utf8[p.pos + 6] == 37 && utf8[p.pos + 7] == 37)))) { MmdRadarDiagram *radar = NULL; st = mmd_radar_parse(utf8, length, p.pos, &radar, diag); if (st != MMD_OK) { free_parser(&p); return st; } radar->meta.header_span.begin = p.pos; radar->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "radar-beta") ? 10u : 5u); if (radar->meta.frontmatter) free((void *)radar->meta.frontmatter); radar->meta.frontmatter = p.frontmatter; radar->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_radar_free(radar); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_RADAR; d->radar = radar; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "venn-beta") || known_diagram_header_at(&p, p.pos, "venn")) { MmdVennDiagram *venn = NULL; st = mmd_venn_parse(utf8, length, p.pos, &venn, diag); if (st != MMD_OK) { free_parser(&p); return st; } venn->meta.header_span.begin = p.pos; venn->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "venn-beta") ? 9u : 4u); if (venn->meta.frontmatter) free((void *)venn->meta.frontmatter); venn->meta.frontmatter = p.frontmatter; venn->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_venn_free(venn); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_VENN; d->venn = venn; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "C4Context") || known_diagram_header_at(&p, p.pos, "C4Container") || known_diagram_header_at(&p, p.pos, "C4Component") || known_diagram_header_at(&p, p.pos, "C4Dynamic") || known_diagram_header_at(&p, p.pos, "C4Deployment")) { MmdC4Diagram *c4 = NULL; st = mmd_c4_parse(utf8, length, p.pos, &c4, diag); if (st != MMD_OK) { free_parser(&p); return st; } c4->meta.header_span.begin = p.pos; c4->meta.header_span.end = p.pos + (known_diagram_header_at(&p, p.pos, "C4Context") ? 9u : known_diagram_header_at(&p, p.pos, "C4Container") ? 11u : known_diagram_header_at(&p, p.pos, "C4Component") ? 11u : known_diagram_header_at(&p, p.pos, "C4Dynamic") ? 9u : 12u); if (c4->meta.frontmatter) free((void *)c4->meta.frontmatter); c4->meta.frontmatter = p.frontmatter; c4->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_c4_free(c4); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_C4; d->c4 = c4; *out = d; return MMD_OK; }
+    if (known_diagram_header_at(&p, p.pos, "kanban")) { MmdKanbanDiagram *kanban = NULL; st = mmd_kanban_parse(utf8, length, p.pos, &kanban, diag); if (st != MMD_OK) { free_parser(&p); return st; } kanban->meta.header_span.begin = p.pos; kanban->meta.header_span.end = p.pos + 6u; if (kanban->meta.frontmatter) free((void *)kanban->meta.frontmatter); kanban->meta.frontmatter = p.frontmatter; kanban->meta.frontmatter_span = p.frontmatter_span; p.frontmatter = NULL; free_parser(&p); MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_kanban_free(kanban); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_KANBAN; d->kanban = kanban; *out = d; return MMD_OK; }
     free_parser(&p);
     if (known_diagram_header_at(&p, p.pos, "sequenceDiagram")) { MmdSequence *seq = NULL; st = mmd_sequence_parse(utf8, length, p.pos, &seq, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_sequence_free(seq); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_SEQUENCE; d->sequence = seq; *out = d; return MMD_OK; }
     if (known_diagram_header_at(&p, p.pos, "stateDiagram")) { MmdStateDiagram *state = NULL; st = mmd_state_parse(utf8, length, p.pos, &state, diag); if (st != MMD_OK) return st; MmdDiagram *d = (MmdDiagram *)malloc(sizeof(MmdDiagram)); if (!d) { mmd_state_free(state); if (diag) { diag->span.begin = 0; diag->span.end = 0; diag->message = "out of memory"; } return MMD_NO_MEMORY; } memset(d, 0, sizeof(*d)); d->kind = MMD_DIAGRAM_STATE; d->state = state; *out = d; return MMD_OK; }
@@ -3294,6 +3319,16 @@ const MmdVennDiagram *mmd_diagram_venn(const MmdDiagram *diagram) {
     return diagram->venn;
 }
 
+const MmdC4Diagram *mmd_diagram_c4(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_C4) return NULL;
+    return diagram->c4;
+}
+
+const MmdKanbanDiagram *mmd_diagram_kanban(const MmdDiagram *diagram) {
+    if (!diagram || diagram->kind != MMD_DIAGRAM_KANBAN) return NULL;
+    return diagram->kanban;
+}
+
 void mmd_diagram_free(MmdDiagram *diagram) {
     if (!diagram) return;
     if (diagram->kind == MMD_DIAGRAM_FLOWCHART) mmd_graph_free(diagram->graph);
@@ -3311,5 +3346,7 @@ void mmd_diagram_free(MmdDiagram *diagram) {
     else if (diagram->kind == MMD_DIAGRAM_PACKET) mmd_packet_free(diagram->packet);
     else if (diagram->kind == MMD_DIAGRAM_RADAR) mmd_radar_free(diagram->radar);
     else if (diagram->kind == MMD_DIAGRAM_VENN) mmd_venn_free(diagram->venn);
+    else if (diagram->kind == MMD_DIAGRAM_C4) mmd_c4_free(diagram->c4);
+    else if (diagram->kind == MMD_DIAGRAM_KANBAN) mmd_kanban_free(diagram->kanban);
     free(diagram);
 }

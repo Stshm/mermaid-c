@@ -4690,6 +4690,8 @@ setvbuf(stdout, NULL, _IONBF, 0);
         }
     }
 
+    #include "tests/c4_kanban_unit_tests.inc"
+
     printf(failures ? "FAIL\n" : "OK\n");
     #include "tests/block_review_unit_tests.inc"
 return failures ? 1 : 0;

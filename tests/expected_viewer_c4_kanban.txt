@@ -1,0 +1,385 @@
+
+[tests/c4_kanban.md block 1] status=OK
+ kind=C4
+ c4 kind=CONTEXT elements=4 boundaries=2 relations=2 updates=0
+ meta title=Context title_span=16-23 acc_title=Accessible acc_title_span=34-44 acc_descr=Description acc_descr_span=55-66 frontmatter= frontmatter_span=0-0
+ element 0 kind=PERSON external=0 placement_hint=NONE alias=a alias_span=74-75 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=67-80
+ label=A span=76-79
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 1 kind=SYSTEM external=0 placement_hint=NONE alias=b alias_span=88-89 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=81-94
+ label=B span=90-93
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 2 kind=SYSTEM_DB external=1 placement_hint=NONE alias=c alias_span=108-109 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=95-114
+ label=C span=110-113
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 3 kind=PERSON external=0 placement_hint=NONE alias=p alias_span=176-177 parent_boundary=1 parent_node=18446744073709551615 span=169-182
+ label=P span=178-181
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ boundary 0 kind=ENTERPRISE alias=e alias_span=135-136 parent_boundary=18446744073709551615 span=115-186 block_span=142-186
+ label=E span=137-140
+ type=(unset)
+ tags=(unset)
+ link=(unset)
+ boundary 1 kind=SYSTEM alias=s alias_span=160-161 parent_boundary=0 span=144-184 block_span=167-184
+ label=S span=162-165
+ type=(unset)
+ tags=(unset)
+ link=(unset)
+ relation 0 kind=REL direction_hint=NONE from=e from_span=191-192 from_index=0 from_kind=BOUNDARY to=s to_span=193-194 to_index=1 to_kind=BOUNDARY span=187-202
+ label=uses span=195-201
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 1 kind=REL direction_hint=NONE from=s from_span=207-208 from_index=1 from_kind=BOUNDARY to=p to_span=209-210 to_index=3 to_kind=ELEMENT span=203-218
+ label=uses span=211-217
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+
+[tests/c4_kanban.md block 2] status=OK
+ kind=C4
+ c4 kind=CONTAINER elements=2 boundaries=1 relations=1 updates=1
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ element 0 kind=PERSON external=0 placement_hint=NONE alias=a alias_span=19-20 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=12-25
+ label=A span=21-24
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 1 kind=CONTAINER external=0 placement_hint=NONE alias=c alias_span=77-78 parent_boundary=0 parent_node=18446744073709551615 span=67-100
+ label=C, x span=79-85
+ descr=Desc span=93-99
+ techn=Tech span=86-92
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ boundary 0 kind=SYSTEM alias=b alias_span=58-59 parent_boundary=18446744073709551615 span=42-102 block_span=65-102
+ label=B span=60-63
+ type=(unset)
+ tags=(unset)
+ link=(unset)
+ relation 0 kind=REL direction_hint=NONE from=a from_span=30-31 from_index=0 from_kind=ELEMENT to=c to_span=32-33 to_index=1 to_kind=ELEMENT span=26-41
+ label=uses span=34-40
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ update 0 kind=ELEMENT_STYLE target=c target_span=122-123 target_index=1 from= from_span=0-0 from_index=18446744073709551615 to= to_span=0-0 to_index=18446744073709551615 span=103-145
+ bg_color=#fff span=124-128
+ font_color=#000 span=140-144
+ border_color=(unset)
+ shadowing=(unset)
+ shape=(unset)
+ sprite=(unset)
+ techn=(unset)
+ legend_text=(unset)
+ legend_sprite=(unset)
+ text_color=(unset)
+ line_color=(unset)
+ offset_x=(unset)
+ offset_y=(unset)
+ c4_shape_in_row=(unset)
+ c4_boundary_in_row=(unset)
+
+[tests/c4_kanban.md block 3] status=OK
+ kind=C4
+ c4 kind=COMPONENT elements=5 boundaries=1 relations=2 updates=1
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ element 0 kind=PERSON external=0 placement_hint=NONE alias=a alias_span=19-20 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=12-25
+ label=A span=21-24
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 1 kind=COMPONENT external=0 placement_hint=NONE alias=c alias_span=64-65 parent_boundary=0 parent_node=18446744073709551615 span=54-84
+ label=C span=66-69
+ descr=Desc span=77-83
+ techn=Tech span=70-76
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 2 kind=COMPONENT_DB external=0 placement_hint=NONE alias=d alias_span=97-98 parent_boundary=0 parent_node=18446744073709551615 span=85-103
+ label=D span=99-102
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 3 kind=COMPONENT_QUEUE external=0 placement_hint=NONE alias=q alias_span=119-120 parent_boundary=0 parent_node=18446744073709551615 span=104-125
+ label=Q span=121-124
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 4 kind=COMPONENT external=1 placement_hint=NONE alias=e alias_span=140-141 parent_boundary=0 parent_node=18446744073709551615 span=126-146
+ label=E span=142-145
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ boundary 0 kind=CONTAINER alias=b alias_span=45-46 parent_boundary=18446744073709551615 span=26-148 block_span=52-148
+ label=B span=47-50
+ type=(unset)
+ tags=(unset)
+ link=(unset)
+ relation 0 kind=BI_REL direction_hint=NONE from=a from_span=155-156 from_index=0 from_kind=ELEMENT to=c to_span=157-158 to_index=1 to_kind=ELEMENT span=149-166
+ label=uses span=159-165
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 1 kind=REL direction_hint=NONE from=a from_span=171-172 from_index=0 from_kind=ELEMENT to=c to_span=173-174 to_index=1 to_kind=ELEMENT span=167-182
+ label=uses span=175-181
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ update 0 kind=REL_STYLE target= target_span=0-0 target_index=18446744073709551615 from=a from_span=198-199 from_index=0 to=c to_span=200-201 to_index=1 span=183-218
+ bg_color=(unset)
+ font_color=(unset)
+ border_color=(unset)
+ shadowing=(unset)
+ shape=(unset)
+ sprite=(unset)
+ techn=(unset)
+ legend_text=(unset)
+ legend_sprite=(unset)
+ text_color=#000 span=213-217
+ line_color=(unset)
+ offset_x=(unset)
+ offset_y=(unset)
+ c4_shape_in_row=(unset)
+ c4_boundary_in_row=(unset)
+
+[tests/c4_kanban.md block 4] status=OK
+ kind=C4
+ c4 kind=DYNAMIC elements=4 boundaries=0 relations=8 updates=0
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ element 0 kind=PERSON external=0 placement_hint=NONE alias=a alias_span=17-18 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=10-23
+ label=A span=19-22
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 1 kind=SYSTEM external=0 placement_hint=NONE alias=b alias_span=31-32 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=24-37
+ label=B span=33-36
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 2 kind=SYSTEM external=0 placement_hint=NONE alias=c alias_span=45-46 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=38-51
+ label=C span=47-50
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 3 kind=SYSTEM external=0 placement_hint=NONE alias=d alias_span=59-60 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=52-65
+ label=D span=61-64
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ relation 0 kind=REL_INDEX direction_hint=NONE from=a from_span=77-78 from_index=0 from_kind=ELEMENT to=b to_span=79-80 to_index=1 to_kind=ELEMENT span=66-85
+ label=x span=81-84
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=2 span=75-76
+ relation 1 kind=REL_INDEX direction_hint=NONE from=b from_span=97-98 from_index=1 from_kind=ELEMENT to=a to_span=99-100 to_index=0 to_kind=ELEMENT span=86-105
+ label=y span=101-104
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=1 span=95-96
+ relation 2 kind=REL direction_hint=UP from=a from_span=113-114 from_index=0 from_kind=ELEMENT to=b to_span=115-116 to_index=1 to_kind=ELEMENT span=106-122
+ label=up span=117-121
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 3 kind=REL direction_hint=DOWN from=b from_span=132-133 from_index=1 from_kind=ELEMENT to=a to_span=134-135 to_index=0 to_kind=ELEMENT span=123-143
+ label=down span=136-142
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 4 kind=REL direction_hint=UP from=a from_span=150-151 from_index=0 from_kind=ELEMENT to=c to_span=152-153 to_index=2 to_kind=ELEMENT span=144-159
+ label=up span=154-158
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 5 kind=REL direction_hint=DOWN from=c from_span=166-167 from_index=2 from_kind=ELEMENT to=a to_span=168-169 to_index=0 to_kind=ELEMENT span=160-177
+ label=down span=170-176
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 6 kind=REL direction_hint=LEFT from=a from_span=184-185 from_index=0 from_kind=ELEMENT to=d to_span=186-187 to_index=3 to_kind=ELEMENT span=178-195
+ label=left span=188-194
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ relation 7 kind=REL direction_hint=RIGHT from=d from_span=202-203 from_index=3 from_kind=ELEMENT to=a to_span=204-205 to_index=0 to_kind=ELEMENT span=196-214
+ label=right span=206-213
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+
+[tests/c4_kanban.md block 5] status=OK
+ kind=C4
+ c4 kind=DEPLOYMENT elements=4 boundaries=0 relations=1 updates=1
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ element 0 kind=PERSON external=0 placement_hint=NONE alias=a alias_span=20-21 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=13-26
+ label=A span=22-25
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 1 kind=NODE external=0 placement_hint=NONE alias=n alias_span=43-44 parent_boundary=18446744073709551615 parent_node=18446744073709551615 span=27-99
+ label=N span=45-48
+ descr=Desc span=56-62
+ techn=Type span=49-55
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 2 kind=NODE external=0 placement_hint=LEFT alias=l alias_span=75-76 parent_boundary=18446744073709551615 parent_node=1 span=68-81
+ label=L span=77-80
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ element 3 kind=NODE external=0 placement_hint=RIGHT alias=r alias_span=91-92 parent_boundary=18446744073709551615 parent_node=1 span=84-97
+ label=R span=93-96
+ descr=(unset)
+ techn=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ relation 0 kind=REL_BACK direction_hint=NONE from=a from_span=109-110 from_index=0 from_kind=ELEMENT to=n to_span=111-112 to_index=1 to_kind=ELEMENT span=100-120
+ label=back span=113-119
+ techn=(unset)
+ descr=(unset)
+ sprite=(unset)
+ tags=(unset)
+ link=(unset)
+ index=(unset)
+ update 0 kind=LAYOUT_CONFIG target= target_span=0-0 target_index=18446744073709551615 from= from_span=0-0 from_index=18446744073709551615 to= to_span=0-0 to_index=18446744073709551615 span=121-156
+ bg_color=(unset)
+ font_color=(unset)
+ border_color=(unset)
+ shadowing=(unset)
+ shape=(unset)
+ sprite=(unset)
+ techn=(unset)
+ legend_text=(unset)
+ legend_sprite=(unset)
+ text_color=(unset)
+ line_color=(unset)
+ offset_x=(unset)
+ offset_y=(unset)
+ c4_shape_in_row=2 span=154-155
+ c4_boundary_in_row=(unset)
+
+[tests/c4_kanban.md block 6] status=OK
+ kind=KANBAN
+ kanban columns=3 cards=3 metadata=1
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ column 0 id= label=Backlog span=7-14 id_span=0-0 label_span=7-14 metadata_span=0-0 first_card=0 card_count=2 first_metadata=0 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ column 1 id= label=Doing span=63-70 id_span=0-0 label_span=63-70 metadata_span=0-0 first_card=2 card_count=1 first_metadata=1 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ column 2 id= label=Done span=88-92 id_span=0-0 label_span=88-92 metadata_span=0-0 first_card=3 card_count=0 first_metadata=1 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ card 0 id=task label=Write span=17-47 id_span=17-21 label_span=21-28 metadata_span=28-47 column=0 first_metadata=0 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=0 priority=HIGH
+ card 1 id=task2 label=Draft span=50-62 id_span=50-55 label_span=55-62 metadata_span=0-0 column=0 first_metadata=1 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ card 2 id=review label=Review span=73-87 id_span=73-79 label_span=79-87 metadata_span=0-0 column=1 first_metadata=1 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ metadata 0 key=priority value=High span=31-45 key_span=31-39 value_span=41-45
+
+[tests/c4_kanban.md block 7] status=OK
+ kind=KANBAN
+ kanban columns=1 cards=3 metadata=10
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter=---\nticketBaseUrl: https://x/\n---\n frontmatter_span=0-34
+ column 0 id=todo label= span=41-62 id_span=41-45 label_span=45-47 metadata_span=47-62 first_card=0 card_count=3 first_metadata=0 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ card 0 id=c label= span=65-119 id_span=65-66 label_span=66-68 metadata_span=68-119 column=0 first_metadata=1 metadata_count=3 assigned_index=1 ticket_index=2 priority_index=3 priority=VERY_HIGH
+ card 1 id=d label= span=122-170 id_span=122-123 label_span=123-125 metadata_span=125-170 column=0 first_metadata=4 metadata_count=3 assigned_index=4 ticket_index=5 priority_index=6 priority=LOW
+ card 2 id=e label= span=173-232 id_span=173-174 label_span=174-176 metadata_span=176-232 column=0 first_metadata=7 metadata_count=3 assigned_index=7 ticket_index=8 priority_index=9 priority=LOW
+ metadata 0 key=icon value=book span=50-60 key_span=50-54 value_span=56-60
+ metadata 1 key=assigned value=A span=71-84 key_span=71-79 value_span=81-84
+ metadata 2 key=ticket value=T1 span=86-96 key_span=86-92 value_span=94-96
+ metadata 3 key=priority value=Very High span=98-117 key_span=98-106 value_span=108-117
+ metadata 4 key=assigned value=B span=128-141 key_span=128-136 value_span=138-141
+ metadata 5 key=ticket value= span=143-153 key_span=143-149 value_span=151-153
+ metadata 6 key=priority value=Low span=155-168 key_span=155-163 value_span=165-168
+ metadata 7 key=assigned value=A, B: } %% C span=179-203 key_span=179-187 value_span=189-203
+ metadata 8 key=ticket value= span=205-215 key_span=205-211 value_span=213-215
+ metadata 9 key=priority value=Low span=217-230 key_span=217-225 value_span=227-230
+
+[tests/c4_kanban.md block 8] status=OK
+ kind=KANBAN
+ kanban columns=3 cards=4 metadata=4
+ meta title= title_span=0-0 acc_title= acc_title_span=0-0 acc_descr= acc_descr_span=0-0 frontmatter= frontmatter_span=0-0
+ column 0 id=todo label=未着手 span=9-24 id_span=9-13 label_span=13-24 metadata_span=0-0 first_card=0 card_count=2 first_metadata=0 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ column 1 id=done label=完了 span=106-118 id_span=106-110 label_span=110-118 metadata_span=0-0 first_card=2 card_count=1 first_metadata=2 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ column 2 id=doing label=進行中 span=152-168 id_span=152-157 label_span=157-168 metadata_span=0-0 first_card=3 card_count=1 first_metadata=3 metadata_count=0 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=18446744073709551615 priority=UNSET
+ card 0 id=task label=A span=26-51 id_span=26-30 label_span=30-33 metadata_span=33-51 column=0 first_metadata=0 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=0 priority=LOW
+ card 1 id=task2 label=🚀 span=69-103 id_span=69-74 label_span=74-80 metadata_span=80-103 column=0 first_metadata=1 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=1 priority=VERY_LOW
+ card 2 id=task label=A span=123-149 id_span=123-127 label_span=127-130 metadata_span=130-149 column=1 first_metadata=2 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=2 priority=HIGH
+ card 3 id=task label=C span=173-201 id_span=173-177 label_span=177-180 metadata_span=180-201 column=2 first_metadata=3 metadata_count=1 assigned_index=18446744073709551615 ticket_index=18446744073709551615 priority_index=3 priority=MEDIUM
+ metadata 0 key=priority value=Low span=36-49 key_span=36-44 value_span=46-49
+ metadata 1 key=priority value=Very Low span=83-101 key_span=83-91 value_span=93-101
+ metadata 2 key=priority value=High span=133-147 key_span=133-141 value_span=143-147
+ metadata 3 key=priority value=Medium span=183-199 key_span=183-191 value_span=193-199

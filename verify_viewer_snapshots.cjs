@@ -218,6 +218,31 @@ if (updateRadarVenn) {
   if (!cmp(radarVennOut, expectedRadarVenn, 'radar_venn')) process.exitCode = 1;
 }
 
+const updateC4Kanban = args.includes('--update-c4-kanban');
+const c4KanbanFiles = ['tests/c4_kanban.md'];
+let c4KanbanOut;
+if (useActual) {
+  c4KanbanOut = fs.readFileSync('build/viewer_c4_kanban_actual.txt');
+} else {
+  c4KanbanOut = run(viewer, c4KanbanFiles);
+  fs.writeFileSync('build/viewer_c4_kanban_actual.txt', c4KanbanOut);
+}
+const c4KanbanCount = countBlocks(norm(c4KanbanOut));
+const expectedC4KanbanPath = 'tests/expected_viewer_c4_kanban.txt';
+if (updateC4Kanban) {
+  fs.writeFileSync(expectedC4KanbanPath, norm(c4KanbanOut));
+  log('UPDATED ' + expectedC4KanbanPath + ' blocks ' + c4KanbanCount);
+} else {
+  const expectedC4Kanban = fs.readFileSync(expectedC4KanbanPath);
+  const expectedC4KanbanCount = countBlocks(norm(expectedC4Kanban));
+  const actualOk = norm(c4KanbanOut).split(String.fromCharCode(10)).filter(l => l.startsWith('[') && l.indexOf(' block ') >= 0 && l.indexOf(' status=OK') >= 0).length;
+  const expectedOk = norm(expectedC4Kanban).split(String.fromCharCode(10)).filter(l => l.startsWith('[') && l.indexOf(' block ') >= 0 && l.indexOf(' status=OK') >= 0).length;
+  log('COUNT c4_kanban ' + c4KanbanCount + ' expected ' + expectedC4KanbanCount + ' ok ' + actualOk + ' ' + expectedOk);
+  if (c4KanbanCount !== 8 || expectedC4KanbanCount !== 8 || actualOk !== 8 || expectedOk !== 8) { log('COUNT_FAIL c4_kanban ' + c4KanbanCount + ' ' + expectedC4KanbanCount + ' ' + actualOk + ' ' + expectedOk); process.exitCode = 1; }
+  if (!cmp(c4KanbanOut, expectedC4Kanban, 'c4_kanban')) process.exitCode = 1;
+  // OK count checked above
+}
+
 let existingOut;
 if (useActual) {
   existingOut = fs.readFileSync('build/viewer_existing_actual.txt');

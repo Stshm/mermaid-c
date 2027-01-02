@@ -209,7 +209,8 @@ typedef enum {
     MMD_DIAGRAM_ER,
     MMD_DIAGRAM_USECASE, MMD_DIAGRAM_TREEVIEW,
     MMD_DIAGRAM_BLOCK, MMD_DIAGRAM_PACKET,
-    MMD_DIAGRAM_RADAR, MMD_DIAGRAM_VENN
+    MMD_DIAGRAM_RADAR, MMD_DIAGRAM_VENN,
+    MMD_DIAGRAM_C4, MMD_DIAGRAM_KANBAN
 } MmdDiagramKind;
 
 typedef enum {
@@ -1415,8 +1416,256 @@ typedef struct {
     size_t style_count;
 } MmdVennDiagram;
 
+#define MMD_MAX_C4_ELEMENTS 2048u
+#define MMD_MAX_C4_BOUNDARIES 256u
+#define MMD_MAX_C4_NESTING_DEPTH 32u
+#define MMD_MAX_C4_RELATIONS 4096u
+#define MMD_MAX_C4_UPDATES 1024u
+#define MMD_MAX_C4_ARGS 16u
+
+typedef enum {
+    MMD_C4_CONTEXT,
+    MMD_C4_CONTAINER,
+    MMD_C4_COMPONENT,
+    MMD_C4_DYNAMIC,
+    MMD_C4_DEPLOYMENT
+} MmdC4Kind;
+
+typedef enum {
+    MMD_C4_ELEMENT_PERSON,
+    MMD_C4_ELEMENT_SYSTEM,
+    MMD_C4_ELEMENT_SYSTEM_DB,
+    MMD_C4_ELEMENT_SYSTEM_QUEUE,
+    MMD_C4_ELEMENT_CONTAINER,
+    MMD_C4_ELEMENT_CONTAINER_DB,
+    MMD_C4_ELEMENT_CONTAINER_QUEUE,
+    MMD_C4_ELEMENT_COMPONENT,
+    MMD_C4_ELEMENT_COMPONENT_DB,
+    MMD_C4_ELEMENT_COMPONENT_QUEUE,
+    MMD_C4_ELEMENT_NODE
+} MmdC4ElementKind;
+
+typedef enum {
+    MMD_C4_BOUNDARY_GENERIC,
+    MMD_C4_BOUNDARY_ENTERPRISE,
+    MMD_C4_BOUNDARY_SYSTEM,
+    MMD_C4_BOUNDARY_CONTAINER
+} MmdC4BoundaryKind;
+
+typedef enum {
+    MMD_C4_RELATION_REL,
+    MMD_C4_RELATION_BI_REL,
+    MMD_C4_RELATION_REL_BACK,
+    MMD_C4_RELATION_REL_INDEX
+} MmdC4RelationKind;
+
+typedef enum {
+    MMD_C4_DIRECTION_NONE,
+    MMD_C4_DIRECTION_UP,
+    MMD_C4_DIRECTION_DOWN,
+    MMD_C4_DIRECTION_LEFT,
+    MMD_C4_DIRECTION_RIGHT
+} MmdC4DirectionHint;
+
+typedef enum {
+    MMD_C4_UPDATE_ELEMENT_STYLE,
+    MMD_C4_UPDATE_REL_STYLE,
+    MMD_C4_UPDATE_LAYOUT_CONFIG
+} MmdC4UpdateKind;
+
+typedef enum {
+    MMD_C4_PLACEMENT_NONE,
+    MMD_C4_PLACEMENT_LEFT,
+    MMD_C4_PLACEMENT_RIGHT
+} MmdC4PlacementHint;
+
+typedef enum {
+    MMD_C4_ENDPOINT_NONE,
+    MMD_C4_ENDPOINT_ELEMENT,
+    MMD_C4_ENDPOINT_BOUNDARY
+} MmdC4EndpointKind;
+
+typedef struct {
+    const char *value;
+    MmdSpan span;
+    int set;
+} MmdC4StringField;
+
+typedef struct {
+    double value;
+    MmdSpan span;
+    int set;
+} MmdC4NumberField;
+
+typedef struct {
+    uint32_t value;
+    MmdSpan span;
+    int set;
+} MmdC4UintField;
+
+typedef struct {
+    MmdC4ElementKind kind;
+    int external;
+    MmdC4PlacementHint placement_hint;
+    const char *alias;
+    MmdSpan alias_span;
+    MmdC4StringField label;
+    MmdC4StringField descr;
+    MmdC4StringField techn;
+    MmdC4StringField sprite;
+    MmdC4StringField tags;
+    MmdC4StringField link;
+    size_t parent_boundary; size_t parent_node;
+    MmdSpan span;
+} MmdC4Element;
+
+typedef struct {
+    MmdC4BoundaryKind kind;
+    const char *alias;
+    MmdSpan alias_span;
+    MmdC4StringField label;
+    MmdC4StringField type;
+    MmdC4StringField tags;
+    MmdC4StringField link;
+    size_t parent_boundary;
+    MmdSpan span;
+    MmdSpan block_span;
+} MmdC4Boundary;
+
+typedef struct {
+    MmdC4RelationKind kind;
+    MmdC4DirectionHint direction_hint;
+    const char *from_alias;
+    MmdSpan from_span;
+    size_t from_index;
+    MmdC4EndpointKind from_kind;
+    const char *to_alias;
+    MmdSpan to_span;
+    size_t to_index;
+    MmdC4EndpointKind to_kind;
+    MmdC4StringField label;
+    MmdC4StringField techn;
+    MmdC4StringField descr;
+    MmdC4StringField sprite;
+    MmdC4StringField tags;
+    MmdC4StringField link;
+    MmdC4UintField index;
+    MmdSpan span;
+} MmdC4Relation;
+
+typedef struct {
+    MmdC4UpdateKind kind;
+    const char *target_alias;
+    MmdSpan target_span;
+    size_t target_index;
+    const char *from_alias;
+    MmdSpan from_span;
+    size_t from_index;
+    const char *to_alias;
+    MmdSpan to_span;
+    size_t to_index;
+    MmdC4StringField bg_color;
+    MmdC4StringField font_color;
+    MmdC4StringField border_color;
+    MmdC4StringField shadowing;
+    MmdC4StringField shape;
+    MmdC4StringField sprite;
+    MmdC4StringField techn;
+    MmdC4StringField legend_text;
+    MmdC4StringField legend_sprite;
+    MmdC4StringField text_color;
+    MmdC4StringField line_color;
+    MmdC4NumberField offset_x;
+    MmdC4NumberField offset_y;
+    MmdC4UintField c4_shape_in_row;
+    MmdC4UintField c4_boundary_in_row;
+    MmdSpan span;
+} MmdC4Update;
+
+typedef struct {
+    MmdChartMeta meta;
+    MmdC4Kind kind;
+    const MmdC4Element *elements;
+    size_t element_count;
+    const MmdC4Boundary *boundaries;
+    size_t boundary_count;
+    const MmdC4Relation *relations;
+    size_t relation_count;
+    const MmdC4Update *updates;
+    size_t update_count;
+} MmdC4Diagram;
+
+#define MMD_MAX_KANBAN_COLUMNS 256u
+#define MMD_MAX_KANBAN_CARDS 4096u
+#define MMD_MAX_KANBAN_METADATA_PER_ITEM 32u
+#define MMD_MAX_KANBAN_METADATA_TOTAL 8192u
+#define MMD_MAX_KANBAN_INDENT_COLUMNS 256u
+
+typedef enum {
+    MMD_KANBAN_PRIORITY_UNSET,
+    MMD_KANBAN_PRIORITY_UNKNOWN,
+    MMD_KANBAN_PRIORITY_VERY_HIGH,
+    MMD_KANBAN_PRIORITY_HIGH,
+    MMD_KANBAN_PRIORITY_MEDIUM,
+    MMD_KANBAN_PRIORITY_LOW,
+    MMD_KANBAN_PRIORITY_VERY_LOW
+} MmdKanbanPriority;
+
+typedef struct {
+    const char *key;
+    const char *value;
+    MmdSpan span;
+    MmdSpan key_span;
+    MmdSpan value_span;
+} MmdKanbanMetadata;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdSpan metadata_span;
+    size_t first_card;
+    size_t card_count;
+    size_t first_metadata;
+    size_t metadata_count;
+    size_t assigned_index;
+    size_t ticket_index;
+    size_t priority_index;
+    MmdKanbanPriority priority;
+} MmdKanbanColumn;
+
+typedef struct {
+    const char *id;
+    const char *label;
+    MmdSpan span;
+    MmdSpan id_span;
+    MmdSpan label_span;
+    MmdSpan metadata_span;
+    size_t column;
+    size_t first_metadata;
+    size_t metadata_count;
+    size_t assigned_index;
+    size_t ticket_index;
+    size_t priority_index;
+    MmdKanbanPriority priority;
+} MmdKanbanCard;
+
+typedef struct {
+    MmdChartMeta meta;
+    const MmdKanbanColumn *columns;
+    size_t column_count;
+    const MmdKanbanCard *cards;
+    size_t card_count;
+    const MmdKanbanMetadata *metadata;
+    size_t metadata_count;
+} MmdKanbanDiagram;
+
 const MmdRadarDiagram *mmd_diagram_radar(const MmdDiagram *diagram);
 const MmdVennDiagram *mmd_diagram_venn(const MmdDiagram *diagram);
+const MmdC4Diagram *mmd_diagram_c4(const MmdDiagram *diagram);
+const MmdKanbanDiagram *mmd_diagram_kanban(const MmdDiagram *diagram);
 
 const MmdTreemap *mmd_diagram_treemap(const MmdDiagram *diagram);
 const MmdTreeView *mmd_diagram_treeview(const MmdDiagram *diagram);
